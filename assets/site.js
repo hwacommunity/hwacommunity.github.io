@@ -196,31 +196,48 @@ document.addEventListener('DOMContentLoaded', function () {
   const randomNick = () => `${NICK_A[Math.random()*NICK_A.length|0]} ${NICK_B[Math.random()*NICK_B.length|0]}`;
   window.hwaRandomNick = randomNick;
 
-  function openAuthModal() {
-    const u = window.HWA && window.HWA.user;
-    if (u) { document.getElementById('account-nick').textContent = u.nickname; switchTab('account'); }
-    else if (document.getElementById('panel-account').classList.contains('active')) switchTab('login');
-    document.getElementById('auth-modal').classList.add('active');
+  /* 로그인·회원가입은 팝업이 아니라 별도 페이지(login.html · signup.html)에서 해요.
+     ?next= 로 원래 보던 페이지를 기억했다가 끝나면 돌아가요. */
+  const AUTH_PAGE = /^(login|signup)\.html/;
+  const SAFE_NEXT = /^(?:\.\/|[\w-]+\.html)(?:[?#]\S*)?$/;
+  const herePath = () => (location.pathname.split('/').pop() || './') + location.search + location.hash;
+  const nextOf = () => { const n = new URLSearchParams(location.search).get('next') || ''; return SAFE_NEXT.test(n) && !AUTH_PAGE.test(n) ? n : ''; };
+  const onAuthPage = AUTH_PAGE.test(location.pathname.split('/').pop() || '');
+  const authHref = tab => {
+    const back = onAuthPage ? nextOf() : herePath();
+    const page = tab === 'signup' ? 'signup.html' : 'login.html';
+    return back ? `${page}?next=${encodeURIComponent(back)}` : page;
+  };
+  let submitting = false;
+  const authDone = () => location.replace(nextOf() || './');
+  window.hwaOpenAuth = tab => { location.href = authHref(tab); };
+  document.getElementById('auth-open-btn').addEventListener('click', () => window.hwaOpenAuth('login'));
+  document.querySelectorAll('[data-auth]').forEach(el => {
+    if (el.tagName === 'A') el.setAttribute('href', authHref(el.dataset.auth));
+    el.addEventListener('click', e => { e.preventDefault(); window.hwaOpenAuth(el.dataset.auth); });
+  });
+  if (document.getElementById('nick-reroll')) document.getElementById('nick-reroll').addEventListener('click', () => { document.getElementById('signup-nick').value = randomNick(); clearErr('signup-nick'); });
+  if (document.getElementById('signup-nick') && !document.getElementById('signup-nick').value) document.getElementById('signup-nick').value = randomNick();
+  // 이미 로그인한 채로 로그인·회원가입 페이지에 오면 원래 페이지로 돌려보내요
+  if (onAuthPage) {
+    const check = () => { if (!submitting && window.HWA && window.HWA.user) authDone(); };
+    if (window.HWA && window.HWA.ready) window.HWA.ready.then(check); else document.addEventListener('hwa:auth', check, { once: true });
   }
-  function closeAuthModal() { document.getElementById('auth-modal').classList.remove('active'); }
-  window.hwaOpenAuth = tab => { if (!(window.HWA && window.HWA.user)) switchTab(tab === 'login' ? 'login' : 'signup'); openAuthModal(); };
-  function switchTab(tab) {
-    ['login','signup','account'].forEach(t => document.getElementById('panel-'+t).classList.toggle('active', t===tab));
-    ['login','signup'].forEach(t => document.getElementById('tab-'+t).classList.toggle('active', t===tab));
-    document.querySelector('#auth-modal .auth-tabs').style.display = tab === 'account' ? 'none' : '';
-    if (tab === 'signup') { const n = document.getElementById('signup-nick'); if (!n.value) n.value = randomNick(); }
-  }
-  document.getElementById('auth-open-btn').addEventListener('click', openAuthModal);
-  document.querySelectorAll('[data-auth]').forEach(el => el.addEventListener('click', e => {
-    e.preventDefault(); window.hwaOpenAuth(el.dataset.auth);
-  }));
-  document.getElementById('auth-close').addEventListener('click', closeAuthModal);
-  document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuthModal(); });
-  document.getElementById('tab-login').addEventListener('click', () => switchTab('login'));
-  document.getElementById('tab-signup').addEventListener('click', () => switchTab('signup'));
-  document.getElementById('go-signup').addEventListener('click', e => { e.preventDefault(); switchTab('signup'); });
-  document.getElementById('go-login').addEventListener('click', e => { e.preventDefault(); switchTab('login'); });
-  document.getElementById('nick-reroll').addEventListener('click', () => { document.getElementById('signup-nick').value = randomNick(); clearErr('signup-nick'); });
+  // 비밀번호 찾기: 적어 둔 이메일로 재설정 메일을 보내요 (가입 여부는 알려 주지 않아요)
+  const forgot = document.getElementById('login-forgot');
+  if (forgot) forgot.addEventListener('click', async () => {
+    const email = document.getElementById('login-email').value.trim(), msg = document.getElementById('login-forgot-msg');
+    if (!emailRe.test(email)) { showErr('login-email', window.hwaL('비밀번호를 다시 정할 이메일을 먼저 적어 주세요.', 'Please enter your email first.')); document.getElementById('login-email').focus(); return; }
+    forgot.disabled = true;
+    try { await window.HWA.ready; await window.HWA.sendReset(email); } catch (e) { console.warn(e); }
+    forgot.disabled = false;
+    msg.hidden = false;
+    msg.textContent = window.HWA && window.HWA.mode !== 'firebase' ? window.hwaL('체험 모드에서는 메일을 보내지 않아요.', 'No email is sent in demo mode.') : window.hwaL(`${email}(으)로 가입된 계정이 있다면 비밀번호를 다시 정하는 메일을 보냈어요. 메일함과 스팸함을 확인해 주세요.`, `If an account exists for ${email}, we’ve sent a password reset email. Please check your inbox and spam folder.`);
+  });
+  // 엔터로 제출
+  [['login-pw', 'login-submit'], ['login-email', 'login-submit'], ['signup-pw2', 'signup-submit']].forEach(([f, b]) => {
+    const el = document.getElementById(f); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) document.getElementById(b).click(); });
+  });
 
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function showErr(id, msg) { const i=document.getElementById(id); if(i) i.classList.add('input-error'); const e=document.getElementById(id+'-err'); e.textContent=msg; e.style.display='block'; }
@@ -236,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
     showErr(prefix + '-' + (field || 'pw'), msg);
   }
 
-  document.getElementById('login-submit').addEventListener('click', e => {
+  if (document.getElementById('login-submit')) document.getElementById('login-submit').addEventListener('click', e => {
     const email=document.getElementById('login-email').value.trim(), pw=document.getElementById('login-pw').value;
     let ok=true;
     if (!email) { showErr('login-email','이메일을 입력해 주세요.'); ok=false; }
@@ -244,11 +261,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!pw) { showErr('login-pw','비밀번호를 입력해 주세요.'); ok=false; }
     if (!ok || !window.HWA) return;
     withBusy(e.currentTarget, async () => {
-      try { await window.HWA.ready; await window.HWA.login(email, pw); document.getElementById('login-pw').value=''; closeAuthModal(); }
-      catch (err) { showAuthError(err, 'login'); }
+      try { await window.HWA.ready; submitting = true; await window.HWA.login(email, pw); document.getElementById('login-pw').value=''; authDone(); }
+      catch (err) { submitting = false; showAuthError(err, 'login'); }
     });
   });
-  document.getElementById('signup-submit').addEventListener('click', e => {
+  if (document.getElementById('signup-submit')) document.getElementById('signup-submit').addEventListener('click', e => {
     const nickname=document.getElementById('signup-nick').value.trim().replace(/\s+/g,' '), email=document.getElementById('signup-email').value.trim(), pw=document.getElementById('signup-pw').value, pw2=document.getElementById('signup-pw2').value;
     let ok=true;
     if (nickname.length < 2 || nickname.length > 16) { showErr('signup-nick','닉네임은 2~16자로 정해 주세요.'); ok=false; }
@@ -261,13 +278,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!ok || !window.HWA) return;
     withBusy(e.currentTarget, async () => {
       try {
-        await window.HWA.ready; await window.HWA.signup({ nickname, email, password: pw });
+        await window.HWA.ready; submitting = true; await window.HWA.signup({ nickname, email, password: pw });
         ['signup-pw','signup-pw2'].forEach(id => document.getElementById(id).value='');
-        closeAuthModal();
-      } catch (err) { showAuthError(err, 'signup'); }
+        authDone();
+      } catch (err) { submitting = false; showAuthError(err, 'signup'); }
     });
   });
-  document.getElementById('logout-btn').addEventListener('click', async () => { await window.HWA.logout(); closeAuthModal(); });
   /* ── 로그인한 이름 메뉴: 알약이 스프링처럼 펼쳐지며 바로가기가 차례로 올라와요 ── */
   const acct = (() => {
     const btn = document.getElementById('auth-open-btn');
@@ -379,14 +395,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // 상단 메뉴의 '관리자' 버튼은 없앴어요. 로그인한 이름을 눌러 여는 계정 창에서 들어가요
     const navA = document.getElementById('nav-admin-link'); if (navA) navA.remove();
     if (acct) acct.admin(!!on);
-    const panel = document.getElementById('panel-account');
-    let panA = document.getElementById('account-admin-link');
-    if (on && !panA && panel) {
-      panA = document.createElement('a');
-      panA.id = 'account-admin-link'; panA.className = 'form-submit account-go account-admin'; panA.href = 'admin.html';
-      panA.textContent = '관리자 페이지';
-      panel.insertBefore(panA, document.getElementById('logout-btn'));
-    } else if (!on && panA) panA.remove();
   }
   function applyAdminLinks(u) {
     const h = window.HWA;

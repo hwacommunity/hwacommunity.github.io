@@ -61,6 +61,7 @@ function demoBackend() {
     async myComments() { const me = need(); return posts().flatMap(p => (p.comments || []).filter(c => c.uid === me.uid).map(c => ({ ...c, postId: p.id, postTitle: p.title || p.body.slice(0, 40) }))).sort((a, b) => b.createdAt - a.createdAt); },
     async myOpinions() { const me = need(); return Object.entries(read('hwa-demo-talk', {})).flatMap(([pid, t]) => (t.ops || []).filter(o => o.uid === me.uid).map(o => ({ ...o, pid }))).sort((a, b) => b.createdAt - a.createdAt); },
     async resetPassword() { need(); },
+    async sendReset(email) { if (!Object.keys(read(K.users, {})).includes(email)) return; },
     async listPosts() { need(); return posts().sort((a, b) => b.createdAt - a.createdAt); },
     async addPost({ category, title, body }) {
       const me = need(); const p = posts();
@@ -248,6 +249,7 @@ async function firebaseBackend(config) {
       }
       return rows.sort((a, b) => b.createdAt - a.createdAt);
     },
+    async sendReset(email) { await A.sendPasswordResetEmail(auth, email); },
     async resetPassword() { const u = auth.currentUser; if (!u || !u.email) throw Object.assign(new Error('auth/no-email'), { code: 'auth/no-email' }); await A.sendPasswordResetEmail(auth, u.email); },
     async listPosts() {
       need();

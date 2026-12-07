@@ -3109,3 +3109,20 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
     .mp-name strong { font-size: 1.25rem; }
     .mp-locked { flex-direction: column; align-items: flex-start; }
   }
+
+  /* 로그인 · 회원가입 페이지 */
+  .au .lg-in { max-width: 460px; }
+  .au-intro { margin: -0.4rem 0 2rem; color: var(--body); font-size: 1rem; line-height: 1.7; word-break: keep-all; }
+  .au-form .form-group { margin-bottom: 1.15rem; }
+  .au-form .form-group input { font-size: 1rem; }
+  .au-form .form-submit { margin-top: 0.8rem; }
+  .au-sub { margin: 1rem 0 0; text-align: center; }
+  .au-link { border: 0; background: none; padding: 0.2rem 0; color: var(--mute); font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .au-link:hover { color: var(--ink); }
+  .au-link:disabled { opacity: .5; cursor: wait; }
+  .au-msg { margin: 0.8rem 0 0; padding: 0.9rem 1rem; border-radius: 12px; background: #F5F8EC; color: var(--body); font-size: 0.88rem; line-height: 1.6; word-break: keep-all; }
+  .au-switch { margin: 2rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--hair); text-align: center; color: var(--mute); font-size: 0.9rem; }
+  .au-switch a { margin-left: 0.3rem; color: var(--accent); font-weight: 700; text-decoration: none; }
+  .au-switch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .au .auth-note { line-height: 1.6; word-break: keep-all; }
+  .au .auth-note a { color: var(--body); text-underline-offset: 2px; }

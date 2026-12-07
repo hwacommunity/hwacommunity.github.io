@@ -835,4 +835,10 @@ window.HWA_EN = {
 "계정 삭제": "Delete account",
 "탈퇴를 원하시면 문의하기로 알려 주세요. 확인한 뒤 정리해 드려요.": "To delete your account, let us know via Contact and we’ll take care of it.",
 "이 기기에서 로그아웃해요.": "Log out on this device.",
+"로그인 — 화커뮤니티": "Log in — Hwa Community",
+"회원가입 — 화커뮤니티": "Sign up — Hwa Community",
+"다시 와 주셔서 반가워요. 가입한 이메일과 비밀번호로 로그인해 주세요.": "Welcome back. Log in with the email and password you signed up with.",
+"비밀번호를 잊으셨어요?": "Forgot your password?",
+"닉네임 하나면 함께할 수 있어요. 실명이나 연락처는 받지 않아요.": "All you need is a nickname. We don’t ask for your real name or phone number.",
+"과": "and",
 };

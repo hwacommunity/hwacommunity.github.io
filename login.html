@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로그인 — 화커뮤니티</title>
+<meta name="description" content="화커뮤니티에 로그인해요.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="assets/site.css?v=897e7bf9">
+<script>
+  // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
+  (function () {
+    var l = null; try { l = localStorage.getItem('hwa-lang'); } catch (e) {}
+    if (/[?&]lang=en\b/.test(location.search)) l = 'en'; else if (/[?&]lang=ko\b/.test(location.search)) l = 'ko';
+    window.hwaLang = l === 'en' ? 'en' : 'ko';
+    window.hwaL = function (ko, en) { return window.hwaLang === 'en' ? en : ko; };
+    if (l === 'en') {
+      var r = document.documentElement; r.lang = 'en'; r.classList.add('i18n-wait');
+      setTimeout(function () { r.classList.remove('i18n-wait'); }, 2500);
+    }
+  })();
+</script>
+</head>
+<body>
+
+<!-- ICON SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4.5 7.5 8 12 8zM12 8s1.5-4 4-3.5S16.5 8 12 8z"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7.5 8.5 5 4 5c0 4.5 3.5 7 8 7zM12 14c0-4 3-6.5 8-6.5 0 4-3 6.5-8 6.5z"/></symbol>
+  <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="9" r="2.2"/><path d="M12 6.8C11 3.5 13 3.5 12 6.8M14.2 9c3.3-1 3.3 1 0 0M12 11.2c1 3.3-1 3.3 0 0M9.8 9c-3.3 1-3.3-1 0 0"/><path d="M12 11.5V21M12 17c-2.5 0-4-1.5-4-3.5 2.5 0 4 1.5 4 3.5z"/></symbol>
+  <symbol id="i-hands" viewBox="0 0 24 24"><path d="M2.5 12.5 7 8l4 1.5 2-1.5 4 .5 4.5 4"/><path d="M7 8l-1 6 4 4 2-1 2 1 3-3 4-2.5"/><path d="M11 9.5 8.5 12.5c.8 1 2.2 1 3 0L13 11"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<!-- NAV -->
+<nav id="hwa-nav">
+  <a class="logo" href="./" aria-label="화커뮤니티 홈"><img class="logo-mark" src="assets/logo-ink.png" alt=""><span class="logo-txt">화커뮤니티</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li class="has-sub"><a href="about.html">소개</a>
+      <ul class="nav-sub"><li><a href="about.html">화커뮤니티 소개</a></li><li><a href="activity.html">화커뮤니티 활동</a></li><li><a href="brand.html">화커뮤니티 로고</a></li><li><a href="space.html">화커뮤니티 공간</a></li></ul></li>
+    <li class="has-sub"><a href="notice.html">뉴스</a>
+      <ul class="nav-sub"><li><a href="notice.html">공지사항</a></li><li><a href="schedule.html">일정안내</a></li><li><a href="magazine.html">매거진</a></li><li><a href="press.html">보도·영상</a></li></ul></li>
+    <li class="has-sub"><a href="community.html">서비스</a>
+      <ul class="nav-sub"><li><a href="community.html">커뮤니티</a></li><li><a href="webinar.html">웨비나 &amp; 스터디</a></li><li><a href="counsel.html">상담지원</a></li></ul></li>
+    <li class="has-sub"><a href="partner.html">비즈니스</a>
+      <ul class="nav-sub"><li><a href="partner.html">협업 안내</a></li></ul></li>
+    <li class="has-sub"><a href="contact.html">문의</a>
+      <ul class="nav-sub"><li><a href="faq.html">자주 묻는 질문</a></li><li><a href="help.html">도움이 필요할 때</a></li><li><a href="start.html">커뮤니티 가입하기</a></li></ul></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-sel" id="lang-sel">
+      <button class="lang-btn" id="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 선택 / Language"><span id="lang-cur">KOR</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor"/></svg></button>
+      <ul class="lang-menu" id="lang-menu" role="listbox" hidden>
+        <li><button type="button" role="option" data-lang="ko" lang="ko">KOR</button></li>
+        <li><button type="button" role="option" data-lang="en" lang="en">ENG</button></li>
+      </ul>
+    </div>
+    <button class="nav-cta" id="auth-open-btn">회원가입 / 로그인</button>
+    <button class="nav-menu-btn" id="nav-menu-btn" type="button" aria-label="메뉴" aria-controls="nav-links" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</nav>
+
+<main class="page-main">
+<section class="hwa-section lg au" id="login">
+  <div class="section-inner lg-in">
+    <div class="section-header">
+      <div class="section-label">Log in</div>
+      <h1 class="section-title">로그인</h1>
+    </div>
+    <p class="au-intro">다시 와 주셔서 반가워요. 가입한 이메일과 비밀번호로 로그인해 주세요.</p>
+    <div class="au-form">
+        <div class="form-group"><label for="login-email">이메일</label><input type="email" id="login-email" autocomplete="email" placeholder="example@email.com"><p class="error-msg" id="login-email-err"></p></div>
+        <div class="form-group"><label for="login-pw">비밀번호</label><input type="password" id="login-pw" autocomplete="current-password" placeholder="비밀번호를 입력하세요"><p class="error-msg" id="login-pw-err"></p></div>
+      <button class="form-submit" id="login-submit" type="button">로그인</button>
+      <p class="au-sub"><button type="button" class="au-link" id="login-forgot">비밀번호를 잊으셨어요?</button></p>
+      <p class="au-msg" id="login-forgot-msg" role="status" hidden></p>
+      <p class="au-switch">아직 회원이 아니신가요? <a href="signup.html" data-auth="signup">회원가입</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- PARTNERS -->
+<section class="partners" aria-label="함께하는 곳">
+  <div class="partners-inner">
+    <span class="partners-label">함께하는 곳</span>
+    <ul>
+      <li><a class="partner-link" href="https://www.ansan.go.kr" target="_blank" rel="noopener" aria-label="안산시 홈페이지 (새 창)"><img class="partner-mark" src="assets/partner-ansan-white.png" alt="안산시" width="119" height="34"></a></li>
+      <li><a class="partner-link" href="https://www.asyouthspace.kr" target="_blank" rel="noopener" aria-label="안산시 청년센터 상상대로 홈페이지 (새 창)"><img class="partner-mark tall" src="assets/partner-sangsang-white.png" alt="안산시 청년센터 상상대로" width="77" height="42"></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="inner">
+    <div class="logo"><img class="logo-mark" src="assets/logo-white.png" alt="">화커뮤니티</div>
+    <div class="ft-info">
+      <p class="ft-legal"><a href="privacy.html"><b>개인정보처리방침</b></a><a href="terms.html">이용약관</a></p>
+      <p class="ft-org"><span data-org="name">화커뮤니티</span><span data-org="ceo">대표 이한빈</span><span data-org="regNo" hidden></span><span data-org="address" hidden></span><span data-org="phone" hidden></span><span>이메일 <a href="mailto:hwacommunity@gmail.com">hwacommunity@gmail.com</a></span></p>
+      <p class="ft-copy">우울 및 은둔·고립 청년을 위한 커뮤니티 · © 2026 화커뮤니티. All rights reserved.</p>
+    </div>
+    <ul class="ft-social" aria-label="화커뮤니티 소셜 채널">
+      <li><a href="https://www.instagram.com/withyou_hwa" target="_blank" rel="noopener" aria-label="인스타그램 (새 창)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a></li>
+      <!-- 유튜브·디스코드 버튼은 assets/site.js 맨 위 HWA_SNS에 주소를 넣으면 나타나요 -->
+      <li data-sns="youtube" hidden><a href="#" target="_blank" rel="noopener" aria-label="유튜브 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8zM10 15.1V8.9l5.2 3.1z"/></svg><span>YouTube</span></a></li>
+      <li data-sns="discord" hidden><a href="#" target="_blank" rel="noopener" aria-label="디스코드 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.6a16 16 0 0 0-3.9-1.2l-.5 1a15 15 0 0 0-5.8 0l-.5-1a16 16 0 0 0-3.9 1.2C2.3 9.2 1.6 12.7 2 16.2a16 16 0 0 0 4.8 2.4l1-1.6c-.6-.2-1.1-.5-1.6-.8l.4-.3a11.3 11.3 0 0 0 10.8 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.8-2.4c.5-4-.7-7.5-2.7-10.6zM9 14c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8zm6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8z"/></svg><span>Discord</span></a></li>
+    </ul>
+  </div>
+</footer>
+
+
+<script src="assets/i18n-en.js?v=cc138079"></script>
+<script src="assets/i18n.js?v=1ac4405d"></script>
+<script src="assets/firebase-config.js?v=e8aa099d"></script>
+<script type="module" src="assets/hwa-auth.js?v=cdb71e73"></script>
+<script src="assets/motion.js?v=885e7744"></script>
+<script src="assets/site.js?v=a9a83d21"></script>
+</body>
+</html>
