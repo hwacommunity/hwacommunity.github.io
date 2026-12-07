@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
     msg.textContent = window.HWA && window.HWA.mode !== 'firebase' ? window.hwaL('체험 모드에서는 메일을 보내지 않아요.', 'No email is sent in demo mode.') : window.hwaL(`${email}(으)로 가입된 계정이 있다면 비밀번호를 다시 정하는 메일을 보냈어요. 메일함과 스팸함을 확인해 주세요.`, `If an account exists for ${email}, we’ve sent a password reset email. Please check your inbox and spam folder.`);
   });
   // 엔터로 제출
-  [['login-pw', 'login-submit'], ['login-email', 'login-submit'], ['signup-pw2', 'signup-submit']].forEach(([f, b]) => {
+  [['login-pw', 'login-submit'], ['login-email', 'login-submit']].forEach(([f, b]) => {
     const el = document.getElementById(f); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) document.getElementById(b).click(); });
   });
 
@@ -280,10 +280,93 @@ document.addEventListener('DOMContentLoaded', function () {
       try {
         await window.HWA.ready; submitting = true; await window.HWA.signup({ nickname, email, password: pw });
         ['signup-pw','signup-pw2'].forEach(id => document.getElementById(id).value='');
-        authDone();
-      } catch (err) { submitting = false; showAuthError(err, 'signup'); }
+        if (window.hwaSignupDone) window.hwaSignupDone(nickname); else authDone();
+      } catch (err) { submitting = false; showAuthError(err, 'signup'); if (window.hwaSignupFail) window.hwaSignupFail(window.HWA.message(err)[0]); }
     });
   });
+
+  /* ── 회원가입 단계: 닉네임 → 이메일 → 비밀번호 → 완료
+     선이 스프링으로 다음 단계까지 차오르고, 마친 단계는 체크가 그려지며, 지금 단계는 톡 튀어 올라요. ── */
+  const SP = document.getElementById('sp');
+  if (SP) {
+    const L = window.hwaL || ((k) => k);
+    const NAMES = [L('닉네임', 'Nickname'), L('이메일', 'Email'), L('비밀번호', 'Password'), L('완료', 'Done')], N = NAMES.length;
+    const panes = [...document.querySelectorAll('.sp-step')];
+    const bar = SP.querySelector('.sp-bar'), dotsEl = SP.querySelector('.sp-dots'), namesEl = SP.querySelector('.sp-names');
+    const next = document.getElementById('sp-next'), back = document.getElementById('sp-back'), sr = document.getElementById('sp-sr');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sp = (x, k, c) => ({ x, v: 0, t: x, k, c });
+    const dots = NAMES.map((nm, i) => {
+      const d = document.createElement('span'); d.className = 'sp-dot'; d.style.left = (i / (N - 1) * 100) + '%';
+      d.innerHTML = `<b>${i + 1}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+      dotsEl.appendChild(d);
+      const t = document.createElement('span'); t.textContent = nm; t.style.left = d.style.left; namesEl.appendChild(t);
+      return { d, num: d.firstChild, path: d.querySelector('path'), nm: t, f: sp(0, 260, 24), c: sp(0, 140, 20), p: sp(1, 500, 14), on: sp(0, 300, 26), wait: 0 };
+    });
+    const Lsp = sp(0, 160, 22);
+    let cur = -1, raf = 0, last = 0;
+    const all = () => [Lsp, ...dots.flatMap(s => [s.f, s.c, s.p, s.on])];
+    function paint() {
+      bar.style.width = (Math.max(0, Math.min(1, Lsp.x)) * 100).toFixed(3) + '%';
+      dots.forEach(s => {
+        const f = Math.max(0, Math.min(1, s.f.x)), o = Math.max(0, Math.min(1, s.on.x));
+        s.d.style.background = f > .01 ? `color-mix(in srgb, #5C792A ${(f * 100).toFixed(1)}%, #F2F3F5)` : o > .01 ? `color-mix(in srgb, #222222 ${(o * 100).toFixed(1)}%, #F2F3F5)` : '';
+        s.d.style.color = o > .5 ? '#FFFFFF' : '';
+        s.num.style.opacity = (1 - f).toFixed(3);
+        s.path.style.strokeDashoffset = (22 * (1 - Math.max(0, Math.min(1, s.c.x)))).toFixed(2);
+        s.d.style.transform = `scale(${s.p.x.toFixed(4)})`;
+      });
+    }
+    function tick(now) {
+      const dt = Math.min(0.033, (now - last) / 1000); last = now;
+      let busy = false;
+      dots.forEach(s => { if (s.wait > 0) { s.wait -= dt; busy = true; if (s.wait <= 0) s.c.t = 1; } });
+      for (const s of all()) {
+        for (let k = 0; k < 4; k++) { const a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt / 4; s.x += s.v * dt / 4; }
+        if (Math.abs(s.x - s.t) > 0.0005 || Math.abs(s.v) > 0.0005) busy = true; else { s.x = s.t; s.v = 0; }
+      }
+      paint();
+      raf = busy ? requestAnimationFrame(tick) : 0;
+    }
+    function go(i, dir) {
+      i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
+      const prev = cur; cur = i;
+      Lsp.t = i / (N - 1);
+      dots.forEach((s, k) => {
+        const done = k < i || (i === N - 1 && k === N - 1);
+        s.f.t = done ? 1 : 0; s.on.t = k === i && !done ? 1 : 0;
+        s.nm.classList.toggle('on', k <= i);
+        if (done) { if (s.c.t !== 1) s.wait = 0.12; } else { s.c.t = 0; s.wait = 0; }
+      });
+      dots[i].p.x = 0.7; dots[i].p.v = 6;
+      panes.forEach((p, k) => { p.hidden = k !== i; p.classList.remove('sp-in-l', 'sp-in-r'); });
+      if (prev >= 0 && !reduce) { void panes[i].offsetWidth; panes[i].classList.add(dir < 0 ? 'sp-in-l' : 'sp-in-r'); }
+      back.hidden = i === 0 || i === N - 1;
+      next.textContent = i === 2 ? L('가입하기', 'Sign up') : i === N - 1 ? L('시작하기', 'Get started') : L('다음', 'Next');
+      sr.textContent = L(`${N}단계 중 ${i + 1}단계: ${NAMES[i]}`, `Step ${i + 1} of ${N}: ${NAMES[i]}`);
+      if (reduce) { all().forEach(s => { s.x = s.t; s.v = 0; }); dots.forEach(s => { if (s.wait) { s.c.x = s.c.t = 1; s.wait = 0; } }); paint(); }
+      else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (prev >= 0) { const f = panes[i].querySelector('input'); if (f) f.focus(); }
+    }
+    const val = id => document.getElementById(id).value;
+    function check(i) {
+      if (i === 0) { const v = val('signup-nick').trim().replace(/\s+/g, ' '); if (v.length < 2 || v.length > 16) { showErr('signup-nick', '닉네임은 2~16자로 정해 주세요.'); return false; } }
+      if (i === 1) { const v = val('signup-email').trim(); if (!v) { showErr('signup-email', '이메일을 입력해 주세요.'); return false; } if (!emailRe.test(v)) { showErr('signup-email', '올바른 이메일 형식이 아니에요.'); return false; } }
+      return true;
+    }
+    next.addEventListener('click', () => {
+      if (cur === N - 1) { authDone(); return; }
+      if (cur === 2) { document.getElementById('signup-submit').click(); return; }
+      if (check(cur)) go(cur + 1, 1);
+    });
+    back.addEventListener('click', () => go(cur - 1, -1));
+    panes.forEach((p, k) => p.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT') { e.preventDefault(); next.click(); } }));
+    // 가입 버튼이 바쁠 때 '다음' 버튼도 함께 잠가요
+    new MutationObserver(() => { const b = document.getElementById('signup-submit'); next.disabled = b.disabled; if (b.disabled) next.textContent = b.textContent; else if (cur === 2) next.textContent = L('가입하기', 'Sign up'); }).observe(document.getElementById('signup-submit'), { attributes: true, attributeFilter: ['disabled'] });
+    window.hwaSignupDone = nick => { document.getElementById('sp-nick').textContent = nick; document.querySelector('.au-switch').hidden = true; go(N - 1, 1); };
+    window.hwaSignupFail = field => { const at = { nick: 0, email: 1 }[field]; if (at != null) go(at, -1); };
+    go(0, 1);
+  }
   /* ── 로그인한 이름 메뉴: 알약이 스프링처럼 펼쳐지며 바로가기가 차례로 올라와요 ── */
   const acct = (() => {
     const btn = document.getElementById('auth-open-btn');

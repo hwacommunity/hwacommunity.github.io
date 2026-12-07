@@ -847,4 +847,9 @@ window.HWA_EN = {
 "날짜별 페이지 열람 횟수, 그날 처음 방문한 브라우저 수 (누가 방문했는지, IP 주소는 기록하지 않음)": "Page views per day and the number of browsers visiting for the first time that day (we do not record who visited or IP addresses)",
 "이용 현황을 파악해 서비스 개선": "Understanding usage to improve the service",
 "로그인 유지와 언어 설정을 기억하기 위해 브라우저 저장소(쿠키, 로컬 저장소)를 써요. 방문자 수를 하루에 한 번만 세기 위해 마지막으로 방문한 날짜도 이 브라우저에만 저장해요. 브라우저 설정에서 지울 수 있지만, 지우면 다시 로그인해야 해요.": "We use browser storage (cookies and local storage) to keep you logged in and remember your language. To count each visitor only once a day, we also store the date of your last visit in this browser only. You can clear it in your browser settings, but you’ll need to log in again.",
+"님, 반가워요.": ", welcome!",
+"가입을 마쳤어요. 이제 커뮤니티에서 이야기를 나눌 수 있어요. 천천히 둘러봐도 괜찮아요.": "You’re all signed up. You can now join conversations in the community — take your time looking around.",
+"이전": "Back",
+"다음": "Next",
+"로그인할 때만 쓰여요. 다른 회원에게는 보이지 않아요.": "Used only to log in. Other members never see it.",
 };

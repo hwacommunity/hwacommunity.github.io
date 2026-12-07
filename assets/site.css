@@ -3179,3 +3179,31 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .st-tiles .ad-tile b { font-size: 1.5rem; }
 @media (max-width: 1200px) { .st-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .st-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* 회원가입 단계 표시 */
+  .sp { margin: 0 0 2rem; }
+  .sp-track { position: relative; height: 32px; margin: 0 16px; }
+  .sp-track::before { content: ''; position: absolute; left: 0; right: 0; top: 14px; height: 4px; border-radius: 2px; background: #ECEEF0; }
+  .sp-bar { position: absolute; left: 0; top: 14px; width: 0; height: 4px; border-radius: 2px; background: #5C792A; will-change: width; }
+  .sp-dots { position: absolute; inset: 0; }
+  .sp-dot { position: absolute; top: 0; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #F2F3F5; color: var(--mute); display: grid; place-items: center; font-size: .82rem; font-weight: 700; will-change: transform; }
+  .sp-dot b { position: absolute; font-weight: inherit; }
+  .sp-dot svg { position: absolute; width: 16px; height: 16px; fill: none; stroke: #FFFFFF; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-dot path { stroke-dasharray: 22; stroke-dashoffset: 22; }
+  .sp-names { position: relative; height: 18px; margin: 10px 16px 0; }
+  .sp-names span { position: absolute; top: 0; transform: translateX(-50%); font-size: .8rem; font-weight: 600; color: var(--mute); white-space: nowrap; transition: color .3s; }
+  .sp-names span.on { color: var(--ink); }
+  .sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sp-step[hidden] { display: none; }
+  .sp-in-r { animation: sp-in-r .42s cubic-bezier(.2,.8,.2,1) both; }
+  .sp-in-l { animation: sp-in-l .42s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes sp-in-r { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+  @keyframes sp-in-l { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+  .sp-act { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.2rem; }
+  .sp-act .form-submit { flex: 1; margin-top: 0; }
+  .sp-act .sp-back { flex: none; padding: .6rem .2rem; font-size: .95rem; }
+  .sp-done { padding: .4rem 0 .6rem; }
+  .sp-hi { margin: 0 0 .6rem; font-size: 1.35rem; font-weight: 700; color: var(--ink); letter-spacing: -.02em; word-break: keep-all; }
+  .sp-msg { margin: 0; color: var(--body); line-height: 1.7; word-break: keep-all; }
+  .sp-form .au-switch[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .sp-in-r, .sp-in-l { animation: none; } }

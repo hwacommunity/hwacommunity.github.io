@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=d81230a3">
+<link rel="stylesheet" href="assets/site.css?v=8e8d3364">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -81,13 +81,32 @@
       <h1 class="section-title">회원가입</h1>
     </div>
     <p class="au-intro">닉네임 하나면 함께할 수 있어요. 실명이나 연락처는 받지 않아요.</p>
-    <div class="au-form">
+    <div class="au-form sp-form">
+      <div class="sp" id="sp" aria-hidden="true">
+        <div class="sp-track"><span class="sp-bar"></span><div class="sp-dots"></div></div>
+        <div class="sp-names"></div>
+      </div>
+      <p class="sp-sr" id="sp-sr" aria-live="polite"></p>
+      <div class="sp-step" data-step="0">
         <div class="form-group"><label for="signup-nick">닉네임</label><div class="nick-row"><input type="text" id="signup-nick" maxlength="16" autocomplete="off"><button type="button" class="nick-reroll" id="nick-reroll" aria-label="다른 닉네임 뽑기" title="다른 닉네임 뽑기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div><p class="form-hint">커뮤니티에서는 닉네임만 보여요. 실명은 받지 않아요.</p><p class="error-msg" id="signup-nick-err"></p></div>
-        <div class="form-group"><label for="signup-email">이메일</label><input type="email" id="signup-email" autocomplete="email" placeholder="example@email.com"><p class="error-msg" id="signup-email-err"></p></div>
+      </div>
+      <div class="sp-step" data-step="1" hidden>
+        <div class="form-group"><label for="signup-email">이메일</label><input type="email" id="signup-email" autocomplete="email" placeholder="example@email.com"><p class="form-hint">로그인할 때만 쓰여요. 다른 회원에게는 보이지 않아요.</p><p class="error-msg" id="signup-email-err"></p></div>
+      </div>
+      <div class="sp-step" data-step="2" hidden>
         <div class="form-group"><label for="signup-pw">비밀번호</label><input type="password" id="signup-pw" autocomplete="new-password" placeholder="비밀번호를 입력하세요 (6자 이상)"><p class="error-msg" id="signup-pw-err"></p></div>
         <div class="form-group"><label for="signup-pw2">비밀번호 확인</label><input type="password" id="signup-pw2" autocomplete="new-password" placeholder="비밀번호를 다시 입력하세요"><p class="error-msg" id="signup-pw2-err"></p></div>
-      <button class="form-submit" id="signup-submit" type="button">회원가입</button>
-      <p class="auth-note" data-en="Your email is used only to log in and is never shown to other members. Before signing up, please review our &lt;a href=&quot;terms.html&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;privacy.html&quot;&gt;Privacy Policy&lt;/a&gt;.">이메일은 로그인에만 쓰이고 다른 회원에게 보이지 않아요. 가입 전에 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>을 확인해 주세요.</p>
+        <p class="auth-note" data-en="Your email is used only to log in and is never shown to other members. Before signing up, please review our &lt;a href=&quot;terms.html&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;privacy.html&quot;&gt;Privacy Policy&lt;/a&gt;.">이메일은 로그인에만 쓰이고 다른 회원에게 보이지 않아요. 가입 전에 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>을 확인해 주세요.</p>
+      </div>
+      <div class="sp-step sp-done" data-step="3" hidden>
+        <p class="sp-hi"><b id="sp-nick"></b>님, 반가워요.</p>
+        <p class="sp-msg">가입을 마쳤어요. 이제 커뮤니티에서 이야기를 나눌 수 있어요. 천천히 둘러봐도 괜찮아요.</p>
+      </div>
+      <div class="sp-act">
+        <button type="button" class="au-link sp-back" id="sp-back" hidden>이전</button>
+        <button class="form-submit sp-next" id="sp-next" type="button">다음</button>
+      </div>
+      <button id="signup-submit" type="button" hidden>회원가입</button>
       <p class="au-switch">이미 회원이신가요? <a href="login.html" data-auth="login">로그인</a></p>
     </div>
   </div>
@@ -124,11 +143,11 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=a91ac23b"></script>
+<script src="assets/i18n-en.js?v=2554dff3"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=6ada9bd4"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=07d94992"></script>
+<script src="assets/site.js?v=c8d21363"></script>
 </body>
 </html>
