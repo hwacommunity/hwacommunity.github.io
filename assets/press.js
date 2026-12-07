@@ -494,7 +494,9 @@
         if (!h || !h.user) { window.hwaOpenAuth && window.hwaOpenAuth('login'); return; }
         if (my.suspended) { toast(L('활동이 정지된 계정이에요.', 'This account is suspended.')); return; }
         const on = T.like.classList.contains('on'), t = talk[tid] = { ...(talk[tid] || {}) };
+        const lb = T.like.querySelector('b'), from = lb.textContent;
         t.likes = Math.max(0, (t.likes || 0) + (on ? -1 : 1)); setLiked(!on); head(); restat(tid);
+        if (window.hwaLike) window.hwaLike(T.like, !on, lb, from, lb.textContent);
         T.like.disabled = true;
         try { await h.toggleTalkLike(tid, on); }
         catch (e) { console.warn(e); t.likes = Math.max(0, t.likes + (on ? 1 : -1)); setLiked(on); head(); restat(tid); toast(h.message ? h.message(e)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
@@ -567,7 +569,9 @@
             if (my.suspended) return;
             const on = (o.likes || []).includes(me.uid);
             o.likes = on ? o.likes.filter(u => u !== me.uid) : [...(o.likes || []), me.uid];
-            b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); b.nextElementSibling.textContent = nLikes(o) || '';
+            const ln = b.nextElementSibling, from = ln.textContent;
+            b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); ln.textContent = nLikes(o) || '';
+            if (window.hwaLike) window.hwaLike(b, !on, ln, from, ln.textContent);
             try { await h.toggleOpinionLike(tid, oid, on); }
             catch (err) { o.likes = on ? [...o.likes, me.uid] : o.likes.filter(u => u !== me.uid); drawOps(); throw err; }
           } else if (act === 'reply') {

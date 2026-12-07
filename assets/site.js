@@ -72,6 +72,56 @@ window.hwaAvatar = (u, cls = '') => {
   return `<span class="hwa-av ${cls}" style="--c:${window.hwaAvColor(u && (u.uid || u.nickname))}" aria-hidden="true">${safe ? `<img src="${safe}" alt="">` : ''}</span>`;
 };
 
+/* ── 좋아요 버튼: 하트가 눌렸다 튀어 오르며 작은 점들이 터지고, 숫자가 굴러 올라가요 ── */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var COLORS = ['#5C792A', '#E8804F', '#A9C25A', '#7B6CF0', '#1FA493', '#3D7FF2', '#A9C25A', '#5C792A'];
+  var live = [], raf = 0, last = 0;
+  function step(s, dt) { for (var k = 0; k < 4; k++) { var a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt / 4; s.x += s.v * dt / 4; } }
+  function frame(now) {
+    var dt = Math.min(0.033, (now - last) / 1000); last = now;
+    live = live.filter(function (m) {
+      step(m.H, dt); if (m.N) step(m.N, dt); m.bt += dt;
+      var sq = m.H.x; m.icon.style.transform = 'scale(' + (sq * (2 - Math.min(sq, 1.15))).toFixed(4) + ',' + sq.toFixed(4) + ')';
+      var k = Math.min(1, m.bt / 0.55), e = 1 - Math.pow(1 - k, 3);
+      if (m.dots) m.dots.forEach(function (d, i) {
+        var r = 8 + e * (16 + (i % 2) * 5);
+        d.style.opacity = k >= 1 ? 0 : (1 - k * k).toFixed(3);
+        d.style.transform = 'translate(' + (Math.cos(d._a) * r).toFixed(2) + 'px,' + (Math.sin(d._a) * r).toFixed(2) + 'px) scale(' + (1 - 0.7 * k).toFixed(3) + ')';
+      });
+      if (m.N) m.col.style.transform = 'translateY(' + (-(m.up ? m.N.x : 1 - m.N.x) * m.lh).toFixed(2) + 'px)';
+      var still = Math.abs(m.H.x - 1) < 0.001 && Math.abs(m.H.v) < 0.001 && k >= 1 && (!m.N || (Math.abs(m.N.x - 1) < 0.002 && Math.abs(m.N.v) < 0.002));
+      if (still) { m.icon.style.transform = ''; if (m.N) m.num.textContent = m.to; if (m.burst) m.burst.remove(); m.btn._lb = null; }
+      return !still;
+    });
+    raf = live.length ? requestAnimationFrame(frame) : 0;
+  }
+  // btn: 버튼, on: 눌러서 켜졌는지, num: 숫자 칸(없어도 돼요), from/to: 바뀌기 전·후 숫자
+  window.hwaLike = function (btn, on, num, from, to) {
+    var icon = btn && btn.querySelector('svg'); if (!icon || reduce) return;
+    var old = btn._lb; if (old) { live = live.filter(function (m) { return m !== old; }); if (old.burst) old.burst.remove(); if (old.N) old.num.textContent = old.to; }
+    var m = { btn: btn, icon: icon, H: { x: on ? 0.6 : 0.85, v: on ? 9 : 3, t: 1, k: 520, c: 13 }, bt: on ? 0 : 9 };
+    if (on) {
+      var host = icon.parentNode;
+      if (!host.classList.contains('lb-host')) { host = document.createElement('span'); host.className = 'lb-host'; icon.parentNode.insertBefore(host, icon); host.appendChild(icon); }
+      var br = document.createElement('span');
+      br.className = 'lb-burst'; br.setAttribute('aria-hidden', 'true');
+      m.dots = COLORS.map(function (c, i) { var d = document.createElement('i'); d.style.background = c; d._a = i / COLORS.length * Math.PI * 2 + 0.2; br.appendChild(d); return d; });
+      host.insertBefore(br, icon); m.burst = br;
+    }
+    if (num && String(from) !== String(to)) {
+      // 늘면 아래 숫자가 올라오고, 줄면 위 숫자가 내려와요
+      var lh = num.getBoundingClientRect().height || 18, up = (parseInt(String(to).replace(/\D/g, ''), 10) || 0) > (parseInt(String(from).replace(/\D/g, ''), 10) || 0);
+      var cell = function (t) { return '<span style="display:block;height:' + lh + 'px;line-height:' + lh + 'px">' + (String(t) || '&nbsp;') + '</span>'; };
+      num.innerHTML = '<span class="lb-num" style="height:' + lh + 'px"><span class="lb-col">' + (up ? cell(from) + cell(to) : cell(to) + cell(from)) + '</span></span>';
+      m.col = num.querySelector('.lb-col'); m.num = num; m.to = to; m.lh = lh; m.up = up;
+      m.N = { x: 0, v: 0, t: 1, k: 260, c: 20 };
+    }
+    btn._lb = m; live.push(m);
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  };
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
   var label = { name: '', ceo: '대표 ', regNo: '고유번호 ', address: '주소 ', phone: '전화 ' };
   document.querySelectorAll('.ft-org [data-org]').forEach(function (el) {

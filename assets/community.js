@@ -193,7 +193,9 @@ $('cm-list').addEventListener('click', async e => {
   if (act === 'like' && p) {
     const me = HWA.user; const liked = p.likes.includes(me.uid);
     p.likes = liked ? p.likes.filter(u => u !== me.uid) : [...p.likes, me.uid];
-    btn.classList.toggle('on', !liked); btn.setAttribute('aria-pressed', String(!liked)); btn.querySelector('b').textContent = p.likes.length;
+    const lb = btn.querySelector('b'), from = lb.textContent;
+    btn.classList.toggle('on', !liked); btn.setAttribute('aria-pressed', String(!liked)); lb.textContent = p.likes.length;
+    if (window.hwaLike) window.hwaLike(btn, !liked, lb, from, lb.textContent);
     try { await HWA.toggleLike(id, liked); }
     catch (err) { p.likes = liked ? [...p.likes, me.uid] : p.likes.filter(u => u !== me.uid); renderList(); fail(err); }
     return;

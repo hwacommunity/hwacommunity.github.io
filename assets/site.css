@@ -3207,3 +3207,13 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .sp-msg { margin: 0; color: var(--body); line-height: 1.7; word-break: keep-all; }
   .sp-form .au-switch[hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) { .sp-in-r, .sp-in-l { animation: none; } }
+
+  /* 좋아요 버튼 터짐 */
+  .lb-burst { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 1; }
+  .lb-burst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
+  .lb-num { display: inline-block; overflow: hidden; vertical-align: top; }
+  .lb-col { display: block; will-change: transform; }
+  .pt-like svg, .cm-act svg, .yc-like svg { transform-origin: 50% 60%; will-change: transform; }
+  .pt-like svg { transition: none; }
+  .lb-host { position: relative; display: inline-flex; flex: none; }
+  .lb-burst { left: 50%; top: 50%; }
