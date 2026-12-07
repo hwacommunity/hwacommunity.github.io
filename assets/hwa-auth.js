@@ -34,6 +34,7 @@ function demoBackend() {
   const found = sess && Object.values(users).find(u => u.uid === sess);
   HWA.user = found ? { uid: found.uid, nickname: found.nickname, avatar: found.avatar || '' } : null;
 
+  let demoPhone = '', demoPending = '';
   const posts = () => read(K.posts, []);
   const savePosts = p => write(K.posts, p);
   return {
@@ -62,11 +63,22 @@ function demoBackend() {
     async myOpinions() { const me = need(); return Object.entries(read('hwa-demo-talk', {})).flatMap(([pid, t]) => (t.ops || []).filter(o => o.uid === me.uid).map(o => ({ ...o, pid }))).sort((a, b) => b.createdAt - a.createdAt); },
     async resetPassword() { need(); },
     async sendReset(email) { if (!Object.keys(read(K.users, {})).includes(email)) return; },
+    /* 본인 확인 (체험 모드: 인증번호는 늘 123456) */
+    async myPrivate() { const me = need(); return read('hwa-demo-private', {})[me.uid] || null; },
+    async phoneStart(phone) { need(); if (!/^\+821[016789]\d{7,8}$/.test(phone)) throw err('auth/invalid-phone-number'); demoPhone = ''; demoPending = phone; return { demo: true }; },
+    async phoneConfirm(code) { need(); if (!demoPending) throw err('auth/code-expired'); if (code !== '123456') throw err('auth/invalid-verification-code'); demoPhone = demoPending; demoPending = ''; return demoPhone; },
+    async savePrivate(data) {
+      const me = need(); const all = read('hwa-demo-private', {}); const phone = demoPhone || (all[me.uid] || {}).phone;
+      if (!phone) throw err('permission-denied');
+      all[me.uid] = { ...data, phone, consentAt: Date.now() }; write('hwa-demo-private', all); HWA.verified = true; HWA.verifiedUid = me.uid;
+    },
+    async reportCrisis(kind, ref, words) { const me = need(); const a = read('hwa-demo-alerts', []); a.unshift({ id: uidGen(), uid: me.uid, kind, ref, words, status: 'new', createdAt: Date.now() }); write('hwa-demo-alerts', a); },
     async listPosts() { need(); return posts().sort((a, b) => b.createdAt - a.createdAt); },
     async addPost({ category, title, body }) {
       const me = need(); const p = posts();
-      p.push({ id: uidGen(), uid: me.uid, nickname: me.nickname, category, title, body, createdAt: Date.now(), likes: [], commentCount: 0, comments: [] });
-      savePosts(p);
+      const id = uidGen();
+      p.push({ id, uid: me.uid, nickname: me.nickname, category, title, body, createdAt: Date.now(), likes: [], commentCount: 0, comments: [] });
+      savePosts(p); return id;
     },
     async deletePost(id) { const me = need(); savePosts(posts().filter(x => !(x.id === id && x.uid === me.uid))); },
     async toggleLike(id) {
@@ -76,7 +88,8 @@ function demoBackend() {
     async listComments(id) { need(); const x = posts().find(x => x.id === id); return x ? x.comments.slice() : []; },
     async addComment(id, body) {
       const me = need(); const p = posts(); const x = p.find(x => x.id === id); if (!x) return;
-      x.comments.push({ id: uidGen(), uid: me.uid, nickname: me.nickname, body, createdAt: Date.now() }); x.commentCount = x.comments.length; savePosts(p);
+      const cid = uidGen();
+      x.comments.push({ id: cid, uid: me.uid, nickname: me.nickname, body, createdAt: Date.now() }); x.commentCount = x.comments.length; savePosts(p); return cid;
     },
     async deleteComment(id, cid) {
       const me = need(); const p = posts(); const x = p.find(x => x.id === id); if (!x) return;
@@ -107,7 +120,8 @@ function demoBackend() {
     async listOpinions(pid) { need(); return ((read('hwa-demo-talk', {})[pid] || {}).ops || []).slice(); },
     async addOpinion(pid, body, parent = '') {
       const me = need(); const t = read('hwa-demo-talk', {}); const x = t[pid] = t[pid] || { likes: [], ops: [] };
-      x.ops.push({ id: uidGen(), uid: me.uid, nickname: me.nickname, body, parent, likes: [], createdAt: Date.now() }); write('hwa-demo-talk', t);
+      const oid = uidGen();
+      x.ops.push({ id: oid, uid: me.uid, nickname: me.nickname, body, parent, likes: [], createdAt: Date.now() }); write('hwa-demo-talk', t); return oid;
     },
     async toggleOpinionLike(pid, oid, liked) {
       const me = need(); const t = read('hwa-demo-talk', {}); const o = ((t[pid] || {}).ops || []).find(o => o.id === oid); if (!o) return;
@@ -137,6 +151,10 @@ function demoBackend() {
       async postsBy(uid) { return posts().filter(p => p.uid === uid); },
       async commentsBy(uid) { return posts().flatMap(p => p.comments.filter(c => c.uid === uid).map(c => ({ ...c, postId: p.id }))); },
       async reports() { return read('hwa-demo-reports', []); },
+      async privateOf(uid) { return read('hwa-demo-private', {})[uid] || null; },
+      async alerts() { return read('hwa-demo-alerts', []); },
+      async setAlertStatus(id, status) { const a = read('hwa-demo-alerts', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-alerts', a); },
+      async deleteAlert(id) { write('hwa-demo-alerts', read('hwa-demo-alerts', []).filter(x => x.id !== id)); },
       async setReportStatus(id, status) { const a = read('hwa-demo-reports', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-reports', a); },
       async deleteReport(id) { write('hwa-demo-reports', read('hwa-demo-reports', []).filter(x => x.id !== id)); },
       async getPost(id) { return posts().find(p => p.id === id) || null; },
@@ -176,6 +194,7 @@ async function firebaseBackend(config) {
   const db = F.getFirestore(app);
   const need = () => { if (!HWA.user) throw Object.assign(new Error('auth/not-signed-in'), { code: 'auth/not-signed-in' }); return HWA.user; };
   let pendingNick = null;
+  let phoneVerifier = null, phoneConf = null;
 
   await new Promise(resolve => {
     let first = true;
@@ -263,6 +282,33 @@ async function firebaseBackend(config) {
       return rows.sort((a, b) => b.createdAt - a.createdAt);
     },
     async sendReset(email) { await A.sendPasswordResetEmail(auth, email); },
+    /* 본인 확인: 휴대폰은 Firebase 문자 인증으로 이 계정에 연결하고, 실명 등은 private/{uid}에 저장해요 */
+    async myPrivate() { const me = need(); const d = await F.getDoc(F.doc(db, 'private', me.uid)); return d.exists() ? { ...d.data(), consentAt: toMs(d.data().consentAt) } : null; },
+    async phoneStart(phone, btnId) {
+      const u = auth.currentUser; if (!u) throw Object.assign(new Error('auth/not-signed-in'), { code: 'auth/not-signed-in' });
+      if (u.phoneNumber === phone) return { already: true };
+      if (u.providerData.some(p => p.providerId === 'phone')) await A.unlink(u, 'phone');
+      auth.languageCode = 'ko';
+      if (!phoneVerifier) phoneVerifier = new A.RecaptchaVerifier(auth, btnId, { size: 'invisible' });
+      try { phoneConf = await A.linkWithPhoneNumber(u, phone, phoneVerifier); }
+      catch (e) { try { phoneVerifier.clear(); } catch (_) {} phoneVerifier = null; throw e; }
+      return {};
+    },
+    async phoneConfirm(code) {
+      if (!phoneConf) throw Object.assign(new Error('auth/code-expired'), { code: 'auth/code-expired' });
+      await phoneConf.confirm(code); phoneConf = null;
+      await auth.currentUser.getIdToken(true);
+      return auth.currentUser.phoneNumber;
+    },
+    async savePrivate(data) {
+      const me = need(); await auth.currentUser.getIdToken(true);
+      await F.setDoc(F.doc(db, 'private', me.uid), { ...data, phone: auth.currentUser.phoneNumber || '', consentAt: F.serverTimestamp() });
+      HWA.verified = true; HWA.verifiedUid = me.uid;
+    },
+    async reportCrisis(kind, ref, words) {
+      const me = need();
+      await F.addDoc(F.collection(db, 'alerts'), { uid: me.uid, kind, ref, words, status: 'new', createdAt: F.serverTimestamp() });
+    },
     async resetPassword() { const u = auth.currentUser; if (!u || !u.email) throw Object.assign(new Error('auth/no-email'), { code: 'auth/no-email' }); await A.sendPasswordResetEmail(auth, u.email); },
     async listPosts() {
       need();
@@ -271,7 +317,8 @@ async function firebaseBackend(config) {
     },
     async addPost({ category, title, body }) {
       const me = need();
-      await F.addDoc(F.collection(db, 'posts'), { uid: me.uid, nickname: me.nickname, category, title, body, createdAt: F.serverTimestamp(), likes: [], commentCount: 0 });
+      const r = await F.addDoc(F.collection(db, 'posts'), { uid: me.uid, nickname: me.nickname, category, title, body, createdAt: F.serverTimestamp(), likes: [], commentCount: 0 });
+      return r.id;
     },
     async deletePost(id) {
       need();
@@ -293,9 +340,10 @@ async function firebaseBackend(config) {
     async addComment(id, body) {
       const me = need();
       const b = F.writeBatch(db);
-      b.set(F.doc(F.collection(db, 'posts', id, 'comments')), { uid: me.uid, nickname: me.nickname, body, createdAt: F.serverTimestamp() });
+      const ref = F.doc(F.collection(db, 'posts', id, 'comments'));
+      b.set(ref, { uid: me.uid, nickname: me.nickname, body, createdAt: F.serverTimestamp() });
       b.update(postRef(id), { commentCount: F.increment(1) });
-      await b.commit();
+      await b.commit(); return ref.id;
     },
     async deleteComment(id, cid) {
       need();
@@ -377,9 +425,10 @@ async function firebaseBackend(config) {
     },
     async addOpinion(pid, body, parent = '') {
       const me = need(); const b = F.writeBatch(db);
-      b.set(F.doc(F.collection(db, 'talk', pid, 'opinions')), { uid: me.uid, nickname: me.nickname, body, parent, likes: [], createdAt: F.serverTimestamp() });
+      const ref = F.doc(F.collection(db, 'talk', pid, 'opinions'));
+      b.set(ref, { uid: me.uid, nickname: me.nickname, body, parent, likes: [], createdAt: F.serverTimestamp() });
       b.set(F.doc(db, 'talk', pid), { comments: F.increment(1) }, { merge: true });
-      await b.commit();
+      await b.commit(); return ref.id;
     },
     async deleteOpinion(pid, oid) {
       need(); const b = F.writeBatch(db);
@@ -480,6 +529,13 @@ async function firebaseBackend(config) {
         ]);
         return { members, posts, posts7, comments7, inqNew, repNew, staff, suspended };
       },
+      async privateOf(uid) { const d = await F.getDoc(F.doc(db, 'private', uid)); return d.exists() ? { ...d.data(), consentAt: toMs(d.data().consentAt) } : null; },
+      async alerts() {
+        const s = await F.getDocs(F.query(F.collection(db, 'alerts'), F.orderBy('createdAt', 'desc'), F.limit(300)));
+        return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
+      },
+      async setAlertStatus(id, status) { await F.updateDoc(F.doc(db, 'alerts', id), { status }); },
+      async deleteAlert(id) { await F.deleteDoc(F.doc(db, 'alerts', id)); },
       async inquiries() {
         const s = await F.getDocs(F.query(F.collection(db, 'inquiries'), F.orderBy('createdAt', 'desc'), F.limit(300)));
         return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
@@ -525,6 +581,16 @@ HWA.message = function (e) {
     'auth/user-not-found': ['email', '가입되지 않은 이메일이에요.'],
     'auth/too-many-requests': ['pw', '시도가 너무 많아요. 잠시 후 다시 해 주세요.'],
     'auth/network-request-failed': ['pw', '네트워크 연결을 확인해 주세요.'],
+    'auth/invalid-phone-number': ['phone', '휴대폰번호를 다시 확인해 주세요. (예: 010-1234-5678)'],
+    'auth/missing-phone-number': ['phone', '휴대폰번호를 입력해 주세요.'],
+    'auth/invalid-verification-code': ['code', '인증번호가 맞지 않아요.'],
+    'auth/missing-verification-code': ['code', '인증번호를 입력해 주세요.'],
+    'auth/code-expired': ['code', '인증번호가 만료됐어요. 다시 받아 주세요.'],
+    'auth/credential-already-in-use': ['phone', '이미 다른 계정에 등록된 번호예요.'],
+    'auth/account-exists-with-different-credential': ['phone', '이미 다른 계정에 등록된 번호예요.'],
+    'auth/quota-exceeded': ['phone', '지금은 문자를 더 보낼 수 없어요. 나중에 다시 시도해 주세요.'],
+    'auth/captcha-check-failed': ['phone', '자동 입력 방지 확인에 실패했어요. 새로고침 후 다시 해 주세요.'],
+    'auth/operation-not-allowed': ['phone', '문자 인증이 아직 준비되지 않았어요. 운영진에게 알려 주세요.'],
     'permission-denied': ['', '권한이 없어요. 다시 로그인해 주세요.'],
   })[c] || ['', '문제가 생겼어요. 잠시 후 다시 시도해 주세요.'];
 };

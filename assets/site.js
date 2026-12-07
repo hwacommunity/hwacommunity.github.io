@@ -122,6 +122,67 @@ window.hwaAvatar = (u, cls = '') => {
   };
 })();
 
+/* 휴대폰번호 보기 좋게: +821012345678 · 01012345678 → 010-1234-5678 */
+window.hwaPhoneFmt = function (v) {
+  var d = String(v || '').replace(/\D/g, ''); if (d.indexOf('82') === 0) d = '0' + d.slice(2);
+  return d.length === 11 ? d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7) : d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : d;
+};
+/* 본인 확인을 마친 계정인지 (실명·문자 인증). 확인할 수 없으면 막지 않아요. */
+window.hwaIsVerified = async function () {
+  var H = await window.HWA.ready;
+  if (!H.user) return false;
+  if (H.verified === true && H.verifiedUid === H.user.uid) return true;
+  try { var p = await H.myPrivate(); H.verified = !!p; H.verifiedUid = H.user.uid; return H.verified; }
+  catch (e) { console.warn(e); return true; }
+};
+
+/* 위기 신호 살피기: 글·댓글에 아래 표현이 있으면 쓴 사람에게 도움 받을 곳을 알려 주고,
+   운영진에게 '안전 알림'을 남겨요(글 내용은 옮기지 않고, 어디에 쓴 글인지만 남겨요). */
+(function () {
+  var WORDS = ['죽고싶', '죽고만싶', '자살', '극단적선택', '극단선택', '사라지고싶', '없어지고싶', '살기싫', '살고싶지않', '목숨을끊', '목숨끊', '유서를쓰', '유서를썼', '유서써', '유서쓰', '자해', '손목을긋', '손목긋', '뛰어내리', '생을마감', '삶을끝내', '다끝내고싶', '죽어버리', '죽어야겠', '수면제를모', '번개탄'];
+  window.hwaCrisisWords = function (text) {
+    var t = String(text || '').replace(/\s+/g, '');
+    return WORDS.filter(function (w) { return t.indexOf(w) >= 0; });
+  };
+  var L = function (ko, en) { return window.hwaL ? window.hwaL(ko, en) : ko; };
+  function dialog(cls, html) {
+    var d = document.createElement('dialog');
+    d.className = 'care ' + cls; d.innerHTML = html;
+    document.body.appendChild(d);
+    d.addEventListener('close', function () { d.remove(); });
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    d.showModal();
+    return d;
+  }
+  // 글을 올린 뒤 부르면: 위기 신호가 있으면 알림을 남기고 안내 창을 띄워요
+  window.hwaCare = function (kind, ref, text) {
+    var w = window.hwaCrisisWords(text);
+    if (!w.length || !ref) return false;
+    window.HWA.ready.then(function (H) { return H.reportCrisis && H.reportCrisis(kind, String(ref).slice(0, 200), w.slice(0, 10)); }).catch(function (e) { console.warn(e); });
+    var line = function (num, tel, name, desc) { return '<li><a href="tel:' + tel + '"><b>' + num + '</b><span><strong>' + name + '</strong>' + desc + '</span></a></li>'; };
+    dialog('care-crisis',
+      '<h2>' + L('많이 힘든 하루였나 봐요', 'It sounds like today has been really hard') + '</h2>' +
+      '<p>' + L('혼자 견디지 않아도 돼요. 지금 바로 이야기할 수 있는 곳이 있어요.', 'You don\'t have to carry this alone. You can talk to someone right now.') + '</p>' +
+      '<ul class="care-lines">' +
+        line('109', '109', L('자살예방 상담전화', 'Suicide prevention line'), L('24시간, 누구나', '24 hours, anyone')) +
+        line('1577-0199', '15770199', L('정신건강 위기상담', 'Mental health crisis line'), L('24시간, 가까운 정신건강복지센터로 연결', '24 hours, connects to a local centre')) +
+        line('1388', '1388', L('청소년 상담', 'Youth counselling'), L('24시간, 만 24세 이하', '24 hours, ages 24 and under')) +
+      '</ul>' +
+      '<p class="care-urgent">' + L('지금 위험하거나 다쳤다면 112 또는 119에 바로 연락하세요.', 'If you are in danger or hurt right now, call 112 or 119.') + '</p>' +
+      '<p class="care-staff">' + L('운영진도 이 글을 살펴보고, 필요하면 연락드릴게요.', 'Our team will also look at this and may reach out to you.') + '</p>' +
+      '<div class="care-act"><a href="help.html">' + L('도움 받을 곳 더 보기', 'More places to get help') + '</a><button type="button" class="form-submit" data-close autofocus>' + L('닫기', 'Close') + '</button></div>');
+    return true;
+  };
+  // 본인 확인을 안 한 회원이 글·댓글을 쓰려 할 때
+  window.hwaNeedVerify = function () {
+    var here = (location.pathname.split('/').pop() || './') + location.search + location.hash;
+    dialog('care-verify',
+      '<h2>' + L('본인 확인이 필요해요', 'Verification needed') + '</h2>' +
+      '<p>' + L('안전한 커뮤니티를 위해 실명과 휴대폰 인증을 마친 회원만 글과 댓글을 쓸 수 있어요. 다른 회원에게는 닉네임만 보여요.', 'To keep the community safe, only members who have verified their name and phone can post or comment. Other members only see your nickname.') + '</p>' +
+      '<div class="care-act"><button type="button" class="au-link" data-close>' + L('나중에', 'Later') + '</button><a class="form-submit" href="verify.html?next=' + encodeURIComponent(here) + '">' + L('본인 확인하기', 'Verify now') + '</a></div>');
+  };
+})();
+
 /* 휠 피커 — Kokonut UI의 wheel-picker(MIT, https://kokonutui.com, @dorianbaffier)를 바닐라 JS로 옮겼어요.
    원통에 줄을 rotateX·translateZ로 둘러 세우고, 원통 전체를 한 번에 돌려요.
    같은 원통을 두 장 그려서 아래는 흐리게, 위는 선택 띠 안쪽만 진하게 보여요.
@@ -385,7 +446,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const AUTH_PAGE = /^(login|signup)\.html/;
   const SAFE_NEXT = /^(?:\.\/|[\w-]+\.html)(?:[?#]\S*)?$/;
   const herePath = () => (location.pathname.split('/').pop() || './') + location.search + location.hash;
-  const nextOf = () => { const n = new URLSearchParams(location.search).get('next') || ''; return SAFE_NEXT.test(n) && !AUTH_PAGE.test(n) ? n : ''; };
+  const nextOf = () => { const n = new URLSearchParams(location.search).get('next') || ''; return SAFE_NEXT.test(n) && !/^(login|signup|verify)\.html/.test(n) ? n : ''; };
   const onAuthPage = AUTH_PAGE.test(location.pathname.split('/').pop() || '');
   const authHref = tab => {
     const back = onAuthPage ? nextOf() : herePath();
@@ -393,7 +454,12 @@ document.addEventListener('DOMContentLoaded', function () {
     return back ? `${page}?next=${encodeURIComponent(back)}` : page;
   };
   let submitting = false;
-  const authDone = () => location.replace(nextOf() || './');
+  // 로그인을 마치면 원래 페이지로 가요. 본인 확인을 아직 안 한 계정이면 본인 확인 페이지를 먼저 들러요.
+  const authDone = async () => {
+    try { if (!(await window.hwaIsVerified())) { const n = nextOf(); location.replace('verify.html' + (n ? '?next=' + encodeURIComponent(n) : '')); return; } } catch (e) {}
+    location.replace(nextOf() || './');
+  };
+  window.hwaNextOf = nextOf;
   window.hwaOpenAuth = tab => { location.href = authHref(tab); };
   document.getElementById('auth-open-btn').addEventListener('click', () => window.hwaOpenAuth('login'));
   document.querySelectorAll('[data-auth]').forEach(el => {
@@ -527,12 +593,13 @@ document.addEventListener('DOMContentLoaded', function () {
     paint();
   }
 
-  /* ── 회원가입 단계: 닉네임 → 이메일 → 비밀번호 → 완료
+  /* ── 회원가입 단계: 닉네임 → 이메일 → 비밀번호 → 본인 확인 → 완료
      선이 스프링으로 다음 단계까지 차오르고, 마친 단계는 체크가 그려지며, 지금 단계는 톡 튀어 올라요. ── */
   const SP = document.getElementById('sp');
   if (SP) {
     const L = window.hwaL || ((k) => k);
-    const NAMES = [L('닉네임', 'Nickname'), L('이메일', 'Email'), L('비밀번호', 'Password'), L('완료', 'Done')], N = NAMES.length;
+    const NAMES = [L('닉네임', 'Nickname'), L('이메일', 'Email'), L('비밀번호', 'Password'), L('본인 확인', 'Verify'), L('완료', 'Done')], N = NAMES.length;
+    const vf = document.getElementById('vf-box') && window.hwaVerify ? window.hwaVerify(document.getElementById('vf-box')) : null;
     const panes = [...document.querySelectorAll('.sp-step')];
     const bar = SP.querySelector('.sp-bar'), dotsEl = SP.querySelector('.sp-dots'), namesEl = SP.querySelector('.sp-names');
     const next = document.getElementById('sp-next'), back = document.getElementById('sp-back'), sr = document.getElementById('sp-sr');
@@ -583,13 +650,14 @@ document.addEventListener('DOMContentLoaded', function () {
       dots[i].p.x = 0.7; dots[i].p.v = 6;
       panes.forEach((p, k) => { p.hidden = k !== i; p.classList.remove('sp-in-l', 'sp-in-r'); });
       if (prev >= 0 && !reduce) { void panes[i].offsetWidth; panes[i].classList.add(dir < 0 ? 'sp-in-l' : 'sp-in-r'); }
-      back.hidden = i === 0 || i === N - 1;
-      next.textContent = i === 2 ? L('가입하기', 'Sign up') : i === N - 1 ? L('시작하기', 'Get started') : L('다음', 'Next');
+      back.hidden = i === 0 || i >= 3;
+      next.textContent = label(i);
       sr.textContent = L(`${N}단계 중 ${i + 1}단계: ${NAMES[i]}`, `Step ${i + 1} of ${N}: ${NAMES[i]}`);
       if (reduce) { all().forEach(s => { s.x = s.t; s.v = 0; }); dots.forEach(s => { if (s.wait) { s.c.x = s.c.t = 1; s.wait = 0; } }); paint(); }
       else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
       if (prev >= 0) { const f = panes[i].querySelector('input'); if (f) f.focus(); }
     }
+    const label = i => i === 2 ? L('가입하기', 'Sign up') : i === 3 ? L('본인 확인 마치기', 'Finish verification') : i === N - 1 ? L('시작하기', 'Get started') : L('다음', 'Next');
     const val = id => document.getElementById(id).value;
     function check(i) {
       if (i === 0) { const v = val('signup-nick').trim().replace(/\s+/g, ' '); if (v.length < 2 || v.length > 16) { showErr('signup-nick', '닉네임은 2~16자로 정해 주세요.'); return false; } }
@@ -599,13 +667,19 @@ document.addEventListener('DOMContentLoaded', function () {
     next.addEventListener('click', () => {
       if (cur === N - 1) { authDone(); return; }
       if (cur === 2) { document.getElementById('signup-submit').click(); return; }
+      if (cur === 3) {
+        if (!vf || next.disabled) return;
+        next.disabled = true; next.textContent = L('저장하는 중…', 'Saving…');
+        vf.submit().then(ok => { next.disabled = false; next.textContent = label(cur); if (ok) go(4, 1); });
+        return;
+      }
       if (check(cur)) go(cur + 1, 1);
     });
     back.addEventListener('click', () => go(cur - 1, -1));
-    panes.forEach((p, k) => p.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT') { e.preventDefault(); next.click(); } }));
+    panes.forEach((p, k) => p.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); if (e.target.id === 'vf-phone') document.getElementById('vf-send').click(); else if (e.target.id === 'vf-code') document.getElementById('vf-check').click(); else next.click(); } }));
     // 가입 버튼이 바쁠 때 '다음' 버튼도 함께 잠가요
-    new MutationObserver(() => { const b = document.getElementById('signup-submit'); next.disabled = b.disabled; if (b.disabled) next.textContent = b.textContent; else if (cur === 2) next.textContent = L('가입하기', 'Sign up'); }).observe(document.getElementById('signup-submit'), { attributes: true, attributeFilter: ['disabled'] });
-    window.hwaSignupDone = nick => { document.getElementById('sp-nick').textContent = nick; document.querySelector('.au-switch').hidden = true; go(N - 1, 1); };
+    new MutationObserver(() => { const b = document.getElementById('signup-submit'); next.disabled = b.disabled; if (b.disabled) next.textContent = b.textContent; else next.textContent = label(cur); }).observe(document.getElementById('signup-submit'), { attributes: true, attributeFilter: ['disabled'] });
+    window.hwaSignupDone = nick => { document.getElementById('sp-nick').textContent = nick; document.querySelector('.au-switch').hidden = true; go(3, 1); };
     window.hwaSignupFail = field => { const at = { nick: 0, email: 1 }[field]; if (at != null) go(at, -1); };
     go(0, 1);
   }
@@ -807,11 +881,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const lab = document.querySelector('label[for="off-age"]');
     if (lab) { lab.removeAttribute('for'); lab.id = 'off-age-lab'; box.querySelector('.wp-col').setAttribute('aria-labelledby', 'off-age-lab'); lab.addEventListener('click', () => box.querySelector('.wp-col').focus()); }
   }
+  // 본인 확인을 마친 회원이면 이름·연락처·비상연락처를 미리 채워요 (고칠 수 있어요)
+  if ($('off-name') && window.HWA) window.HWA.ready.then(async H => {
+    if (!H.user || !H.myPrivate) return;
+    const p = await H.myPrivate().catch(() => null); if (!p) return;
+    const fill = (id, v) => { const el = $(id); if (el && !el.value && v) el.value = v; };
+    const f = window.hwaPhoneFmt || (x => x);
+    fill('off-name', p.realName); fill('off-phone', f(p.phone));
+    if (p.emergency) fill('off-em', [p.emergency.relation || p.emergency.name, f(p.emergency.phone)].filter(Boolean).join(' '));
+  });
   if ($('offline-submit')) document.getElementById('offline-submit').addEventListener('click', function () {
     if (!val('off-name') || !val('off-phone')) { alert('이름과 연락처를 입력해 주세요.'); return; }
+    if (!$('off-agree').checked) { alert('신청 정보 수집·이용에 동의해 주세요.'); $('off-agree').focus(); return; }
     const title = (document.querySelector('#off-next h3') || {}).textContent || '오프라인 소모임';
-    sendForm(this, { type: '소모임', target: title.trim(), name: val('off-name'), contact: val('off-phone'), email: '', message: [val('off-age') && '나이대: ' + val('off-age'), val('off-intro')].filter(Boolean).join('\n') },
-      ['off-name','off-phone','off-age','off-intro'], '참가 신청이 완료되었어요!\n확인 후 연락드릴게요 :)');
+    sendForm(this, { type: '소모임', target: title.trim(), name: val('off-name'), contact: val('off-phone'), email: '', message: [val('off-age') && '나이대: ' + val('off-age'), val('off-em') && '비상연락처: ' + val('off-em'), val('off-intro')].filter(Boolean).join('\n') },
+      ['off-name','off-phone','off-age','off-em','off-intro'], '참가 신청이 완료되었어요!\n확인 후 연락드릴게요 :)');
+    $('off-agree').checked = false;
   });
   if ($('contact-submit')) document.getElementById('contact-submit').addEventListener('click', function () {
     if (!val('c-name') || !val('c-contact') || !val('c-msg')) { alert('모든 항목을 입력해 주세요.'); return; }

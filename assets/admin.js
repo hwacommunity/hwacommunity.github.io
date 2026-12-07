@@ -35,7 +35,7 @@
     ['가입기준 및 등급 설정', [['grades', '가입 기준 · 등급']]],
     ['게시판/글', [['board', '게시판 분류'], ['posts', '글 · 댓글 관리']]],
     ['통계', [['overview', '운영 현황'], ['insights', '방문 · 활동 통계'], ['stats', '숫자로 보는 화커뮤니티']]],
-    ['문의/신고', [['inquiry', '문의함'], ['reports', '신고함']]],
+    ['문의/신고', [['alerts', '안전 알림'], ['inquiry', '문의함'], ['reports', '신고함']]],
   ];
   const TABS = MENU.flatMap(g => g[1]);
   const GRADE_KEYS = ['sprout', 'member', 'staff'];
@@ -69,7 +69,7 @@
 
   /* ── 뼈대: 왼쪽 메뉴 + 오른쪽 내용 ── */
   function shell() {
-    const COUNTED = ['apply', 'inquiry', 'reports'];
+    const COUNTED = ['apply', 'inquiry', 'reports', 'alerts'];
     const item = ([k, l]) => `<li><a href="#${k}" data-tab="${k}">${esc(l || SCHEMA[k].label)}${COUNTED.includes(k) ? ` <span class="ad-count" id="ad-n-${k}"></span>` : ''}</a></li>`;
     app().innerHTML = `<div class="tb-wrap ad-wrap">
       <aside class="tb-side" aria-label="관리 메뉴">
@@ -81,6 +81,7 @@
     const h = location.hash.slice(1); go(TABS.some(t => t[0] === h) ? h : tab);
     H.admin.inquiries().then(badge).catch(() => {});
     H.admin.reports().then(rbadge).catch(() => {});
+    H.admin.alerts().then(abadge).catch(() => {});
     H.loadGrades().then(g => { gradeNames = g; }).catch(() => {});
   }
   /* 메뉴 옆 숫자: 처리하지 않은 건수 */
@@ -91,7 +92,8 @@
     setN('inquiry', open.filter(x => x.type === '문의').length);
   }
   function rbadge(list) { setN('reports', list.filter(x => x.status !== 'done').length); }
-  const VIEWS = { apply: () => inbox('apply'), inquiry: () => inbox('inquiry'), members: () => members(), grades: () => grades(), board: () => board(), posts: () => posts(), overview: () => overview(), insights: () => insights(), stats: () => stats(), reports: () => reports() };
+  function abadge(list) { setN('alerts', list.filter(x => x.status !== 'done').length); }
+  const VIEWS = { apply: () => inbox('apply'), inquiry: () => inbox('inquiry'), members: () => members(), grades: () => grades(), board: () => board(), posts: () => posts(), overview: () => overview(), insights: () => insights(), stats: () => stats(), reports: () => reports(), alerts: () => alerts() };
   function go(k) {
     tab = k; history.replaceState(null, '', '#' + k);
     app().querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
@@ -361,17 +363,83 @@
     draw();
   }
 
+  /* 본인 확인 정보: 누르면 그때 불러와요 (안전·연락이 필요할 때만 열어 주세요) */
+  const tel = d => { const x = String(d || '').replace(/\D/g, '').replace(/^82/, '0'); return x; };
+  const phoneTxt = d => window.hwaPhoneFmt ? window.hwaPhoneFmt(d) : esc(d);
+  async function showContact(box, uid) {
+    box.innerHTML = loadingHTML;
+    try {
+      const p = await H.admin.privateOf(uid);
+      if (!p) { box.innerHTML = '<p class="ad-empty">아직 본인 확인을 하지 않은 회원이에요.</p>'; return; }
+      const em = p.emergency;
+      box.innerHTML = `<dl class="ad-cdl">
+        <div><dt>실명</dt><dd>${esc(p.realName)}</dd></div>
+        <div><dt>휴대폰</dt><dd><a href="tel:${esc(tel(p.phone))}">${esc(phoneTxt(p.phone))}</a> <small>문자 인증</small></dd></div>
+        <div><dt>비상연락처</dt><dd>${em ? `${esc(em.name || '')}${em.relation ? ` (${esc(em.relation)})` : ''} <a href="tel:${esc(tel(em.phone))}">${esc(phoneTxt(em.phone))}</a>` : '<span class="ad-mute">없음</span>'}</dd></div>
+        <div><dt>사는 지역</dt><dd>${p.region ? esc(p.region) : '<span class="ad-mute">없음</span>'}</dd></div>
+        <div><dt>동의</dt><dd>${fmt(p.consentAt)} · ${esc(p.consentVer || '')}</dd></div></dl>`;
+    } catch (e) { fail(e); box.innerHTML = '<p class="ad-empty">불러오지 못했어요.</p>'; }
+  }
+
+  /* ── 안전 알림: 위기 신호가 있는 글·댓글 ── */
+  async function alerts() {
+    panel().innerHTML = head('안전 알림', 'help.html', '도움 받을 곳') + loadingHTML;
+    let list, N;
+    try { [list, N] = await Promise.all([H.admin.alerts(), nicks()]); } catch (e) { fail(e); return; }
+    abadge(list);
+    let st = 'new';
+    const KIND = { post: '글', comment: '댓글', opinion: '영상 댓글' };
+    const draw = () => {
+      const show = list.filter(x => st === 'all' || (st === 'new' ? x.status !== 'done' : x.status === 'done'));
+      const chip = (v, t) => `<button type="button" class="ad-chip${st === v ? ' on' : ''}" data-s="${v}">${t}</button>`;
+      panel().innerHTML = `${head('안전 알림', 'help.html', '도움 받을 곳')}
+        <p class="ad-note">자살·자해 같은 위기 표현이 들어간 글·댓글이 올라오면 여기에 모여요. 쓴 회원에게는 상담 전화 안내가 바로 보였어요. 원문을 읽고 상황을 살펴 주세요.<br><b>생명이 급박하게 위험해 보이면 먼저 112·119에 알리고</b>, 그다음 본인이나 비상연락처로 연락해 주세요. 표현만 겹친 글(예: 자살예방 안내)이면 '처리 완료'로 넘기면 돼요.</p>
+        <div class="ad-chips">${chip('new', '새 알림')}${chip('done', '처리 완료')}${chip('all', '모두')}</div>
+        ${show.length ? `<ul class="ad-inq">${show.map(x => `<li class="${x.status === 'done' ? 'done' : ''}" data-aid="${esc(x.id)}">
+          <div class="ad-inq-top"><span class="ad-tag warn">${KIND[x.kind] || '글'}</span><b>${esc(N[x.uid] || '(알 수 없음)')} 님</b><small>${fmt(x.createdAt)}</small></div>
+          <p class="ad-words">감지된 표현: ${(x.words || []).map(w => `<span class="ad-tag mute">${esc(w)}</span>`).join(' ')}</p>
+          <div class="ad-orig"></div><div class="ad-contact"></div>
+          <div class="ad-acts"><button type="button" class="ad-btn ghost sm" data-a="view">원문 확인</button><button type="button" class="ad-btn ghost sm" data-a="contact">연락처 보기</button>
+            <button type="button" class="ad-btn ghost sm" data-a="done">${x.status === 'done' ? '새 알림으로 되돌리기' : '처리 완료'}</button><button type="button" class="ad-btn ghost sm" data-a="rm">기록 지우기</button></div></li>`).join('')}</ul>`
+          : '<p class="ad-empty">해당하는 알림이 없어요.</p>'}`;
+      panel().querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; draw(); });
+    };
+    panel().onclick = async e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const li = b.closest('[data-aid]'), x = list.find(r => r.id === li.dataset.aid), a = b.dataset.a;
+      const [p1, p2] = String(x.ref || '').split('/');
+      try {
+        if (a === 'view') {
+          const o = x.kind === 'opinion' ? await H.admin.getOpinion(p1, p2) : x.kind === 'comment' ? await H.admin.getComment(p1, p2) : await H.admin.getPost(p1);
+          const link = x.kind === 'opinion' ? `press.html?v=${encodeURIComponent(p1)}` : `community.html?post=${encodeURIComponent(p1)}`;
+          li.querySelector('.ad-orig').innerHTML = o ? `<p class="ad-orig-body">${o.title ? `<b>${esc(o.title)}</b><br>` : ''}${esc(o.body).replace(/\n/g, '<br>')}</p><p><a class="ad-link" href="${link}" target="_blank" rel="noopener">사이트에서 보기 ↗</a></p>` : '<p class="ad-empty">이미 지워진 글·댓글이에요.</p>';
+        } else if (a === 'contact') {
+          showContact(li.querySelector('.ad-contact'), x.uid);
+        } else if (a === 'done') {
+          const next = x.status === 'done' ? 'new' : 'done';
+          await H.admin.setAlertStatus(x.id, next); x.status = next; abadge(list); draw();
+        } else if (a === 'rm') {
+          if (!confirm('이 알림 기록을 지울까요?')) return;
+          await H.admin.deleteAlert(x.id); list = list.filter(r => r.id !== x.id); abadge(list); draw();
+        }
+      } catch (err) { fail(err); }
+    };
+    draw();
+  }
+
   /* 회원 자세히: 관리자 메모 + 쓴 글·댓글 */
   async function memberDetail(r) {
     const dlg = document.getElementById('ad-dlg');
     dlg.innerHTML = `<div class="ad-form ad-detail"><h2>${esc(r.nickname)} <small>${gname(r.grade)}${r.suspended ? ' · 활동 정지' : ''}</small></h2>
       <label class="ad-f"><span>관리자 메모 (관리자만 볼 수 있어요)</span><textarea id="ad-note" rows="4" placeholder="불러오는 중…" disabled></textarea></label>
       <div class="ad-form-btns"><button type="button" class="ad-btn sm" id="ad-note-save" disabled>메모 저장</button></div>
+      <div class="ad-contact" id="ad-contact"><button type="button" class="ad-btn ghost sm" id="ad-contact-btn">본인 확인 정보 보기</button></div>
       <div class="ad-chips"><button type="button" class="ad-chip on" data-w="p">쓴 글</button><button type="button" class="ad-chip" data-w="c">쓴 댓글</button></div>
       <div id="ad-act">${loadingHTML}</div>
       <div class="ad-form-btns"><button type="button" class="ad-btn ghost" id="ad-close">닫기</button></div></div>`;
     dlg.querySelector('#ad-close').onclick = () => dlg.close();
     dlg.showModal();
+    dlg.querySelector('#ad-contact-btn').onclick = () => showContact(dlg.querySelector('#ad-contact'), r.uid);
     const ta = dlg.querySelector('#ad-note'), sv = dlg.querySelector('#ad-note-save');
     H.admin.note(r.uid).then(t => { ta.value = t; ta.disabled = false; sv.disabled = false; ta.placeholder = '예: 2026.12 상담 연계 안내함'; }).catch(e => { ta.placeholder = '메모를 불러오지 못했어요'; console.error(e); });
     sv.onclick = async () => { sv.disabled = true; try { await H.admin.setNote(r.uid, ta.value.trim().slice(0, 2000)); toast('메모를 저장했어요'); } catch (e) { fail(e); } sv.disabled = false; };
@@ -484,7 +552,7 @@
   /* ── 방문 · 활동 통계 ── */
   const PAGE_NAMES = { index: '홈', about: '화커뮤니티 소개', activity: '활동', brand: '로고', space: '공간', notice: '공지사항', schedule: '일정안내', magazine: '매거진', press: '보도·영상',
     community: '커뮤니티', webinar: '웨비나 & 스터디', counsel: '상담지원', partner: '협업 안내', contact: '문의', faq: '자주 묻는 질문', help: '도움이 필요할 때', start: '커뮤니티 가입하기',
-    privacy: '개인정보처리방침', terms: '이용약관', login: '로그인', signup: '회원가입', mypage: '마이페이지', history: '연혁', members: '구성원', offline: '오프라인 모임', education: '교육' };
+    privacy: '개인정보처리방침', terms: '이용약관', login: '로그인', signup: '회원가입', verify: '본인 확인', mypage: '마이페이지', history: '연혁', members: '구성원', offline: '오프라인 모임', education: '교육' };
   const DAY = 864e5;
   const dkey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const md = k => `${+k.slice(5, 7)}/${+k.slice(8, 10)}`;

@@ -35,7 +35,7 @@ function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
 }
-function fail(e) { console.error(e); toast(HWA.message(e)[1]); }
+function fail(e) { console.error(e); if (e && e.code === 'permission-denied' && my.verified === false && window.hwaNeedVerify) { window.hwaNeedVerify(); return; } toast(HWA.message(e)[1]); }
 
 /* ── 주제 버튼 ── */
 function renderCats() {
@@ -60,8 +60,10 @@ $('cm-compose').addEventListener('submit', async e => {
   const text = body.value.trim(); if (!text) return;
   const btn = $('cm-submit'); btn.disabled = true; btn.textContent = '올리는 중…';
   try {
-    await HWA.addPost({ category: composeCat, title: $('cm-title').value.trim(), body: text });
+    const title = $('cm-title').value.trim();
+    const pid = await HWA.addPost({ category: composeCat, title, body: text });
     body.value = ''; $('cm-title').value = ''; syncCompose();
+    window.hwaCare && window.hwaCare('post', pid, title + ' ' + text);
     if (filter !== '전체' && filter !== composeCat) { filter = '전체'; renderCats(); }
     await load();
     toast('글을 올렸어요.');
@@ -227,8 +229,12 @@ $('cm-list').addEventListener('submit', async e => {
   e.preventDefault();
   const inp = form.querySelector('input'); const text = inp.value.trim(); if (!text) return;
   const li = form.closest('.cm-post'); const btn = form.querySelector('button');
+  if (my.verified === false && !my.admin) { window.hwaNeedVerify && window.hwaNeedVerify(); return; }
   btn.disabled = true;
-  try { await HWA.addComment(li.dataset.id, text); inp.value = ''; await loadComments(li); li.querySelector('.cm-c-form input').focus(); }
+  try {
+    const cid = await HWA.addComment(li.dataset.id, text); inp.value = ''; await loadComments(li); li.querySelector('.cm-c-form input').focus();
+    window.hwaCare && window.hwaCare('comment', li.dataset.id + '/' + cid, text);
+  }
   catch (err) { fail(err); }
   finally { btn.disabled = false; }
 });
@@ -236,10 +242,14 @@ $('cm-list').addEventListener('submit', async e => {
 function applyGate() {
   const gate = $('cm-gate'), form = $('cm-compose');
   const gn = g => window.hwaT ? window.hwaT(GRADES[g]) : GRADES[g];
+  const needV = my.verified === false && !my.admin;
   const msg = my.suspended ? L('활동이 정지된 계정이에요. 글과 댓글을 쓸 수 없어요. 궁금한 점은 문의하기로 남겨 주세요.', 'Your account is suspended. You can’t write posts or comments. Please reach us via Contact if you have questions.')
     : canPost() ? '' : L(`지금은 '${GRADES.sprout}' 등급이라 글 읽기와 댓글만 할 수 있어요. 관리자가 '${GRADES.member}' 등급으로 올려 드리면 글을 쓸 수 있어요.`,
       `You’re currently at the '${gn('sprout')}' level, so you can read and comment. Once an admin moves you up to '${gn('member')}', you can write posts.`);
-  gate.textContent = msg; gate.hidden = !msg; form.hidden = !!msg;
+  if (!msg && needV) {
+    gate.innerHTML = esc(L('안전한 커뮤니티를 위해 본인 확인을 마친 회원만 글과 댓글을 쓸 수 있어요.', 'To keep the community safe, only verified members can post or comment.')) + ` <a href="verify.html?next=community.html">${esc(L('본인 확인하기', 'Verify now'))}</a>`;
+    gate.hidden = false; form.hidden = true;
+  } else { gate.textContent = msg; gate.hidden = !msg; form.hidden = !!msg; }
   const tag = $('cm-me-grade'); if (tag) { tag.className = `cm-grade g-${my.grade}`; tag.textContent = GRADES[my.grade] || ''; }
 }
 
@@ -253,8 +263,8 @@ function applyUser(u) {
     $('cm-me-avatar').textContent = (u.nickname || '?').trim().split(' ').pop().charAt(0);
     $('cm-compose').hidden = true; $('cm-gate').hidden = true;
     renderCats(); syncCompose(); load();
-    Promise.all([HWA.myMember(), HWA.loadBoard(), HWA.loadGrades(), HWA.isAdmin ? HWA.isAdmin().catch(() => false) : false]).then(([m, cats, g, admin]) => {
-      my = { ...m, admin: !!admin }; GRADES = g; grades[u.uid] = m.grade;
+    Promise.all([HWA.myMember(), HWA.loadBoard(), HWA.loadGrades(), HWA.isAdmin ? HWA.isAdmin().catch(() => false) : false, window.hwaIsVerified ? window.hwaIsVerified() : true]).then(([m, cats, g, admin, ok]) => {
+      my = { ...m, admin: !!admin, verified: !!ok }; GRADES = g; grades[u.uid] = m.grade;
       if (cats.join() !== CATS.join()) { CATS = cats; if (!CATS.includes(composeCat)) composeCat = CATS[0]; if (filter !== '전체' && !CATS.includes(filter)) filter = '전체'; renderCats(); }
       applyGate(); renderList();
     }).catch(e => console.warn(e));

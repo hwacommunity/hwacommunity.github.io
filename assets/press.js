@@ -530,9 +530,11 @@
         e.preventDefault();
         const ta = f.querySelector('textarea'), btn = f.querySelector('.yc-send'), body = ta.value.trim(), parent = f.dataset.parent || '';
         if (!body) return;
+        if (window.hwaIsVerified && !admin && !(await window.hwaIsVerified())) { window.hwaNeedVerify && window.hwaNeedVerify(); return; }
         btn.disabled = true;
         try {
-          await H().addOpinion(tid, body.slice(0, 1000), parent);
+          const oid = await H().addOpinion(tid, body.slice(0, 1000), parent);
+          window.hwaCare && window.hwaCare('opinion', tid + '/' + oid, body);
           if (!parent) ta.value = '';
           if (parent) openReplies.add(parent); else sort = 'new';
           replyTo = '';

@@ -58,6 +58,13 @@ function drawList() {
 async function load() {
   data = { posts: null, comments: null, ops: null }; drawList();
   HWA.myProfile().then(p => { prof = p; drawProfile(); }).catch(e => console.warn(e));
+  HWA.myPrivate().then(p => {
+    const t = $('mp-vf'), a = $('mp-vf-link');
+    if (!p) { t.textContent = L('아직 본인 확인을 하지 않았어요. 마치면 글과 댓글을 쓸 수 있어요.', 'Not verified yet. Verify to post and comment.'); a.textContent = L('본인 확인하기', 'Verify now'); return; }
+    const em = p.emergency ? L(' · 비상연락처 있음', ' · emergency contact saved') : '';
+    t.textContent = `${p.realName} · ${window.hwaPhoneFmt ? window.hwaPhoneFmt(p.phone) : p.phone}${em}${p.region ? ' · ' + p.region : ''}`;
+    a.textContent = L('고치기', 'Edit');
+  }).catch(e => { console.warn(e); $('mp-vf').textContent = L('불러오지 못했어요.', 'Could not load.'); });
   HWA.loadContent('press').then(list => { (list || []).forEach(x => { pressTitles[x.id] = x.title; }); drawList(); }).catch(() => {});
   HWA.myMember().then(m => HWA.loadGrades().then(g => { const el = $('mp-grade'); el.className = `cm-grade g-${m.grade}`; el.textContent = (g[m.grade] || '') + (m.suspended ? L(' · 활동 정지', ' · Suspended') : ''); })).catch(() => {});
   const get = (k, fn) => fn().then(r => { data[k] = r; }).catch(e => { console.warn(e); data[k] = 'err'; }).then(drawList);

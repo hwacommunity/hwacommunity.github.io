@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=33a5f5ae">
+<link rel="stylesheet" href="assets/site.css?v=22c979d2">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -94,7 +94,10 @@
         <div class="form-group"><label for="off-name">이름</label><input type="text" id="off-name" placeholder="홍길동"></div>
         <div class="form-group"><label for="off-phone">연락처</label><input type="text" id="off-phone" placeholder="010-0000-0000"></div>
         <div class="form-group"><label for="off-age">나이대</label><select id="off-age"><option value="">선택해주세요</option><option>10대</option><option>20대 초반</option><option>20대 후반</option><option>30대 초반</option><option>30대 후반</option></select></div>
+        <div class="form-group"><label for="off-em">비상연락처 (선택)</label><input type="text" id="off-em" maxlength="60" placeholder="예: 어머니 010-0000-0000"><p class="form-hint">모임 중에 위급한 일이 생겼을 때만 연락해요. 적기 전에 그분께 알려 주세요.</p></div>
         <div class="form-group"><label for="off-intro">한 줄 소개 (선택)</label><textarea id="off-intro" placeholder="편하게 한 마디 적어주세요 :)"></textarea></div>
+        <div class="vf-agree off-agree"><label class="vf-chk"><input type="checkbox" id="off-agree"><span><b>[필수]</b> 신청 정보 수집·이용에 동의해요</span></label>
+          <details class="vf-terms"><summary>자세히 보기</summary><dl><div><dt>항목</dt><dd>이름, 연락처, 나이대, 비상연락처(선택), 한 줄 소개(선택)</dd></div><div><dt>목적</dt><dd>모임 안내와 연락, 모임 중 위급 상황 대응</dd></div><div><dt>보유 기간</dt><dd>모임이 끝난 뒤 1년 안에 파기</dd></div><div><dt>거부할 권리</dt><dd>동의하지 않을 수 있지만, 그러면 참가 신청을 할 수 없어요.</dd></div></dl></details></div>
         <button class="form-submit" id="offline-submit">신청하기</button>
       </div>
     </div>
@@ -132,11 +135,11 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=40675c25"></script>
+<script src="assets/i18n-en.js?v=1b497cbd"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
-<script type="module" src="assets/hwa-auth.js?v=6ada9bd4"></script>
+<script type="module" src="assets/hwa-auth.js?v=f87ec6b9"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=967a45a2"></script>
+<script src="assets/site.js?v=53ff6952"></script>
 </body>
 </html>
