@@ -48,6 +48,24 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 방문 기록: 날짜별 문서 visits/{YYYY-MM-DD} { n: 열린 횟수, u: 그날 처음 온 브라우저 수, p: { 페이지: 횟수 } }
+    //   누가 봤는지는 남기지 않아요. 누구나 1씩만 올릴 수 있고, 관리자만 읽어요.
+    match /visits/{day} {
+      function dayAt() { return timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])); }
+      function nearNow() { return day.matches('^20[0-9]{2}-[0-1][0-9]-[0-3][0-9]$')
+        && request.time > dayAt() - duration.value(1, 'd') && request.time < dayAt() + duration.value(2, 'd'); }
+      function pagesOk(p) { return p is map && p.keys().hasOnly(['about', 'activity', 'brand', 'community', 'contact', 'counsel', 'education', 'faq', 'help', 'history', 'index', 'login', 'magazine', 'members', 'mypage', 'notice', 'offline', 'partner', 'press', 'privacy', 'schedule', 'signup', 'space', 'start', 'terms', 'webinar']); }
+      allow read, delete: if isAdmin();
+      allow create: if nearNow() && request.resource.data.keys().hasOnly(['n', 'u', 'p'])
+        && request.resource.data.n == 1 && request.resource.data.u in [0, 1]
+        && pagesOk(request.resource.data.p) && request.resource.data.p.size() == 1 && request.resource.data.p.values().hasOnly([1]);
+      allow update: if nearNow() && request.resource.data.keys().hasOnly(['n', 'u', 'p'])
+        && request.resource.data.n == resource.data.n + 1
+        && (request.resource.data.u == resource.data.u || request.resource.data.u == resource.data.u + 1)
+        && pagesOk(request.resource.data.p)
+        && request.resource.data.p.diff(resource.data.p).affectedKeys().size() == 1;
+    }
+
     // 영상·다큐 반응: 좋아요 수와 의견 수는 누구나 읽어요 (누가 눌렀는지는 본인만 알아요)
     //   talk/{보도 자료 id} { likes, comments }
     //   talk/{id}/likes/{uid}    — 내가 누른 좋아요 표시 (한 사람에 하나)

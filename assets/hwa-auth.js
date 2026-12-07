@@ -95,6 +95,8 @@ function demoBackend() {
     /* 조회수: 보도 자료를 누른 횟수 (데모는 이 브라우저에만 저장) */
     async loadViews(prefix) { const v = read('hwa-demo-views', {}); return Object.fromEntries(Object.entries(v).filter(([k]) => k.startsWith(prefix))); },
     async bumpView(key) { const v = read('hwa-demo-views', {}); v[key] = (v[key] || 0) + 1; write('hwa-demo-views', v); },
+    /* 방문 기록: 날짜별로 몇 번 열렸는지만 세요 (누가 봤는지는 남기지 않아요) */
+    async trackVisit(day, page, fresh) { const v = read('hwa-demo-visits', {}); const d = v[day] || (v[day] = { n: 0, u: 0, p: {} }); d.n++; if (fresh) d.u++; d.p[page] = (d.p[page] || 0) + 1; write('hwa-demo-visits', v); },
     /* 영상·다큐 반응 (좋아요·의견) */
     async talkStats() { const t = read('hwa-demo-talk', {}); return Object.fromEntries(Object.entries(t).map(([k, x]) => [k, { likes: (x.likes || []).length, comments: (x.ops || []).length }])); },
     async myLike(pid) { const me = HWA.user; if (!me) return false; return ((read('hwa-demo-talk', {})[pid] || {}).likes || []).includes(me.uid); },
@@ -142,6 +144,17 @@ function demoBackend() {
       async getOpinion(pid, oid) { return ((read('hwa-demo-talk', {})[pid] || {}).ops || []).find(o => o.id === oid) || null; },
       async deleteOpinion(pid, oid) { const t = read('hwa-demo-talk', {}); const x = t[pid]; if (x) { x.ops = x.ops.filter(o => o.id !== oid); write('hwa-demo-talk', t); } },
       async setPinned(id, pinned) { const p = posts(); const x = p.find(x => x.id === id); if (x) x.pinned = !!pinned; savePosts(p); },
+      async insights(since) {
+        const v = read('hwa-demo-visits', {});
+        const ps = posts();
+        return {
+          visits: Object.entries(v).map(([day, d]) => ({ day, ...d })),
+          joins: Object.values(read(K.users, {})).map(u => u.createdAt || 0).filter(t => t >= since),
+          posts: ps.filter(p => p.createdAt >= since).map(p => p.createdAt),
+          comments: ps.flatMap(p => (p.comments || []).map(c => c.createdAt)).filter(t => t >= since),
+          opinions: Object.values(read('hwa-demo-talk', {})).flatMap(t => (t.ops || []).map(o => o.createdAt)).filter(t => t >= since),
+        };
+      },
       async overview() { return { members: Object.keys(read(K.users, {})).length, posts: posts().length, posts7: null, comments7: null, inqNew: read('hwa-demo-inq', []).filter(x => x.status !== 'done').length, repNew: read('hwa-demo-reports', []).filter(x => x.status !== 'done').length, staff: null, suspended: null }; },
       async inquiries() { return read('hwa-demo-inq', []); },
       async setInquiryStatus(id, status) { const a = read('hwa-demo-inq', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-inq', a); },
@@ -337,6 +350,11 @@ async function firebaseBackend(config) {
       const o = {}; snap.docs.forEach(d => { if (d.id.startsWith(prefix)) o[d.id] = d.data().n || 0; }); return o;
     },
     async bumpView(key) { await F.setDoc(F.doc(db, 'views', key), { n: F.increment(1) }, { merge: true }); },
+    async trackVisit(day, page, fresh) {
+      const ref = F.doc(db, 'visits', day);
+      // 문서가 없으면 만들어지고, 있으면 1씩 올라가요 (만들기·올리기 규칙이 따로 확인해요)
+      await F.setDoc(ref, { n: F.increment(1), u: F.increment(fresh ? 1 : 0), p: { [page]: F.increment(1) } }, { merge: true });
+    },
     /* 영상·다큐 반응: talk/{id} 에 좋아요·의견 수, likes/{uid} 에 내 좋아요, opinions 에 의견 */
     async talkStats() {
       const s = await F.getDocs(F.collection(db, 'talk'));
@@ -426,6 +444,27 @@ async function firebaseBackend(config) {
         await b.commit();
       },
       async setPinned(id, pinned) { await F.updateDoc(postRef(id), { pinned: !!pinned }); },
+      async insights(since) {
+        const ts = F.Timestamp.fromMillis(since);
+        const ms = s => s.docs.map(d => toMs(d.data().createdAt));
+        // 날짜로 거르는 색인이 없으면 전부 받아서 여기서 걸러요
+        const group = async name => {
+          try { return ms(await F.getDocs(F.query(F.collectionGroup(db, name), F.where('createdAt', '>=', ts)))); }
+          catch (e) { console.warn(e); return ms(await F.getDocs(F.query(F.collectionGroup(db, name), F.limit(5000)))).filter(t => t >= since); }
+        };
+        const day0 = new Date(since); const key0 = `${day0.getFullYear()}-${String(day0.getMonth() + 1).padStart(2, '0')}-${String(day0.getDate()).padStart(2, '0')}`;
+        const [vis, prof, ps, cs, os] = await Promise.all([
+          F.getDocs(F.query(F.collection(db, 'visits'), F.where(F.documentId(), '>=', key0))).catch(e => { console.warn(e); return null; }),
+          F.getDocs(F.query(F.collection(db, 'profiles'), F.where('createdAt', '>=', ts))).catch(e => { console.warn(e); return null; }),
+          F.getDocs(F.query(F.collection(db, 'posts'), F.where('createdAt', '>=', ts))),
+          group('comments'), group('opinions'),
+        ]);
+        return {
+          visits: vis ? vis.docs.map(d => ({ day: d.id, ...d.data() })) : null,
+          joins: prof ? ms(prof) : null,
+          posts: ms(ps), comments: cs, opinions: os,
+        };
+      },
       async overview() {
         const week = F.Timestamp.fromMillis(Date.now() - 7 * 864e5);
         const cnt = async q => { try { return (await F.getCountFromServer(q)).data().count; } catch (e) { console.warn(e); return null; } };

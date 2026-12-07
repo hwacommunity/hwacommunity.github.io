@@ -973,3 +973,14 @@ document.addEventListener('click', e => {
     e.preventDefault(); open(a.getAttribute('href'));
   }, true);
 })();
+
+/* ── 방문 기록: 날짜별로 페이지가 몇 번 열렸는지만 세요. 누가 봤는지는 남기지 않아요. ── */
+document.addEventListener('DOMContentLoaded', function () {
+  var page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+  if (page === 'admin' || navigator.webdriver || !/^[a-z-]+$/.test(page)) return;
+  var d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  var fresh = true;
+  try { fresh = localStorage.getItem('hwa-vday') !== day; localStorage.setItem('hwa-vday', day); } catch (e) {}
+  if (!window.HWA || !window.HWA.ready) return;
+  window.HWA.ready.then(function (h) { if (h.trackVisit) return h.trackVisit(day, page, fresh); }).catch(function (e) { console.warn('visit', e); });
+});

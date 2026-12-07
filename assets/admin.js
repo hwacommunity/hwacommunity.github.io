@@ -34,7 +34,7 @@
     ['멤버', [['members', '회원 목록']]],
     ['가입기준 및 등급 설정', [['grades', '가입 기준 · 등급']]],
     ['게시판/글', [['board', '게시판 분류'], ['posts', '글 · 댓글 관리']]],
-    ['통계', [['overview', '운영 현황'], ['stats', '숫자로 보는 화커뮤니티']]],
+    ['통계', [['overview', '운영 현황'], ['insights', '방문 · 활동 통계'], ['stats', '숫자로 보는 화커뮤니티']]],
     ['문의/신고', [['inquiry', '문의함'], ['reports', '신고함']]],
   ];
   const TABS = MENU.flatMap(g => g[1]);
@@ -91,7 +91,7 @@
     setN('inquiry', open.filter(x => x.type === '문의').length);
   }
   function rbadge(list) { setN('reports', list.filter(x => x.status !== 'done').length); }
-  const VIEWS = { apply: () => inbox('apply'), inquiry: () => inbox('inquiry'), members: () => members(), grades: () => grades(), board: () => board(), posts: () => posts(), overview: () => overview(), stats: () => stats(), reports: () => reports() };
+  const VIEWS = { apply: () => inbox('apply'), inquiry: () => inbox('inquiry'), members: () => members(), grades: () => grades(), board: () => board(), posts: () => posts(), overview: () => overview(), insights: () => insights(), stats: () => stats(), reports: () => reports() };
   function go(k) {
     tab = k; history.replaceState(null, '', '#' + k);
     app().querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
@@ -446,6 +446,124 @@
     }).join('');
     panel().insertAdjacentHTML('beforeend', `<p class="ad-note">지금 Firestore에 있는 데이터를 바로 센 숫자예요. '–'는 아직 셀 수 없는 항목이에요${Object.values(d).includes(null) ? ' (Firestore 색인이 필요하거나 데이터가 없어요)' : ''}. 소개 페이지에 보이는 숫자는 <a href="#stats" data-go="stats">숫자로 보는 화커뮤니티</a>에서 따로 정해요.</p>`);
     panel().querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+  }
+
+  /* ── 방문 · 활동 통계 ── */
+  const PAGE_NAMES = { index: '홈', about: '화커뮤니티 소개', activity: '활동', brand: '로고', space: '공간', notice: '공지사항', schedule: '일정안내', magazine: '매거진', press: '보도·영상',
+    community: '커뮤니티', webinar: '웨비나 & 스터디', counsel: '상담지원', partner: '협업 안내', contact: '문의', faq: '자주 묻는 질문', help: '도움이 필요할 때', start: '커뮤니티 가입하기',
+    privacy: '개인정보처리방침', terms: '이용약관', login: '로그인', signup: '회원가입', mypage: '마이페이지', history: '연혁', members: '구성원', offline: '오프라인 모임', education: '교육' };
+  const DAY = 864e5;
+  const dkey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const md = k => `${+k.slice(5, 7)}/${+k.slice(8, 10)}`;
+  const num = n => Number(n || 0).toLocaleString('ko-KR');
+  const nice = m => { if (m <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(m))); for (const f of [1, 2, 2.5, 5, 10]) if (f * p >= m) return f * p; return 10 * p; };
+  let insDays = 30, insData = null;
+
+  /* 막대 · 선 차트 (SVG). 마우스를 올린 날짜만 도움말이 떠요 */
+  function chart(el, rows, opt) {
+    const W = Math.max(280, el.clientWidth), H = opt.h || 180, L = 34, R = 8, T = 10, B = 24;
+    const pw = W - L - R, ph = H - T - B, n = rows.length, step = pw / n;
+    const top = nice(Math.max(...rows.map(r => r.v), 0));
+    const y = v => T + ph - (v / top) * ph;
+    const ticks = [0, top / 2, top];
+    let g = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="st-grid"/><text x="${L - 6}" y="${y(t) + 4}" class="st-ax" text-anchor="end">${num(t)}</text>`).join('');
+    const every = Math.ceil(n / (W < 520 ? 4 : 7));
+    g += rows.map((r, i) => (n - 1 - i) % every ? '' : `<text x="${L + step * i + step / 2}" y="${H - 6}" class="st-ax" text-anchor="middle">${esc(r.x)}</text>`).join('');
+    let marks = '';
+    if (opt.type === 'line') {
+      const pts = rows.map((r, i) => [L + step * i + step / 2, y(r.v)]);
+      const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      marks = `<path d="${d} L${pts[n - 1][0].toFixed(1)} ${y(0)} L${pts[0][0].toFixed(1)} ${y(0)} Z" class="st-area"/><path d="${d}" class="st-line"/>`;
+    } else {
+      const bw = Math.max(2, Math.min(18, step - 2));
+      marks = rows.map((r, i) => {
+        if (!r.v) return '';
+        const x = L + step * i + (step - bw) / 2, yy = y(r.v), h = y(0) - yy, rr = Math.min(4, bw / 2, h);
+        return `<path class="st-bar" d="M${x} ${y(0)} V${yy + rr} Q${x} ${yy} ${x + rr} ${yy} H${x + bw - rr} Q${x + bw} ${yy} ${x + bw} ${yy + rr} V${y(0)} Z"/>`;
+      }).join('');
+    }
+    const hits = rows.map((r, i) => `<rect class="st-hit" data-i="${i}" x="${L + step * i}" y="${T}" width="${step}" height="${ph + 4}"/>`).join('');
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(opt.label)}">${g}${marks}<line class="st-cross" x1="0" x2="0" y1="${T}" y2="${y(0)}" hidden/><circle class="st-dot" r="4.5" hidden/>${hits}</svg><div class="st-tip" hidden></div>`;
+    const svg = el.firstChild, tip = el.lastChild, cross = svg.querySelector('.st-cross'), dot = svg.querySelector('.st-dot');
+    svg.addEventListener('pointermove', e => {
+      const h = e.target.closest('.st-hit'); if (!h) return;
+      const i = +h.dataset.i, r = rows[i], cx = L + step * i + step / 2;
+      tip.innerHTML = opt.tip(r); tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight, above = y(r.v) - th - 12;
+      if (above >= 0) { tip.style.left = Math.min(W - tw, Math.max(0, cx - tw / 2)) + 'px'; tip.style.top = above + 'px'; }
+      else { tip.style.left = (cx + 14 + tw > W ? cx - 14 - tw : cx + 14) + 'px'; tip.style.top = Math.max(0, y(r.v) - th / 2) + 'px'; }
+      if (opt.type === 'line') { cross.removeAttribute('hidden'); dot.removeAttribute('hidden'); cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); dot.setAttribute('cx', cx); dot.setAttribute('cy', y(r.v)); }
+    });
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('hidden', ''); dot.setAttribute('hidden', ''); });
+  }
+  const table = (cols, rows) => `<details class="st-raw"><summary>표로 보기</summary><div class="st-scroll"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+
+  async function insights() {
+    const P = [[7, '7일'], [30, '30일'], [90, '90일']];
+    panel().innerHTML = head('방문 · 활동 통계') + `<div class="st-period" role="group" aria-label="기간">${P.map(([d, l]) => `<button type="button" class="st-per${d === insDays ? ' on' : ''}" data-d="${d}" aria-pressed="${d === insDays}">최근 ${l}</button>`).join('')}</div><div id="st-body">${loadingHTML}</div>`;
+    panel().onclick = e => { const b = e.target.closest('.st-per'); if (b) { insDays = +b.dataset.d; insData = null; insights(); } };
+    const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+    const since = today0.getTime() - (insDays - 1) * DAY, prev = since - insDays * DAY;
+    try {
+      if (!insData) {
+        const [d, press, views, talk] = await Promise.all([H.admin.insights(prev), H.loadContent('press').catch(() => []), H.loadViews('press_').catch(() => ({})), H.talkStats ? H.talkStats().catch(() => ({})) : {}]);
+        insData = { d, press, views, talk };
+      }
+    } catch (e) { document.getElementById('st-body').innerHTML = indexHelp(e); return; }
+    const { d, press, views, talk } = insData;
+    const keys = Array.from({ length: insDays }, (_, i) => dkey(since + i * DAY + DAY / 2));
+    const vmap = {}; (d.visits || []).forEach(v => { vmap[v.day] = v; });
+    const count = (arr, from, to) => (arr || []).filter(t => t >= from && t < to).length;
+    const perDay = arr => { const m = {}; (arr || []).forEach(t => { if (t >= since) { const k = dkey(t); m[k] = (m[k] || 0) + 1; } }); return keys.map(k => ({ k, x: md(k), v: m[k] || 0 })); };
+    const vsum = (from, to, f) => Object.values(vmap).filter(v => { const t = new Date(v.day + 'T00:00').getTime(); return t >= from && t < to; }).reduce((a, v) => a + (v[f] || 0), 0);
+    const end = today0.getTime() + DAY;
+    const K = [
+      ['방문자', vsum(since, end, 'u'), vsum(prev, since, 'u'), '명', d.visits != null],
+      ['페이지 열람', vsum(since, end, 'n'), vsum(prev, since, 'n'), '회', d.visits != null],
+      ['새 회원', count(d.joins, since, end), count(d.joins, prev, since), '명', d.joins != null],
+      ['새 글', count(d.posts, since, end), count(d.posts, prev, since), '개', true],
+      ['커뮤니티 댓글', count(d.comments, since, end), count(d.comments, prev, since), '개', true],
+      ['영상 댓글', count(d.opinions, since, end), count(d.opinions, prev, since), '개', true],
+    ];
+    const delta = (a, b) => { if (!b) return a ? '이전 기간엔 없었어요' : ''; const p = Math.round((a - b) / b * 100); return `이전 ${insDays}일보다 ${p > 0 ? '+' : ''}${p}%`; };
+    const visitRows = keys.map(k => ({ k, x: md(k), v: (vmap[k] || {}).u || 0, n: (vmap[k] || {}).n || 0 }));
+    // 시간대: 글·댓글·영상 댓글이 남겨진 시각
+    const hours = Array.from({ length: 24 }, (_, h) => ({ x: h + '시', h, v: 0 }));
+    [d.posts, d.comments, d.opinions].forEach(a => (a || []).forEach(t => { if (t >= since) hours[new Date(t).getHours()].v++; }));
+    // 많이 본 페이지
+    const pages = {}; Object.values(vmap).forEach(v => { const t = new Date(v.day + 'T00:00').getTime(); if (t >= since && t < end) Object.entries(v.p || {}).forEach(([p, c]) => { pages[p] = (pages[p] || 0) + c; }); });
+    const ptop = Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 10), pmax = ptop.length ? ptop[0][1] : 1, ptot = Object.values(pages).reduce((a, b) => a + b, 0) || 1;
+    // 영상 반응 (누적)
+    const vids = (press || []).filter(x => x.type === 'video' || x.type === 'docu').map(x => ({ t: x.title, s: x.source, v: views['press_' + x.id] || 0, l: (talk[x.id] || {}).likes || 0, c: (talk[x.id] || {}).comments || 0 }))
+      .sort((a, b) => (b.v - a.v) || (b.c - a.c)).slice(0, 10);
+
+    const body = document.getElementById('st-body');
+    body.innerHTML = `
+      <div class="ad-tiles st-tiles">${K.map(([l, v, pv, u, okk]) => `<div class="ad-tile"><small>${l}</small><b>${okk ? num(v) : '–'}<i>${okk ? u : ''}</i></b><span class="st-delta">${okk ? delta(v, pv) : '아직 볼 수 없어요'}</span></div>`).join('')}</div>
+      <section class="st-card"><h2>하루 방문자</h2><p class="st-sub">그날 사이트를 처음 연 브라우저 수예요. 마우스를 올리면 페이지 열람 수도 보여요.</p>
+        ${d.visits == null ? '<p class="ad-err">방문 기록을 읽지 못했어요. 새 보안 규칙이 게시됐는지 확인해 주세요.</p>' : '<div class="st-chart" id="st-visits"></div>' + table(['날짜', '방문자', '페이지 열람'], visitRows.slice().reverse().map(r => [r.k, num(r.v), num(r.n)]))}</section>
+      <div class="st-grid2">
+        ${[['st-joins', '새 회원', d.joins, '명'], ['st-posts', '새 글', d.posts, '개'], ['st-cmts', '커뮤니티 댓글', d.comments, '개'], ['st-ops', '영상 댓글', d.opinions, '개']].map(([id, t, arr, u]) =>
+          `<section class="st-card"><h2>${t}</h2>${arr == null ? '<p class="ad-err">이 항목은 아직 볼 수 없어요.</p>' : `<div class="st-chart" id="${id}" data-u="${u}"></div>` + table(['날짜', t], perDay(arr).slice().reverse().filter(r => r.v).map(r => [r.k, num(r.v)]))}</section>`).join('')}
+      </div>
+      <section class="st-card"><h2>활동이 많은 시간대</h2><p class="st-sub">최근 ${insDays}일 동안 글·댓글·영상 댓글이 남겨진 시각이에요.</p><div class="st-chart" id="st-hours"></div>${table(['시간', '건수'], hours.map(h => [h.x, num(h.v)]))}</section>
+      <div class="st-grid2">
+        <section class="st-card"><h2>많이 본 페이지</h2>${ptop.length ? `<ol class="st-rank">${ptop.map(([p, c]) => `<li><span class="st-rn">${esc(PAGE_NAMES[p] || p)}</span><span class="st-rb"><i style="width:${(c / pmax * 100).toFixed(1)}%"></i></span><b>${num(c)}</b><em>${Math.round(c / ptot * 100)}%</em></li>`).join('')}</ol>` : '<p class="st-empty">아직 쌓인 방문 기록이 없어요.</p>'}</section>
+        <section class="st-card"><h2>영상 반응 순위</h2><p class="st-sub">처음부터 지금까지 쌓인 숫자예요.</p>${vids.length ? `<div class="st-scroll"><table class="st-vt"><thead><tr><th>영상</th><th>조회</th><th>좋아요</th><th>댓글</th></tr></thead><tbody>${vids.map(v => `<tr><td><b>${esc(v.t)}</b><small>${esc(v.s || '')}</small></td><td>${num(v.v)}</td><td>${num(v.l)}</td><td>${num(v.c)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="st-empty">등록된 영상이 없어요.</p>'}</section>
+      </div>
+      <p class="ad-note">방문 기록은 이 기능을 켠 날부터 쌓여요. 누가 봤는지는 남기지 않고 날짜별 횟수만 세요. 같은 브라우저는 하루에 한 번만 방문자로 세요.</p>`;
+    const draw = () => {
+      const v = document.getElementById('st-visits');
+      if (v) chart(v, visitRows, { type: 'line', label: '하루 방문자', h: 220, tip: r => `<b>${r.k}</b><span>방문자 ${num(r.v)}명</span><span>페이지 열람 ${num(r.n)}회</span>` });
+      [['st-joins', d.joins], ['st-posts', d.posts], ['st-cmts', d.comments], ['st-ops', d.opinions]].forEach(([id, arr]) => {
+        const el = document.getElementById(id); if (el) chart(el, perDay(arr), { label: id, h: 150, tip: r => `<b>${r.k}</b><span>${num(r.v)}${el.dataset.u}</span>` });
+      });
+      chart(document.getElementById('st-hours'), hours, { label: '시간대별 활동', h: 170, tip: r => `<b>${r.h}시 ~ ${r.h + 1}시</b><span>${num(r.v)}건</span>` });
+    };
+    draw();
+    clearTimeout(insights.rt); window.removeEventListener('resize', insights.onr || (() => {}));
+    insights.onr = () => { clearTimeout(insights.rt); insights.rt = setTimeout(() => { if (tab === 'insights' && document.getElementById('st-body')) draw(); }, 150); };
+    window.addEventListener('resize', insights.onr);
   }
 
   /* ── 신고함 ── */
