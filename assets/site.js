@@ -274,11 +274,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const W = sp(320, 26), H = sp(240, 22), X = sp(380, 24);
     let items = [], S = [], open = false, raf = 0, last = 0, clock = 0, dim = { cw: 0, ch: 40, ow: 0, oh: 0 };
     let admin = false;
+    const IC = {
+      me: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+      admin: '<path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z"/><path d="m9.2 12 2 2 3.8-4"/>',
+      out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16 6 12l4-4M6 12h10"/>'
+    };
+    const ico = k => `<svg class="acct-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
     function build() {
-      const L = [[en() ? 'Go to community' : '커뮤니티로 가기', 'community.html']];
-      if (admin) L.push([en() ? 'Admin page' : '관리자 페이지', 'admin.html']);
-      L.push([en() ? 'Log out' : '로그아웃', '']);
-      list.innerHTML = L.map(([t, h]) => `<li role="none">${h ? `<a class="acct-item" role="menuitem" href="${h}" tabindex="-1">${t}</a>` : `<button class="acct-item acct-out" role="menuitem" type="button" tabindex="-1">${t}</button>`}</li>`).join('');
+      const L = [['me', en() ? 'My page' : '마이페이지', '']];
+      if (admin) L.push(['admin', en() ? 'Admin menu' : '관리자메뉴', 'admin.html']);
+      L.push(['out', en() ? 'Log out' : '로그아웃', '']);
+      list.innerHTML = L.map(([k, t, h]) => `<li role="none">${h ? `<a class="acct-item" role="menuitem" href="${h}" tabindex="-1">${ico(k)}<span>${t}</span></a>` : `<button class="acct-item acct-${k}" role="menuitem" type="button" tabindex="-1">${ico(k)}<span>${t}</span></button>`}</li>`).join('');
       items = [...list.children];
       S = items.map(() => sp(260, 22));
       if (open) S.forEach(s => { s.x = s.t = 1; });
@@ -338,6 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
     head.addEventListener('click', () => set(!open));
     list.addEventListener('click', async e => {
       const it = e.target.closest('.acct-item'); if (!it) return;
+      if (it.classList.contains('acct-me')) { set(false); openAuthModal(); }
       if (it.classList.contains('acct-out')) { set(false); await window.HWA.logout(); }
     });
     document.addEventListener('pointerdown', e => { if (open && !wrap.contains(e.target)) set(false); });
