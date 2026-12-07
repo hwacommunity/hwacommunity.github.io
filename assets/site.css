@@ -3233,3 +3233,27 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .ps-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 7px; font-size: .78rem; min-height: 1.2em; }
   .ps-word { font-weight: 700; color: var(--mute); will-change: transform, opacity; }
   .ps-rules { color: var(--mute); text-align: right; }
+
+/* ── 휠 피커 (나이대·시작 시각) ── */
+.wp { position: relative; display: flex; justify-content: center; gap: .25rem; padding: 0 .75rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; user-select: none; -webkit-user-select: none; transition: border-color .2s, box-shadow .2s; }
+.wp:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.wp-band { position: absolute; left: .5rem; right: .5rem; top: 50%; height: 36px; transform: translateY(-50%); border-radius: 8px; background: #F5F8EC; pointer-events: none; }
+.wp-tick { position: absolute; top: 50%; width: 4px; height: 1px; background: #5C792A; pointer-events: none; }
+.wp-tick.l { left: 2px; } .wp-tick.r { right: 2px; }
+.wp-col { position: relative; width: 4rem; border-radius: 8px; outline: none; cursor: grab; touch-action: none; }
+.wp-col:active { cursor: grabbing; }
+.wp-col:focus-visible { box-shadow: inset 0 0 0 2px #A9C25A; }
+.wp-fade { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 66%, transparent); }
+.wp-drum { position: absolute; inset: 0; perspective: 1000px; pointer-events: none; }
+.wp-drum.on { clip-path: inset(calc(50% - 18px) 0 calc(50% - 18px) 0); }
+.wp-rot { position: absolute; left: 0; right: 0; top: 50%; transform-style: preserve-3d; }
+.wp-row { position: absolute; left: 0; right: 0; top: -18px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: #A3A8AE; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.wp-drum.on .wp-row { color: var(--ink); font-weight: 600; }
+.wp-form .wp-row { font-size: 1.02rem; }
+.wp-ad { border-color: var(--hair); }
+.wp-ad.is-off .wp-drum.on .wp-row { color: #A3A8AE; font-weight: 400; }
+.wp-ad.is-off .wp-band { background: #F2F3F5; }
+.ad-time-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.ad-time-row output { color: var(--ink); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.ad-time-clear { border: 0; background: none; padding: .2rem 0; color: var(--mute); font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.wp-form .wp-col:focus-visible { box-shadow: none; }

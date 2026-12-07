@@ -122,6 +122,140 @@ window.hwaAvatar = (u, cls = '') => {
   };
 })();
 
+/* 휠 피커 — Kokonut UI의 wheel-picker(MIT, https://kokonutui.com, @dorianbaffier)를 바닐라 JS로 옮겼어요.
+   원통에 줄을 rotateX·translateZ로 둘러 세우고, 원통 전체를 한 번에 돌려요.
+   같은 원통을 두 장 그려서 아래는 흐리게, 위는 선택 띠 안쪽만 진하게 보여요.
+   hwaWheel(host, { label, columns: [{ id, label, options: [{ value, label }], loop, w }], value, onChange, angle, view }) */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var H = 36, TAP = 4, VWIN = 80, COAST = 0.32, OVER = 1.2;
+  var live = [], raf = 0, last = 0;
+  var mod = function (n, m) { return ((n % m) + m) % m; };
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000) / 4, done = []; last = now;
+    live = live.filter(function (c) {
+      var s = c.S;
+      for (var i = 0; i < 4; i++) { var a = -s.k * (c.p - s.t) - s.c * s.v; s.v += a * dt; c.p += s.v * dt; }
+      if (Math.abs(c.p - s.t) < 0.003 && Math.abs(s.v) < 0.02) { c.p = s.t; c.S = null; done.push(c); }
+      c.draw(); return !!c.S;
+    });
+    done.forEach(function (c) { c.settle(); });
+    raf = live.length ? requestAnimationFrame(frame) : 0;
+  }
+  window.hwaWheel = function (host, o) {
+    var A = o.angle || 20, R = Math.round(H / 2 / Math.tan(A / 2 * Math.PI / 180) * 100) / 100;
+    var WIN = Math.ceil(90 / A), VH = o.view || Math.round(R * 2) + H / 2;
+    var value = Object.assign({}, o.value);
+    host.classList.add('wp'); host.setAttribute('role', 'group'); if (o.label) host.setAttribute('aria-label', o.label);
+    host.innerHTML = '<span class="wp-band" aria-hidden="true"></span><span class="wp-tick l" aria-hidden="true"></span><span class="wp-tick r" aria-hidden="true"></span>';
+    var cols = o.columns.map(function (def) {
+      var opts = def.options, n = opts.length, loop = !!def.loop;
+      var el = document.createElement('div');
+      el.className = 'wp-col'; el.tabIndex = 0; el.setAttribute('role', 'spinbutton'); el.setAttribute('aria-label', def.label);
+      el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', n - 1);
+      el.style.height = VH + 'px'; if (def.w) el.style.width = def.w;
+      el.innerHTML = '<div class="wp-fade"><div class="wp-drum" aria-hidden="true"><div class="wp-rot"></div></div><div class="wp-drum on" aria-hidden="true"><div class="wp-rot"></div></div></div>';
+      host.appendChild(el);
+      var rots = el.querySelectorAll('.wp-rot');
+      var at = function (i) { return opts[mod(i, n)]; };
+      var clamp = function (i) { return loop ? i : Math.min(Math.max(i, 0), n - 1); };
+      var damp = function (d) { return OVER * (1 - Math.exp(-d / OVER)); };
+      var c = { p: Math.max(0, opts.findIndex(function (x) { return x.value === value[def.id]; })), S: null, center: null, kind: 'mouse' };
+      c.draw = function () {
+        var t = 'translateZ(' + (-R) + 'px) rotateX(' + (c.p * A) + 'deg)';
+        rots[0].style.transform = rots[1].style.transform = t;
+        var ce = Math.round(c.p);
+        if (ce === c.center) return;
+        if (c.center !== null && c.kind === 'touch' && navigator.vibrate) { try { navigator.vibrate(1); } catch (e) {} }
+        c.center = ce;
+        var h = '';
+        for (var i = ce - WIN; i <= ce + WIN; i++) if (loop || (i >= 0 && i < n)) h += '<div class="wp-row" style="transform:rotateX(' + (-i * A) + 'deg) translateZ(' + R + 'px)">' + esc(at(i).label) + '</div>';
+        rots[0].innerHTML = rots[1].innerHTML = h;
+      };
+      c.aria = function () { var i = mod(Math.round(c.p), n); el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', opts[i].label); };
+      c.settle = function () {
+        c.aria();
+        var v = at(Math.round(c.p)).value;
+        if (value[def.id] !== v) { value[def.id] = v; if (o.onChange) o.onChange(Object.assign({}, value), def.id); }
+      };
+      c.stop = function () { if (c.S) { c.S = null; live = live.filter(function (x) { return x !== c; }); } };
+      // k·c는 손수 맞춘 스프링 값이에요. 기본은 살짝 튕기며 멈추고, 튕겨 보낼 때는 부드럽게 감속해요.
+      c.go = function (t, v, k, d) {
+        if (reduce) { c.stop(); c.p = t; c.draw(); c.settle(); return; }
+        var was = !!c.S;
+        c.S = { t: t, v: v || 0, k: k || 260, c: d || 27 };
+        if (!was) live.push(c);
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      };
+      c.set = function (v) {
+        var i = opts.findIndex(function (x) { return x.value === v; }); if (i < 0) i = 0;
+        var cur = Math.round(c.p), d = i - mod(cur, n);
+        if (loop && Math.abs(d) > n / 2) d -= Math.sign(d) * n;
+        c.stop(); c.p = cur + d; value[def.id] = opts[i].value; c.draw(); c.aria();
+      };
+      var drag = null;
+      el.addEventListener('pointerdown', function (e) {
+        if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        c.stop(); c.kind = e.pointerType;
+        try { el.setPointerCapture(e.pointerId); } catch (er) {}
+        drag = { id: e.pointerId, y: e.clientY, p: c.p, moved: false, s: [{ t: e.timeStamp, v: c.p }] };
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var dy = e.clientY - drag.y;
+        if (!drag.moved && Math.abs(dy) < TAP) return;
+        drag.moved = true;
+        var raw = drag.p - dy / H;
+        c.p = loop ? raw : raw < 0 ? -damp(-raw) : raw > n - 1 ? n - 1 + damp(raw - (n - 1)) : raw;
+        c.draw();
+        drag.s.push({ t: e.timeStamp, v: raw });
+        while (drag.s.length > 2 && e.timeStamp - drag.s[0].t > VWIN) drag.s.shift();
+      });
+      var up = function (e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var g = drag; drag = null;
+        if (!g.moved && e.type !== 'pointerup') { c.go(clamp(Math.round(c.p))); return; }
+        if (!g.moved) {
+          // 누른 줄로 돌려요. asin으로 원통의 원근 왜곡을 풀어서 가장자리 줄도 정확히 맞혀요.
+          var r = el.getBoundingClientRect(), off = e.clientY - (r.top + r.height / 2);
+          var rows = Math.round(Math.asin(Math.max(-1, Math.min(1, off / R))) * 180 / Math.PI / A);
+          c.go(clamp(Math.round(c.p) + rows)); return;
+        }
+        var f = g.s[0], l = g.s[g.s.length - 1], el2 = (l.t - f.t) / 1000;
+        var vel = el2 > 0 && e.timeStamp - l.t <= VWIN ? (l.v - f.v) / el2 : 0;
+        if (!loop && (c.p < 0 || c.p > n - 1) || Math.abs(vel) < 2) { c.go(clamp(Math.round(c.p))); return; }
+        c.go(clamp(Math.round(c.p + vel * COAST)), vel, 140, 24);
+      };
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('lostpointercapture', up);
+      el.addEventListener('keydown', function (e) {
+        var i = Math.round(c.p), mv = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }, t;
+        if (e.key === 'Home') t = i - mod(i, n);
+        else if (e.key === 'End') t = i - mod(i, n) + n - 1;
+        else if (e.key in mv) t = clamp(i + mv[e.key]);
+        else return;
+        e.preventDefault(); c.stop(); c.kind = 'keyboard'; c.p = t; c.draw(); c.settle();
+      });
+      var timer;
+      el.addEventListener('wheel', function (e) {
+        e.preventDefault(); c.stop(); c.kind = 'mouse';
+        var raw = c.p + e.deltaY / H * 0.4;
+        c.p = loop ? raw : Math.min(Math.max(raw, -0.4), n - 1 + 0.4); c.draw();
+        clearTimeout(timer);
+        timer = setTimeout(function () { c.go(clamp(Math.round(c.p))); }, 120);
+      }, { passive: false });
+      c.draw(); c.aria();
+      return { id: def.id, c: c };
+    });
+    return {
+      get: function () { return Object.assign({}, value); },
+      set: function (v) { cols.forEach(function (x) { if (v && x.id in v) x.c.set(v[x.id]); }); }
+    };
+  };
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
   var label = { name: '', ceo: '대표 ', regNo: '고유번호 ', address: '주소 ', phone: '전화 ' };
   document.querySelectorAll('.ft-org [data-org]').forEach(function (el) {
@@ -631,7 +765,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ── 오프라인 / 문의 ── */
   const sendForm = async (btn, data, ids, ok) => {
     btn.disabled = true;
-    try { await window.hwaSubmit(data); ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); alert(ok); }
+    try { await window.hwaSubmit(data); ids.forEach(id => { const el = document.getElementById(id); if (el) { el.value = ''; el.dispatchEvent(new Event('change')); } }); alert(ok); }
     catch (err) { console.error(err); alert('보내지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { btn.disabled = false; }
   };
@@ -659,6 +793,19 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="date-box" style="background:var(--surface);"><div><div class="lbl">모임</div><div class="val">${dd}${t ? `<br><small>${t}</small>` : ''}</div></div>${ev.place ? `<div><div class="lbl">장소</div><div class="val">${esc(ev.place)}</div></div>` : ''}</div>`;
       btn.disabled = false;
     });
+  }
+  /* 나이대: 숨긴 select가 값을 갖고, 휠 피커는 그 값을 보여 주고 바꿔요 */
+  if ($('off-age') && window.hwaWheel) {
+    const sel = $('off-age'), box = document.createElement('div');
+    const opts = [].map.call(sel.options, o => ({ value: o.value, label: o.value ? o.textContent : '선택 안 함' }));
+    box.className = 'wp-form';
+    sel.hidden = true; sel.tabIndex = -1; sel.after(box);
+    const wh = window.hwaWheel(box, { label: window.hwaL ? window.hwaL('나이대', 'Age group') : '나이대', angle: 24, view: 176,
+      columns: [{ id: 'age', label: '나이대', options: opts, w: '100%' }],
+      value: { age: sel.value }, onChange: v => { sel.value = v.age; } });
+    sel.addEventListener('change', () => wh.set({ age: sel.value }));
+    const lab = document.querySelector('label[for="off-age"]');
+    if (lab) { lab.removeAttribute('for'); lab.id = 'off-age-lab'; box.querySelector('.wp-col').setAttribute('aria-labelledby', 'off-age-lab'); lab.addEventListener('click', () => box.querySelector('.wp-col').focus()); }
   }
   if ($('offline-submit')) document.getElementById('offline-submit').addEventListener('click', function () {
     if (!val('off-name') || !val('off-phone')) { alert('이름과 연락처를 입력해 주세요.'); return; }

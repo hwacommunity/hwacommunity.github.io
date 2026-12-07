@@ -13,10 +13,10 @@
     notices: { label: '공지사항', page: 'notice.html', sort: 'date', fields: [
       ['badge', '분류', 'select', ['안내', '모임', '이벤트']], ['title', '제목', 'text', 1], ['date', '날짜', 'date', 1], ['body', '내용', 'textarea', 1]] },
     events: { label: '일정', page: 'schedule.html', sort: 'date', fields: [
-      ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'], ['kind', '종류', 'select', ['웨비나', '소모임', '스터디', '기타']], ['title', '일정 이름', 'text', 1],
+      ['date', '날짜', 'date', 1], ['time', '시작 시각', 'time'], ['kind', '종류', 'select', ['웨비나', '소모임', '스터디', '기타']], ['title', '일정 이름', 'text', 1],
       ['place', '장소·방식 (예: Zoom, 안산시)', 'text'], ['url', '신청·안내 주소 (예: webinar.html)', 'text']] },
     webinars: { label: '웨비나', page: 'webinar.html', sort: 'date', fields: [
-      ['title', '강의 이름', 'text', 1], ['sub', '한 줄 소개', 'text'], ['area', '주제 (웨비나·스터디 필터에 쓰여요)', 'select', () => [['', '정하지 않음'], ...AREAS()]], ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'],
+      ['title', '강의 이름', 'text', 1], ['sub', '한 줄 소개', 'text'], ['area', '주제 (웨비나·스터디 필터에 쓰여요)', 'select', () => [['', '정하지 않음'], ...AREAS()]], ['date', '날짜', 'date', 1], ['time', '시작 시각', 'time'],
       ['duration', '진행 시간(분)', 'number'], ['place', '진행 방식', 'text', 0, 'Zoom · 무료'], ['speaker', '발표자 (예: 이한빈 대표)', 'text'], ['closed', '신청 마감', 'check']] },
     courses: { label: '스터디', page: 'webinar.html#study', sort: 'title', fields: [
       ['area', '영역', 'select', AREAS], ['title', '과정 이름', 'text', 1], ['summary', '소개', 'textarea'], ['who', '대상', 'text'], ['when', '일정', 'text'], ['where', '방식·장소', 'text'],
@@ -135,6 +135,37 @@
     });
   }
 
+  /* ── 시작 시각: 오전/오후 · 시 · 분(5분 단위) 휠. 값은 숨긴 칸에 "14:00" 꼴로 들어가요 ── */
+  function timeWheel(box) {
+    const inp = document.getElementById(box.dataset.time), out = document.getElementById(inp.id + '-out'), clr = box.parentNode.querySelector('.ad-time-clear');
+    const pad = n => String(n).padStart(2, '0');
+    const m = /^(\d{1,2}):(\d{2})$/.exec(inp.value.trim()), h0 = m ? +m[1] % 24 : 14, mi0 = m ? Math.round(+m[2] / 5) * 5 % 60 : 0;
+    const say = (h, mi) => `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${mi ? ' ' + mi + '분' : ''}`;
+    const toV = v => { const h = (+v.h % 12) + (v.ap === 'pm' ? 12 : 0); return pad(h) + ':' + v.m; };
+    const show = () => {
+      const on = /^\d\d:\d\d$/.test(inp.value);
+      box.classList.toggle('is-off', !inp.value);
+      out.textContent = !inp.value ? '정하지 않음 · 휠을 돌리면 정해져요' : on ? say(+inp.value.slice(0, 2), +inp.value.slice(3)) : `지금 값: ${inp.value} · 휠을 돌리면 바뀌어요`;
+      clr.hidden = !inp.value;
+    };
+    const wh = window.hwaWheel(box, {
+      label: '시작 시각', angle: 22,
+      columns: [
+        { id: 'ap', label: '오전 또는 오후', options: [{ value: 'am', label: '오전' }, { value: 'pm', label: '오후' }], w: '3.6rem' },
+        { id: 'h', label: '시', loop: true, w: '3.2rem', options: Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })) },
+        { id: 'm', label: '분', loop: true, w: '3.2rem', options: Array.from({ length: 12 }, (_, i) => ({ value: pad(i * 5), label: pad(i * 5) })) }],
+      value: { ap: h0 < 12 ? 'am' : 'pm', h: String(h0 % 12 || 12), m: pad(mi0) },
+      onChange: v => { inp.value = toV(v); show(); }
+    });
+    box.setAttribute('aria-labelledby', inp.id + '-lab');
+    // 비워 둔 상태에서 휠을 건드리면 지금 보이는 시각으로 정해요(같은 값을 고르면 onChange가 안 와서)
+    const touch = () => { if (!/^\d\d:\d\d$/.test(inp.value)) { inp.value = toV(wh.get()); show(); } };
+    box.addEventListener('pointerdown', touch); box.addEventListener('wheel', touch, { passive: true });
+    box.addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) touch(); });
+    clr.onclick = () => { inp.value = ''; show(); };
+    show();
+  }
+
   /* ── 쓰기·고치기 창 ── */
   function form(k, item) {
     const S = SCHEMA[k], dlg = document.getElementById('ad-dlg');
@@ -144,12 +175,14 @@
       const v = item ? item[name] : (sel ? undefined : def), id = 'ad-f-' + name, r = req ? ' required' : '';
       if (type === 'textarea') return `<label class="ad-f" for="${id}"><span>${esc(label)}</span><textarea id="${id}" name="${name}" rows="${name === 'body' ? 10 : 4}"${r}>${esc(v)}</textarea></label>`;
       if (sel) return `<label class="ad-f" for="${id}"><span>${esc(label)}</span><select id="${id}" name="${name}">${opts(f[3]).map(([val, t]) => `<option value="${esc(val)}"${String(v) === String(val) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+      if (type === 'time') return `<div class="ad-f"><span id="${id}-lab">${esc(label)}</span><input type="hidden" id="${id}" name="${name}" value="${esc(v)}"><div class="wp wp-ad" data-time="${id}"></div><div class="ad-time-row"><output id="${id}-out" aria-live="polite"></output><button type="button" class="ad-time-clear">시각 비우기</button></div></div>`;
       if (type === 'check') return `<label class="ad-f ad-check"><input type="checkbox" name="${name}"${v ? ' checked' : ''}><span>${esc(label)}</span></label>`;
       return `<label class="ad-f" for="${id}"><span>${esc(label)}</span><input id="${id}" name="${name}" type="${type === 'number' ? 'number' : type === 'date' ? 'date' : 'text'}" value="${esc(v)}"${r}></label>`;
     };
     dlg.innerHTML = `<form method="dialog" class="ad-form"><h2>${esc(S.label)} ${item ? '고치기' : '새로 만들기'}</h2>${S.fields.map(field).join('')}
       <div class="ad-form-btns"><button type="button" class="ad-btn ghost" value="cancel" id="ad-cancel">취소</button><button class="ad-btn" type="submit">저장</button></div></form>`;
     dlg.querySelector('#ad-cancel').onclick = () => dlg.close();
+    dlg.querySelectorAll('[data-time]').forEach(timeWheel);
     dlg.querySelector('form').onsubmit = async e => {
       e.preventDefault();
       const f = e.target, data = {};
