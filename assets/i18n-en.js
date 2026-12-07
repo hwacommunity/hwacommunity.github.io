@@ -852,4 +852,5 @@ window.HWA_EN = {
 "이전": "Back",
 "다음": "Next",
 "로그인할 때만 쓰여요. 다른 회원에게는 보이지 않아요.": "Used only to log in. Other members never see it.",
+"8자 이상, 숫자·기호를 섞으면 튼튼해요": "8+ characters with numbers and symbols is strongest",
 };

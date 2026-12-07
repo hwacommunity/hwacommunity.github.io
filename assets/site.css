@@ -3217,3 +3217,19 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .pt-like svg { transition: none; }
   .lb-host { position: relative; display: inline-flex; flex: none; }
   .lb-burst { left: 50%; top: 50%; }
+
+  /* 비밀번호 튼튼함 */
+  .pwf { position: relative; }
+  .pwf input { padding-right: 3rem; }
+  .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--mute); cursor: pointer; display: grid; place-items: center; }
+  .pw-eye:hover { color: var(--ink); }
+  .pw-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .pw-eye svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .pw-pupil { transform-origin: 12px 12px; transform-box: view-box; }
+  .pw-slash { stroke-dasharray: 22; }
+  .ps-bars { display: flex; gap: 6px; margin-top: 10px; }
+  .ps-bars i { position: relative; flex: 1; height: 5px; border-radius: 3px; background: #ECEEF0; overflow: hidden; }
+  .ps-bars b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; will-change: width; }
+  .ps-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 7px; font-size: .78rem; min-height: 1.2em; }
+  .ps-word { font-weight: 700; color: var(--mute); will-change: transform, opacity; }
+  .ps-rules { color: var(--mute); text-align: right; }

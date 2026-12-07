@@ -335,6 +335,64 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  /* ── 비밀번호 튼튼함: 막대 네 칸이 하나씩 차오르며 색이 바뀌고, 눈 아이콘은 사선이 그려지며 숨겨요 ── */
+  const PW = document.getElementById('signup-pw');
+  if (PW && document.querySelector('.ps')) {
+    const L = window.hwaL || (k => k);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fills = [...document.querySelectorAll('.ps-bars i')].map(i => { const b = document.createElement('b'); i.appendChild(b); return { b, x: 0, v: 0, t: 0, at: 0 }; });
+    const word = document.getElementById('ps-word'), eye = document.getElementById('pw-eye'), slash = eye.querySelector('.pw-slash'), pupil = eye.querySelector('.pw-pupil');
+    const COLORS = ['#C0392B', '#E8804F', '#C9A227', '#5C792A'];
+    const WORDS = () => [L('너무 짧아요', 'Too short'), L('약해요', 'Weak'), L('보통이에요', 'Fair'), L('좋아요', 'Good'), L('튼튼해요', 'Strong')];
+    const E = { x: 1, v: 0, t: 1 }, WD = { x: 1, v: 0, t: 1 };
+    let score = -1, raf = 0, last = 0, clock = 0, shown = false;
+    function rate(p) {
+      if (p.length < 6) return 0;
+      let s = 1;
+      if (p.length >= 8 && /[a-z]/i.test(p) && /[^a-z]/i.test(p)) s++;
+      if (/\d/.test(p) && /[a-z]/i.test(p)) s++;
+      if (/[^A-Za-z0-9]/.test(p) && p.length >= 10) s++;
+      return s;
+    }
+    const spr = (s, dt, k, c) => { for (let n = 0; n < 4; n++) { const a = -k * (s.x - s.t) - c * s.v; s.v += a * dt / 4; s.x += s.v * dt / 4; } };
+    function paint() {
+      const col = COLORS[Math.max(0, Math.min(3, score - 1))];
+      fills.forEach(f => { f.b.style.width = (Math.max(0, Math.min(1.05, f.x)) * 100).toFixed(2) + '%'; f.b.style.background = col; });
+      const w = Math.max(0, Math.min(1, WD.x));
+      word.style.color = score > 0 && PW.value ? col : '';
+      word.style.opacity = w.toFixed(3); word.style.transform = `translateY(${((1 - w) * 6).toFixed(2)}px)`;
+      const e = Math.max(0, Math.min(1, E.x));
+      slash.style.strokeDashoffset = (22 * (1 - e)).toFixed(2);
+      pupil.style.transform = `scale(${(1 - 0.5 * e).toFixed(3)})`;
+    }
+    function tick(now) {
+      const dt = Math.min(0.033, (now - last) / 1000); last = now; clock += dt;
+      let busy = false;
+      fills.forEach(f => { if (clock >= f.at) spr(f, dt, 260, 24); else busy = true; if (Math.abs(f.x - f.t) > 0.001 || Math.abs(f.v) > 0.001) busy = true; });
+      spr(E, dt, 300, 24); spr(WD, dt, 300, 24);
+      if ([E, WD].some(s => Math.abs(s.x - s.t) > 0.001 || Math.abs(s.v) > 0.001)) busy = true;
+      paint(); raf = busy ? requestAnimationFrame(tick) : 0;
+    }
+    const kick = () => { if (reduce) { fills.forEach(f => { f.x = f.t; }); E.x = E.t; WD.x = WD.t; paint(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    function update() {
+      const s = PW.value ? rate(PW.value) : -1;
+      if (s === score) return;
+      score = s;
+      fills.forEach((f, i) => { f.t = i < score ? 1 : 0; f.at = clock + i * 0.06; });
+      WD.x = 0; WD.t = 1;
+      word.textContent = score < 0 ? '' : WORDS()[score];
+      kick();
+    }
+    PW.addEventListener('input', update);
+    eye.addEventListener('click', () => {
+      shown = !shown;
+      ['signup-pw', 'signup-pw2'].forEach(id => { const el = document.getElementById(id); if (el) el.type = shown ? 'text' : 'password'; });
+      eye.setAttribute('aria-pressed', String(shown)); eye.setAttribute('aria-label', shown ? L('비밀번호 숨기기', 'Hide password') : L('비밀번호 보기', 'Show password'));
+      E.t = shown ? 0 : 1; kick();
+    });
+    paint();
+  }
+
   /* ── 회원가입 단계: 닉네임 → 이메일 → 비밀번호 → 완료
      선이 스프링으로 다음 단계까지 차오르고, 마친 단계는 체크가 그려지며, 지금 단계는 톡 튀어 올라요. ── */
   const SP = document.getElementById('sp');
