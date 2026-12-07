@@ -259,10 +259,103 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
   document.getElementById('logout-btn').addEventListener('click', async () => { await window.HWA.logout(); closeAuthModal(); });
+  /* ── 로그인한 이름 메뉴: 알약이 스프링처럼 펼쳐지며 바로가기가 차례로 올라와요 ── */
+  const acct = (() => {
+    const btn = document.getElementById('auth-open-btn');
+    if (!btn) return null;
+    const en = () => window.hwaLang === 'en';
+    const wrap = document.createElement('div');
+    wrap.className = 'acct'; wrap.hidden = true;
+    wrap.innerHTML = '<div class="acct-box"><button class="acct-head" type="button" aria-expanded="false" aria-haspopup="true"><span class="acct-name"></span><span class="acct-tg" aria-hidden="true"><i></i><i></i></span></button><ul class="acct-list" role="menu"></ul></div>';
+    btn.after(wrap);
+    const box = wrap.firstChild, head = box.firstChild, nameEl = head.firstChild, lines = head.querySelectorAll('.acct-tg i'), list = box.lastChild;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const sp = (k, c) => ({ x: 0, v: 0, t: 0, k, c, at: 0 });
+    const W = sp(320, 26), H = sp(240, 22), X = sp(380, 24);
+    let items = [], S = [], open = false, raf = 0, last = 0, clock = 0, dim = { cw: 0, ch: 40, ow: 0, oh: 0 };
+    let admin = false;
+    function build() {
+      const L = [[en() ? 'Go to community' : '커뮤니티로 가기', 'community.html']];
+      if (admin) L.push([en() ? 'Admin page' : '관리자 페이지', 'admin.html']);
+      L.push([en() ? 'Log out' : '로그아웃', '']);
+      list.innerHTML = L.map(([t, h]) => `<li role="none">${h ? `<a class="acct-item" role="menuitem" href="${h}" tabindex="-1">${t}</a>` : `<button class="acct-item acct-out" role="menuitem" type="button" tabindex="-1">${t}</button>`}</li>`).join('');
+      items = [...list.children];
+      S = items.map(() => sp(260, 22));
+      if (open) S.forEach(s => { s.x = s.t = 1; });
+      measure(); paint();
+    }
+    function measure() {
+      box.style.width = 'max-content';
+      const ch = head.offsetHeight || 40;
+      const cw = Math.ceil(head.offsetWidth);
+      box.style.width = '';
+      dim = { cw, ch, ow: Math.max(cw, 210), oh: ch + 4 + items.length * 44 + 8 };
+      wrap.style.width = cw + 'px'; wrap.style.height = ch + 'px';
+      list.style.top = (ch + 4) + 'px';
+    }
+    function paint() {
+      const { cw, ch, ow, oh } = dim, w = W.x, hh = H.x, p = Math.max(0, Math.min(1, hh));
+      box.style.width = (cw + (ow - cw) * w) + 'px';
+      box.style.height = (ch + (oh - ch) * hh) + 'px';
+      box.style.borderRadius = (ch / 2 + (16 - ch / 2) * p) + 'px';
+      box.style.setProperty('--p', p.toFixed(3));
+      const x = X.x;
+      lines[0].style.transform = `translateY(${-3.5 * (1 - x)}px) rotate(${45 * x}deg)`;
+      lines[1].style.transform = `translateY(${3.5 * (1 - x)}px) rotate(${-45 * x}deg)`;
+      items.forEach((el, i) => { const s = S[i].x; el.style.opacity = Math.max(0, Math.min(1, s)); el.style.transform = `translateY(${(1 - s) * 16}px)`; });
+    }
+    const all = () => [W, H, X, ...S];
+    function tick(now) {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; clock += dt;
+      let busy = false;
+      for (const s of all()) {
+        if (clock < s.at) { busy = true; continue; }
+        for (let k = 0; k < 4; k++) { const f = -s.k * (s.x - s.t) - s.c * s.v; s.v += f * dt / 4; s.x += s.v * dt / 4; }
+        if (Math.abs(s.x - s.t) > 0.001 || Math.abs(s.v) > 0.001) busy = true; else { s.x = s.t; s.v = 0; }
+      }
+      paint();
+      raf = busy ? requestAnimationFrame(tick) : 0;
+      if (!busy && !open) box.classList.remove('is-open');
+    }
+    function set(on) {
+      if (on === open) return;
+      open = on; clock = 0;
+      head.setAttribute('aria-expanded', on);
+      items.forEach(el => el.firstChild.tabIndex = on ? 0 : -1);
+      const n = S.length;
+      W.t = H.t = X.t = on ? 1 : 0;
+      W.at = X.at = 0; H.at = on ? 0 : 0.03 * n;
+      W.at = on ? 0 : 0.03 * n;
+      S.forEach((s, i) => { s.t = on ? 1 : 0; s.at = on ? 0.08 + i * 0.05 : 0.03 * (n - 1 - i); });
+      if (on) box.classList.add('is-open');
+      if (reduce.matches) { all().forEach(s => { s.x = s.t; s.v = 0; }); paint(); if (!on) box.classList.remove('is-open'); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }
+    const remeasure = () => { if (!wrap.hidden) { measure(); paint(); } };
+    if (document.fonts) document.fonts.ready.then(remeasure);
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!open && !raf) remeasure(); }).observe(nameEl);
+    addEventListener('resize', remeasure);
+    head.addEventListener('click', () => set(!open));
+    list.addEventListener('click', async e => {
+      const it = e.target.closest('.acct-item'); if (!it) return;
+      if (it.classList.contains('acct-out')) { set(false); await window.HWA.logout(); }
+    });
+    document.addEventListener('pointerdown', e => { if (open && !wrap.contains(e.target)) set(false); });
+    document.addEventListener('keydown', e => { if (open && e.key === 'Escape') { set(false); head.focus(); } });
+    return {
+      show(u) {
+        btn.hidden = !!u; wrap.hidden = !u;
+        if (!u) { if (open) { open = false; all().forEach(s => { s.x = s.t = 0; s.v = 0; }); box.classList.remove('is-open'); paint(); } return; }
+        nameEl.textContent = u.nickname; build();
+      },
+      admin(on) { if (admin !== on) { admin = on; if (!wrap.hidden) build(); } }
+    };
+  })();
   function applyAuthNav(u) {
     const btn = document.getElementById('auth-open-btn');
     btn.textContent = u ? u.nickname : '회원가입 / 로그인';
     btn.classList.toggle('signed-in', !!u);
+    if (acct) acct.show(u);
     applyAdminLinks(u);
   }
   /* 관리자 계정일 때만 계정 창에 관리자 페이지 바로가기를 보여줘요 */
@@ -270,6 +363,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function setAdminLinks(on) {
     // 상단 메뉴의 '관리자' 버튼은 없앴어요. 로그인한 이름을 눌러 여는 계정 창에서 들어가요
     const navA = document.getElementById('nav-admin-link'); if (navA) navA.remove();
+    if (acct) acct.admin(!!on);
     const panel = document.getElementById('panel-account');
     let panA = document.getElementById('account-admin-link');
     if (on && !panA && panel) {
