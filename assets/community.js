@@ -15,6 +15,8 @@ let filter = '전체';
 let composeCat = CATS[0];
 const openComments = new Set();
 let loading = false;
+let focusId = '';
+let deepPost = new URLSearchParams(location.search).get('post') || '';
 
 function ago(ms) {
   const s = Math.max(0, (Date.now() - ms) / 1000);
@@ -74,7 +76,7 @@ function postHTML(p) {
   const mine = me && p.uid === me.uid;
   const long = p.body.length > 220 || p.body.split('\n').length > 5;
   const hide = p.hidden && !staff();
-  return `<li class="cm-post${p.pinned ? ' pinned' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+  return `<li class="cm-post${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
     ${p.pinned ? '<span class="cm-pin">공지</span>' : ''}
     <div class="cm-post-top">
       <span class="cm-avatar" aria-hidden="true">${initial(p.nickname)}</span>
@@ -120,6 +122,17 @@ async function load() {
     await loadGrades(posts.map(p => p.uid));
   } catch (e) { fail(e); }
   loading = false; renderList();
+  // 마이페이지에서 넘어온 글: 그 글로 내려가 댓글을 펼쳐요
+  if (deepPost) {
+    const id = deepPost; deepPost = '';
+    if (posts.some(p => p.id === id)) {
+      filter = '전체'; renderCats(); openComments.add(id); renderList();
+      focusId = id; renderList();
+      const el = $('cm-list').querySelector(`[data-id="${CSS.escape(id)}"]`);
+      if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      setTimeout(() => { focusId = ''; const x = $('cm-list').querySelector('.cm-post.is-focus'); if (x) x.classList.remove('is-focus'); }, 2600);
+    }
+  }
 }
 
 async function loadGrades(uids) {

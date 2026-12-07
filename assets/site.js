@@ -64,6 +64,14 @@ var HWA_ORG = {
   address: '',          // 소재지
   phone: ''             // 전화번호 (넣지 않으려면 비워 두세요)
 };
+/* ── 아바타: 사진이 있으면 사진, 없으면 전화번호 앞 원처럼 색이 번지는 원 ── */
+const AV_HUE = ['#E8804F', '#7B6CF0', '#6A9A2C', '#3D7FF2', '#1FA493'];
+window.hwaAvColor = key => { let h = 0; for (const c of String(key || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_HUE[h % AV_HUE.length]; };
+window.hwaAvatar = (u, cls = '') => {
+  const safe = u && typeof u.avatar === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u.avatar) ? u.avatar : '';
+  return `<span class="hwa-av ${cls}" style="--c:${window.hwaAvColor(u && (u.uid || u.nickname))}" aria-hidden="true">${safe ? `<img src="${safe}" alt="">` : ''}</span>`;
+};
+
 document.addEventListener('DOMContentLoaded', function () {
   var label = { name: '', ceo: '대표 ', regNo: '고유번호 ', address: '주소 ', phone: '전화 ' };
   document.querySelectorAll('.ft-org [data-org]').forEach(function (el) {
@@ -186,6 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const NICK_A = EN_NICK ? ['Cozy','Easygoing','Kind','Quiet','Shiny','Shy','Steady','Soft','Strolling','Dreamy','Sunny','Calm'] : ['포근한','느긋한','다정한','조용한','반짝이는','수줍은','단단한','말랑한','산책하는','꿈꾸는','햇살 같은','차분한'];
   const NICK_B = EN_NICK ? ['Whale','Sunflower','Cat','Otter','Dandelion','Star','Penguin','Squirrel','Tree','Cloud','Acorn','Breeze'] : ['고래','해바라기','고양이','수달','민들레','별','펭귄','다람쥐','나무','구름','도토리','바람'];
   const randomNick = () => `${NICK_A[Math.random()*NICK_A.length|0]} ${NICK_B[Math.random()*NICK_B.length|0]}`;
+  window.hwaRandomNick = randomNick;
 
   function openAuthModal() {
     const u = window.HWA && window.HWA.user;
@@ -266,9 +275,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const en = () => window.hwaLang === 'en';
     const wrap = document.createElement('div');
     wrap.className = 'acct'; wrap.hidden = true;
-    wrap.innerHTML = '<div class="acct-box"><button class="acct-head" type="button" aria-expanded="false" aria-haspopup="true"><span class="acct-name"></span><span class="acct-tg" aria-hidden="true"><i></i><i></i></span></button><ul class="acct-list" role="menu"></ul></div>';
+    wrap.innerHTML = '<div class="acct-box"><button class="acct-head" type="button" aria-expanded="false" aria-haspopup="true"><span class="acct-who"><span class="acct-av"></span><span class="acct-name"></span></span><span class="acct-tg" aria-hidden="true"><i></i><i></i></span></button><ul class="acct-list" role="menu"></ul></div>';
     btn.after(wrap);
-    const box = wrap.firstChild, head = box.firstChild, nameEl = head.firstChild, lines = head.querySelectorAll('.acct-tg i'), list = box.lastChild;
+    const box = wrap.firstChild, head = box.firstChild, nameEl = head.querySelector('.acct-name'), avEl = head.querySelector('.acct-av'), lines = head.querySelectorAll('.acct-tg i'), list = box.lastChild;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const sp = (k, c) => ({ x: 0, v: 0, t: 0, k, c, at: 0 });
     const W = sp(320, 26), H = sp(240, 22), X = sp(380, 24);
@@ -281,7 +290,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     const ico = k => `<svg class="acct-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
     function build() {
-      const L = [['me', en() ? 'My page' : '마이페이지', '']];
+      const L = [['me', en() ? 'My page' : '마이페이지', 'mypage.html']];
       if (admin) L.push(['admin', en() ? 'Admin menu' : '관리자메뉴', 'admin.html']);
       L.push(['out', en() ? 'Log out' : '로그아웃', '']);
       list.innerHTML = L.map(([k, t, h]) => `<li role="none">${h ? `<a class="acct-item" role="menuitem" href="${h}" tabindex="-1">${ico(k)}<span>${t}</span></a>` : `<button class="acct-item acct-${k}" role="menuitem" type="button" tabindex="-1">${ico(k)}<span>${t}</span></button>`}</li>`).join('');
@@ -344,7 +353,6 @@ document.addEventListener('DOMContentLoaded', function () {
     head.addEventListener('click', () => set(!open));
     list.addEventListener('click', async e => {
       const it = e.target.closest('.acct-item'); if (!it) return;
-      if (it.classList.contains('acct-me')) { set(false); openAuthModal(); }
       if (it.classList.contains('acct-out')) { set(false); await window.HWA.logout(); }
     });
     document.addEventListener('pointerdown', e => { if (open && !wrap.contains(e.target)) set(false); });
@@ -353,7 +361,7 @@ document.addEventListener('DOMContentLoaded', function () {
       show(u) {
         btn.hidden = !!u; wrap.hidden = !u;
         if (!u) { if (open) { open = false; all().forEach(s => { s.x = s.t = 0; s.v = 0; }); box.classList.remove('is-open'); paint(); } return; }
-        nameEl.textContent = u.nickname; build();
+        nameEl.textContent = u.nickname; avEl.innerHTML = window.hwaAvatar(u); build();
       },
       admin(on) { if (admin !== on) { admin = on; if (!wrap.hidden) build(); } }
     };

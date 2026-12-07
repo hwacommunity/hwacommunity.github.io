@@ -133,12 +133,12 @@ service cloud.firestore {
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['new', 'done'];
     }
-    // 관리자 페이지에서 회원별 댓글 모아 보기
+    // 관리자 페이지에서 회원별 댓글 모아 보기 / 마이페이지에서 내 댓글 모아 보기
     match /{path=**}/comments/{commentId} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
     match /{path=**}/opinions/{oid} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // 문의·신청: 누구나 보낼 수 있고, 관리자만 읽고 처리해요
@@ -160,8 +160,12 @@ service cloud.firestore {
     match /profiles/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nickname', 'createdAt'])
-        && textOk(request.resource.data.nickname, 2, 16);
+        && request.resource.data.keys().hasOnly(['nickname', 'createdAt', 'avatar'])
+        && textOk(request.resource.data.nickname, 2, 16)
+        // 프로필 사진: 작게 줄인 이미지(약 90KB 이하)만, 로그인한 회원에게만 보여요
+        && (!('avatar' in request.resource.data)
+          || (request.resource.data.avatar is string && request.resource.data.avatar.size() <= 90000
+            && request.resource.data.avatar.matches('data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+')));
     }
 
     match /posts/{postId} {

@@ -32,7 +32,7 @@ function demoBackend() {
   const users = read(K.users, {});
   const sess = read(K.session, null);
   const found = sess && Object.values(users).find(u => u.uid === sess);
-  HWA.user = found ? { uid: found.uid, nickname: found.nickname } : null;
+  HWA.user = found ? { uid: found.uid, nickname: found.nickname, avatar: found.avatar || '' } : null;
 
   const posts = () => read(K.posts, []);
   const savePosts = p => write(K.posts, p);
@@ -40,16 +40,27 @@ function demoBackend() {
     async signup({ nickname, email, password }) {
       const all = read(K.users, {});
       if (all[email]) throw err('auth/email-already-in-use');
-      const u = { uid: uidGen(), nickname, password };
+      const u = { uid: uidGen(), nickname, password, createdAt: Date.now() };
       all[email] = u; write(K.users, all); write(K.session, u.uid);
       HWA.user = { uid: u.uid, nickname }; emit();
     },
     async login(email, password) {
       const u = read(K.users, {})[email];
       if (!u || u.password !== password) throw err('auth/invalid-credential');
-      write(K.session, u.uid); HWA.user = { uid: u.uid, nickname: u.nickname }; emit();
+      write(K.session, u.uid); HWA.user = { uid: u.uid, nickname: u.nickname, avatar: u.avatar || '' }; emit();
     },
     async logout() { localStorage.removeItem(K.session); HWA.user = null; emit(); },
+    /* 마이페이지 */
+    async myProfile() { const me = need(); const u = Object.values(read(K.users, {})).find(u => u.uid === me.uid) || {}; return { nickname: me.nickname, avatar: u.avatar || '', createdAt: u.createdAt || 0 }; },
+    async updateProfile(patch) {
+      const me = need(); const all = read(K.users, {}); const u = Object.values(all).find(u => u.uid === me.uid);
+      if (u) { Object.assign(u, patch); write(K.users, all); }
+      Object.assign(HWA.user, patch); emit();
+    },
+    async myPosts() { const me = need(); return posts().filter(p => p.uid === me.uid).sort((a, b) => b.createdAt - a.createdAt); },
+    async myComments() { const me = need(); return posts().flatMap(p => (p.comments || []).filter(c => c.uid === me.uid).map(c => ({ ...c, postId: p.id, postTitle: p.title || p.body.slice(0, 40) }))).sort((a, b) => b.createdAt - a.createdAt); },
+    async myOpinions() { const me = need(); return Object.entries(read('hwa-demo-talk', {})).flatMap(([pid, t]) => (t.ops || []).filter(o => o.uid === me.uid).map(o => ({ ...o, pid }))).sort((a, b) => b.createdAt - a.createdAt); },
+    async resetPassword() { need(); },
     async listPosts() { need(); return posts().sort((a, b) => b.createdAt - a.createdAt); },
     async addPost({ category, title, body }) {
       const me = need(); const p = posts();
@@ -157,12 +168,12 @@ async function firebaseBackend(config) {
     A.onAuthStateChanged(auth, async fbUser => {
       if (!fbUser) HWA.user = null;
       else {
-        let nickname = pendingNick;
+        let nickname = pendingNick, avatar = '';
         if (!nickname) {
           try {
             const ref = F.doc(db, 'profiles', fbUser.uid);
             const s = await F.getDoc(ref);
-            if (s.exists()) nickname = s.data().nickname;
+            if (s.exists()) { nickname = s.data().nickname; avatar = s.data().avatar || ''; }
             else { // 프로필이 없는 계정: 닉네임을 하나 정해 저장
               const a = ['포근한','느긋한','다정한','조용한','차분한'], b = ['고래','별','구름','나무','수달'];
               nickname = `${a[Math.random()*a.length|0]} ${b[Math.random()*b.length|0]}`;
@@ -170,7 +181,7 @@ async function firebaseBackend(config) {
             }
           } catch (e) { console.error(e); }
         }
-        HWA.user = { uid: fbUser.uid, nickname: nickname || '익명' };
+        HWA.user = { uid: fbUser.uid, nickname: nickname || '익명', avatar };
       }
       if (first) { first = false; resolve(); }
       emit();
@@ -185,11 +196,59 @@ async function firebaseBackend(config) {
         const cred = await A.createUserWithEmailAndPassword(auth, email, password);
         try { await F.setDoc(F.doc(db, 'profiles', cred.user.uid), { nickname, createdAt: F.serverTimestamp() }); }
         catch (e) { try { await A.deleteUser(cred.user); } catch (_) {} HWA.user = null; emit(); throw e; }
-        HWA.user = { uid: cred.user.uid, nickname }; emit();
+        HWA.user = { uid: cred.user.uid, nickname, avatar: '' }; emit();
       } finally { pendingNick = null; }
     },
     async login(email, password) { await A.signInWithEmailAndPassword(auth, email, password); },
     async logout() { await A.signOut(auth); },
+    /* 마이페이지 */
+    async myProfile() {
+      const me = need(); const d = await F.getDoc(F.doc(db, 'profiles', me.uid)); const x = d.exists() ? d.data() : {};
+      return { nickname: x.nickname || me.nickname, avatar: x.avatar || '', createdAt: x.createdAt ? toMs(x.createdAt) : 0 };
+    },
+    async updateProfile(patch) {
+      const me = need(); const up = {};
+      if ('nickname' in patch) up.nickname = patch.nickname;
+      if ('avatar' in patch) up.avatar = patch.avatar ? patch.avatar : F.deleteField();
+      await F.updateDoc(F.doc(db, 'profiles', me.uid), up);
+      Object.assign(HWA.user, patch); emit();
+    },
+    async myPosts() {
+      const me = need();
+      const s = await F.getDocs(F.query(F.collection(db, 'posts'), F.where('uid', '==', me.uid), F.limit(200)));
+      return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt);
+    },
+    async myComments() {
+      const me = need(); let rows;
+      try {
+        const s = await F.getDocs(F.query(F.collectionGroup(db, 'comments'), F.where('uid', '==', me.uid), F.limit(200)));
+        rows = s.docs.map(d => ({ id: d.id, postId: d.ref.parent.parent.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
+      } catch (e) { // 모아 보기 색인이 아직 없으면 최근 글을 하나씩 살펴봐요
+        console.warn(e); rows = [];
+        const ps = await F.getDocs(F.query(F.collection(db, 'posts'), F.orderBy('createdAt', 'desc'), F.limit(100)));
+        await Promise.all(ps.docs.filter(p => (p.data().commentCount || 0) > 0).map(async p => {
+          const cs = await F.getDocs(F.collection(db, 'posts', p.id, 'comments'));
+          cs.docs.forEach(d => { if (d.data().uid === me.uid) rows.push({ id: d.id, postId: p.id, ...d.data(), createdAt: toMs(d.data().createdAt) }); });
+        }));
+      }
+      return rows.sort((a, b) => b.createdAt - a.createdAt);
+    },
+    async myOpinions() {
+      const me = need(); let rows;
+      try {
+        const s = await F.getDocs(F.query(F.collectionGroup(db, 'opinions'), F.where('uid', '==', me.uid), F.limit(200)));
+        rows = s.docs.map(d => ({ id: d.id, pid: d.ref.parent.parent.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
+      } catch (e) {
+        console.warn(e); rows = [];
+        const ts = await F.getDocs(F.collection(db, 'talk'));
+        await Promise.all(ts.docs.filter(t => (t.data().comments || 0) > 0).map(async t => {
+          const os = await F.getDocs(F.collection(db, 'talk', t.id, 'opinions'));
+          os.docs.forEach(d => { if (d.data().uid === me.uid) rows.push({ id: d.id, pid: t.id, ...d.data(), createdAt: toMs(d.data().createdAt) }); });
+        }));
+      }
+      return rows.sort((a, b) => b.createdAt - a.createdAt);
+    },
+    async resetPassword() { const u = auth.currentUser; if (!u || !u.email) throw Object.assign(new Error('auth/no-email'), { code: 'auth/no-email' }); await A.sendPasswordResetEmail(auth, u.email); },
     async listPosts() {
       need();
       const snap = await F.getDocs(F.query(F.collection(db, 'posts'), F.orderBy('createdAt', 'desc'), F.limit(100)));
