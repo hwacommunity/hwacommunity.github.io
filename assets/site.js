@@ -265,17 +265,11 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.classList.toggle('signed-in', !!u);
     applyAdminLinks(u);
   }
-  /* 관리자 계정일 때만 메뉴·계정 창에 관리자 페이지 바로가기를 보여줘요 */
+  /* 관리자 계정일 때만 계정 창에 관리자 페이지 바로가기를 보여줘요 */
   const adminCache = {};
   function setAdminLinks(on) {
-    const btn = document.getElementById('auth-open-btn');
-    let navA = document.getElementById('nav-admin-link');
-    if (on && !navA && btn) {
-      navA = document.createElement('a');
-      navA.id = 'nav-admin-link'; navA.className = 'nav-admin'; navA.href = 'admin.html';
-      navA.textContent = '관리자';
-      btn.parentNode.insertBefore(navA, btn);
-    } else if (!on && navA) navA.remove();
+    // 상단 메뉴의 '관리자' 버튼은 없앴어요. 로그인한 이름을 눌러 여는 계정 창에서 들어가요
+    const navA = document.getElementById('nav-admin-link'); if (navA) navA.remove();
     const panel = document.getElementById('panel-account');
     let panA = document.getElementById('account-admin-link');
     if (on && !panA && panel) {
