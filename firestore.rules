@@ -35,8 +35,19 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /{col}/{docId} {
-      allow read: if col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press'];
-      allow write: if isAdmin() && col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press'];
+      allow read: if col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press', 'artists', 'products'];
+      allow write: if isAdmin() && col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press', 'artists', 'products'];
+    }
+
+    // 스토어 주문: 결제 서버(Cloud Functions, 관리자 권한)만 만들고 결제 상태를 바꿔요.
+    // 관리자는 읽고, 보낸 뒤 상태와 송장 번호만 바꿀 수 있어요. 주문한 분의 연락처·주소가 있어서 누구에게도 공개하지 않아요.
+    match /orders/{id} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'tracking'])
+        && request.resource.data.status in ['shipped', 'done']
+        && resource.data.status in ['paid', 'shipped'];
+      allow create, delete: if false;
     }
 
     // 조회수: 누구나 읽고, 한 번에 1씩만 올릴 수 있어요 (보도 자료에 있는 문서만, 누가 눌렀는지는 저장하지 않아요)

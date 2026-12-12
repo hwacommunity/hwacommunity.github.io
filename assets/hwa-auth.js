@@ -124,6 +124,7 @@ function demoBackend() {
         if (i >= 0) a[i] = { ...data, id }; else a.push({ ...data, id: uidGen() });
         write('hwa-demo-c-' + name, a);
       },
+      async update(name, id, data) { write('hwa-demo-c-' + name, read('hwa-demo-c-' + name, []).map(x => x.id === id ? { ...x, ...data } : x)); },
       async remove(name, id) { write('hwa-demo-c-' + name, read('hwa-demo-c-' + name, []).filter(x => x.id !== id)); },
       async removeAll(name) { write('hwa-demo-c-' + name, []); },
       async saveStats(data) { write('hwa-demo-stats', data); },
@@ -405,6 +406,7 @@ async function firebaseBackend(config) {
         const clean = { ...data }; delete clean.id;
         if (id) await F.setDoc(F.doc(db, name, id), clean); else await F.addDoc(F.collection(db, name), clean);
       },
+      async update(name, id, data) { await F.updateDoc(F.doc(db, name, id), data); },
       async remove(name, id) { await F.deleteDoc(F.doc(db, name, id)); },
       async removeAll(name) {
         const snap = await F.getDocs(F.collection(db, name));

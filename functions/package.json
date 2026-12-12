@@ -1,0 +1,11 @@
+{
+  "name": "hwa-store-functions",
+  "private": true,
+  "description": "화커뮤니티 스토어 주문·결제 확인 서버 (Firebase Cloud Functions). 배포 전 docs/STORE-READY.md 를 먼저 읽어 주세요.",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.1.0"
+  }
+}

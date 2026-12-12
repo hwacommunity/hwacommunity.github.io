@@ -27,10 +27,21 @@
     press: { label: '보도·영상', page: 'press.html', sort: 'date', fields: [
       ['type', '종류', 'select', [['article', '뉴스 기사'], ['video', '뉴스 영상'], ['docu', '다큐멘터리']]], ['title', '제목 (원문 그대로)', 'text', 1], ['source', '언론사·방송사', 'text', 1],
       ['date', '보도 날짜', 'date', 1], ['url', '원문 주소', 'text', 1], ['summary', '함께 보면 좋은 이유 (선택)', 'textarea'], ['image', '대표 이미지 주소 (사용 권한이 있는 것만)', 'text']] },
+    /* 스토어: 작가는 활동명만 보여요. 공개 동의를 받은 작가만 사이트에 나와요 */
+    artists: { label: '작가', page: 'store.html', sort: 'title', fields: [
+      ['title', '활동명 (실명 대신 작가가 고른 이름)', 'text', 1], ['line', '한 줄 소개', 'text'], ['story', '작가 이야기 (작가가 함께 읽고 괜찮다고 한 내용만)', 'textarea'],
+      ['image', '대표 그림 주소 (작품 그림을 써요 · 얼굴 사진은 피해요)', 'text'], ['order', '보이는 순서 (작을수록 앞)', 'number'],
+      ['consent', '작가 본인(필요하면 보호자)에게 공개 동의를 받았어요', 'check'], ['hidden', '사이트에서 숨기기', 'check']] },
+    products: { label: '작품 · 상품', page: 'store.html', sort: 'title', fields: [
+      ['title', '작품 · 상품 이름', 'text', 1], ['artist', '작가', 'select', () => [['', '정하지 않음'], ...(cache.artists || []).map(a => [a.id, a.title])]],
+      ['kind', '종류', 'select', ['엽서', '포스터', '스티커', '굿즈', '세트', '기타']], ['price', '가격 (원)', 'number', 1], ['share', '작가 몫 (판매 수익의 %, 작품 페이지에 보여요)', 'number'],
+      ['stock', '재고 (비우면 따지지 않아요)', 'number'], ['story', '작품 이야기', 'textarea'], ['image', '사진 주소', 'text', 1], ['image2', '추가 사진 주소 (선택)', 'text'],
+      ['status', '판매 상태', 'select', [['ready', '준비 중 (보이지만 못 사요)'], ['on', '판매 중'], ['soldout', '품절'], ['off', '숨김']]], ['order', '보이는 순서 (작을수록 앞)', 'number']] },
   };
   /* 왼쪽 메뉴: [그룹 이름, [[탭 키, 이름], …]] */
   const MENU = [
     ['운영', [['notices'], ['events'], ['webinars'], ['courses'], ['magazine'], ['press'], ['apply', '신청자']]],
+    ['스토어', [['artists'], ['products'], ['orders', '주문']]],
     ['멤버', [['members', '회원 목록']]],
     ['가입기준 및 등급 설정', [['grades', '가입 기준 · 등급']]],
     ['게시판/글', [['board', '게시판 분류'], ['posts', '글 · 댓글 관리']]],
@@ -91,7 +102,7 @@
     setN('inquiry', open.filter(x => x.type === '문의').length);
   }
   function rbadge(list) { setN('reports', list.filter(x => x.status !== 'done').length); }
-  const VIEWS = { apply: () => inbox('apply'), inquiry: () => inbox('inquiry'), members: () => members(), grades: () => grades(), board: () => board(), posts: () => posts(), overview: () => overview(), insights: () => insights(), stats: () => stats(), reports: () => reports() };
+  const VIEWS = { apply: () => inbox('apply'), inquiry: () => inbox('inquiry'), members: () => members(), grades: () => grades(), board: () => board(), posts: () => posts(), overview: () => overview(), insights: () => insights(), stats: () => stats(), reports: () => reports(), orders: () => orders() };
   function go(k) {
     tab = k; history.replaceState(null, '', '#' + k);
     app().querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
@@ -113,6 +124,7 @@
     let items;
     try { items = await H.admin.list(k); } catch (e) { fail(e); return; }
     cache[k] = items;
+    if (k === 'products') { try { cache.artists = await H.admin.list('artists'); } catch (e) { cache.artists = cache.artists || []; } }
     const by = S.sort;
     items.sort((a, b) => by === 'date' ? String(b.date || '').localeCompare(String(a.date || '')) : String(a[by] || '').localeCompare(String(b[by] || '')));
     const sub = x => [x.date, x.badge || x.kind || x.type || x.area || '', x.speaker || x.source || x.place || ''].filter(Boolean).map(esc).join(' · ');
@@ -164,6 +176,33 @@
     box.addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) touch(); });
     clr.onclick = () => { inp.value = ''; show(); };
     show();
+  }
+
+  /* ── 스토어 주문: 결제 서버가 만든 주문을 보고, 보낸 뒤 송장 번호를 적어요 (환불은 결제대행사 관리자 화면에서) ── */
+  async function orders() {
+    panel().innerHTML = head('주문', 'store.html', '스토어 보기') + loadingHTML;
+    let list;
+    try { list = await H.admin.list('orders'); } catch (e) { panel().querySelector('.ad-loading').outerHTML = indexHelp(e); return; }
+    const ST = { pending: '결제 전', paid: '결제 완료', shipped: '보냄', done: '끝남', failed: '결제 실패', canceled: '취소' };
+    const ms = v => v && v.toMillis ? v.toMillis() : (v && v.seconds ? v.seconds * 1000 : v);
+    list = list.filter(o => o.status !== 'pending' && o.status !== 'failed').sort((a, b) => (ms(b.createdAt) || 0) - (ms(a.createdAt) || 0));
+    const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+    panel().querySelector('.ad-loading').outerHTML = list.length ? `<ul class="ad-list">${list.map(o => `<li><div>
+        <b>${esc(o.orderName || o.id)} · ${won(o.amount)}</b>
+        <small>${esc(fmt(ms(o.createdAt)))} · ${esc(ST[o.status] || o.status)} · ${esc(o.buyer && o.buyer.name || '')}${o.tracking ? ' · 송장 ' + esc(o.tracking) : ''}</small>
+        <small>${(o.items || []).map(i => `${esc(i.title)} ×${esc(i.qty)}`).join(', ')}</small>
+        ${o.status === 'paid' ? `<small>${esc([o.buyer && o.buyer.zip, o.buyer && o.buyer.address, o.buyer && o.buyer.address2].filter(Boolean).join(' '))} · ${esc(o.buyer && o.buyer.phone || '')}${o.buyer && o.buyer.memo ? ' · ' + esc(o.buyer.memo) : ''}</small>` : ''}
+      </div><span class="ad-acts">${o.status === 'paid' ? `<button type="button" class="ad-btn ghost sm" data-ship="${esc(o.id)}">보냄 표시</button>` : ''}${o.status === 'shipped' ? `<button type="button" class="ad-btn ghost sm" data-done="${esc(o.id)}">끝남 표시</button>` : ''}</span></li>`).join('')}</ul>
+      <p class="ad-note">환불 · 취소는 결제대행사 관리자 화면에서 한 뒤, 이곳 상태가 바뀌었는지 확인해 주세요.</p>`
+      : '<p class="ad-empty">아직 들어온 주문이 없어요.</p>';
+    panel().querySelectorAll('[data-ship]').forEach(b => b.onclick = async () => {
+      const t = prompt('송장 번호를 적어 주세요 (택배사 이름도 함께, 예: CJ 1234567890)');
+      if (t === null) return;
+      try { await H.admin.update('orders', b.dataset.ship, { status: 'shipped', tracking: t.trim().slice(0, 60) }); toast('보냄으로 바꿨어요'); orders(); } catch (e) { fail(e); }
+    });
+    panel().querySelectorAll('[data-done]').forEach(b => b.onclick = async () => {
+      try { await H.admin.update('orders', b.dataset.done, { status: 'done' }); toast('끝남으로 바꿨어요'); orders(); } catch (e) { fail(e); }
+    });
   }
 
   /* ── 쓰기·고치기 창 ── */

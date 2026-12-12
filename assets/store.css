@@ -1,0 +1,104 @@
+/* ===== 화커뮤니티 스토어 ===== */
+.st-wrap { max-width: 1120px; margin: 0 auto; }
+.st-intro { color: var(--body); line-height: 1.75; max-width: 44rem; margin: .4rem 0 0; }
+.st-closed { margin: 1.4rem 0 0; padding: 1rem 0 1rem 1rem; border-left: 2px solid var(--accent); color: var(--body); line-height: 1.6; }
+.st-closed b { color: var(--ink); }
+.st-sec { margin-top: clamp(2.2rem, 6vh, 3.4rem); }
+.st-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--hair); margin-bottom: 1.4rem; }
+.st-sec-head .mz-tabs { border: 0; margin: 0; }
+.st-h { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); margin: 0 0 1rem; }
+.st-sec-head .st-h { margin-bottom: .95rem; }
+.st-empty { padding: 2.4rem 1.5rem; border-radius: 18px; background: var(--soft); color: var(--body); text-align: center; }
+.st-empty a, .st-back a, .st-by a, .st-policy a { color: var(--accent); }
+.st-note { font-size: .88rem; color: var(--mute); line-height: 1.6; margin: .8rem 0 0; }
+
+/* 작가 */
+.st-artists { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.2rem; }
+.st-artists a { display: flex; flex-direction: column; gap: .35rem; text-decoration: none; color: var(--ink); }
+.st-art-img { aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--soft); border: 1px solid var(--hair); }
+.st-art-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+.st-artists a:hover img { transform: scale(1.04); }
+.st-artists b { font-size: 1rem; margin-top: .3rem; }
+.st-artists small { font-size: .85rem; color: var(--mute); line-height: 1.45; }
+
+/* 작품 카드 */
+.st-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.6rem 1.2rem; }
+.st-card { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); }
+.st-thumb { aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: var(--soft); border: 1px solid var(--hair); display: flex; align-items: center; justify-content: center; }
+.st-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+.st-card:hover .st-thumb img { transform: scale(1.03); }
+.st-noimg { color: var(--mute); font-size: .9rem; }
+.st-body { display: flex; flex-direction: column; gap: .25rem; padding: .85rem .1rem 0; }
+.st-kind { font-size: .82rem; color: var(--mute); margin: 0; }
+.st-body h3 { font-size: 1.02rem; font-weight: 700; margin: 0; line-height: 1.4; }
+.st-price { font-weight: 700; font-size: .95rem; }
+.st-price em { font-style: normal; font-weight: 600; font-size: .82rem; color: var(--mute); margin-left: .35rem; }
+
+/* 작품 · 작가 상세 */
+.st-back { margin: 0 0 1.4rem; font-size: .92rem; }
+.st-back a { text-decoration: none; }
+.st-item, .st-artist { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.4rem); align-items: start; }
+.st-gallery { display: flex; flex-direction: column; gap: .8rem; }
+.st-gallery img, .st-artist-fig img { width: 100%; border-radius: 18px; display: block; border: 1px solid var(--hair); background: var(--soft); }
+.st-gallery .st-noimg { aspect-ratio: 4 / 5; border-radius: 18px; background: var(--soft); display: flex; align-items: center; justify-content: center; }
+.st-artist-fig { margin: 0; }
+.st-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -.03em; margin: .2rem 0 .4rem; color: var(--ink); }
+.st-lead { font-size: 1.05rem; color: var(--body); margin: 0 0 1rem; }
+.st-by { margin: 0 0 1rem; color: var(--mute); }
+.st-price-lg { font-size: 1.4rem; font-weight: 800; margin: 0 0 .5rem; }
+.st-share { margin: 0 0 1.2rem; padding: .75rem 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); color: var(--body); font-size: .93rem; }
+.st-share b { color: var(--accent); }
+.st-buy { display: flex; gap: .7rem; align-items: flex-end; }
+.st-qty { display: flex; flex-direction: column; gap: .3rem; font-size: .82rem; color: var(--mute); }
+.st-qty input { width: 4.6rem; padding: .78rem .6rem; border: 1px solid var(--hair); border-radius: 12px; font: inherit; color: var(--ink); background: var(--surface); }
+.st-btn { display: inline-flex; align-items: center; justify-content: center; flex: 1; background: var(--accent-fill); color: #fff; border: 0; padding: .95rem 1.2rem; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; transition: background .2s; }
+.st-btn:hover { background: var(--accent-dark); }
+.st-btn:disabled { background: var(--soft); color: var(--mute); cursor: default; }
+.st-sub { font-size: 1rem; font-weight: 700; margin: 2rem 0 .6rem; color: var(--ink); }
+.st-story p { color: var(--body); line-height: 1.85; margin: 0 0 .9rem; }
+.st-policy { margin-top: 1.6rem; font-size: .9rem; }
+
+/* 장바구니 · 주문서 */
+.st-cart { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.st-cart li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 4.4rem 6.5rem; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--hair); }
+.st-cart-img { width: 64px; height: 80px; border-radius: 10px; overflow: hidden; background: var(--soft); }
+.st-cart-img img { width: 100%; height: 100%; object-fit: cover; }
+.st-cart a { color: var(--ink); text-decoration: none; }
+.st-cart small { display: block; color: var(--mute); font-size: .85rem; margin-top: .2rem; }
+.st-cart input { width: 100%; padding: .5rem; border: 1px solid var(--hair); border-radius: 10px; font: inherit; text-align: center; }
+.st-cart-sum { text-align: right; font-weight: 700; }
+.st-total { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; max-width: 320px; margin: 1.4rem 0 0 auto; }
+.st-total dt { color: var(--mute); } .st-total dd { margin: 0; text-align: right; }
+.st-total .st-grand { color: var(--ink); font-weight: 800; font-size: 1.15rem; padding-top: .6rem; border-top: 1px solid var(--hair); }
+.st-order { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1rem; margin-top: 2.4rem; max-width: 760px; }
+.st-order .st-h, .st-order .wide { grid-column: 1 / -1; }
+.st-order label { display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; color: var(--mute); }
+.st-order input:not([type=checkbox]) { padding: .8rem .9rem; border: 1px solid var(--hair); border-radius: 12px; font: inherit; font-size: .98rem; color: var(--ink); background: var(--surface); }
+.st-order input[readonly] { background: var(--soft); }
+.st-order .st-agree { flex-direction: row; align-items: flex-start; gap: .55rem; line-height: 1.55; color: var(--body); }
+.st-agree input { margin-top: .25rem; }
+.st-agree a { color: var(--accent); }
+.st-err { color: #B4442F; margin: 0; font-size: .92rem; }
+.st-result { max-width: 560px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.st-result p { color: var(--body); line-height: 1.7; margin: 0; }
+.st-result .st-btn { flex: none; margin-top: 1.2rem; min-width: 220px; }
+
+/* 정책 안내 */
+.st-doc { max-width: 760px; }
+.st-doc h2 { font-size: 1.15rem; font-weight: 800; margin: 2.2rem 0 .7rem; color: var(--ink); }
+.st-doc p, .st-doc li { color: var(--body); line-height: 1.8; }
+.st-doc ul { padding-left: 1.2rem; margin: 0; }
+.st-seller { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .9rem; color: var(--mute); padding: 1rem 0; border-top: 1px solid var(--hair); margin-top: 2.4rem; }
+.st-draft { padding: .8rem 0 .8rem 1rem; border-left: 2px solid #C98A2B; color: var(--body); font-size: .92rem; margin: 0 0 1.4rem; }
+
+/* 장바구니 숫자 */
+.st-cart-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--ink); text-decoration: none; font-weight: 700; }
+.st-cart-link [data-cart-n] { font-size: .8rem; color: var(--accent); }
+
+@media (max-width: 760px) {
+  .st-item, .st-artist { grid-template-columns: 1fr; }
+  .st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem .8rem; }
+  .st-cart li { grid-template-columns: 56px minmax(0, 1fr) 3.6rem; }
+  .st-cart-sum { grid-column: 2 / -1; text-align: left; }
+  .st-order { grid-template-columns: 1fr; }
+}
