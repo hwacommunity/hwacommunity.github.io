@@ -972,4 +972,6 @@ window.HWA_EN = {
   '페이지': 'Pages',
 "오늘의 마음을": "Today's feelings,",
 "조용히 내려놓는 곳": "set down quietly here",
+  '이동': 'Move',
+  '옮길 주제': 'Move to topic',
 };

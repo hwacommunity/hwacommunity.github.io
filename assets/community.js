@@ -131,9 +131,10 @@ function closeWrite(fromPop) {
   if (pushed && !fromPop) { pushed = false; history.back(); } else pushed = false;
   const n = body.value.trim() || $('cm-title').value.trim() || photo;
   if (n) toast(L('쓰던 글은 이 창을 닫기 전까지 남아 있어요.', 'Your draft stays until you close this tab.'));
-  $('cm-write-open').focus();
+  const op = $('cm-write-open'); (op.hidden || op.getBoundingClientRect().bottom < 0 ? $('cm-write-open2') : op).focus({ preventScroll: true });
 }
 $('cm-write-open').addEventListener('click', openWrite);
+$('cm-write-open2').addEventListener('click', openWrite);
 $('cm-write-x').addEventListener('click', () => closeWrite());
 dlg.addEventListener('cancel', e => { e.preventDefault(); closeWrite(); });
 dlg.addEventListener('click', e => { if (e.target === dlg) closeWrite(); });
@@ -182,8 +183,9 @@ function postHTML(p) {
   const meta = `<span class="cm-card-meta">${ago(p.createdAt)}${nl ? ` · ${L('공감', 'Likes')} ${nl}` : ''}${nc ? ` · ${L('댓글', 'Comments')} ${nc}` : ''}</span>`;
   const img = p.image && !hide ? `<span class="cm-card-img"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"></span>` : '';
   const inner = `<span class="cm-card-txt">${tags}<span class="cm-card-t">${esc(t)}</span>${ex ? `<span class="cm-card-ex">${esc(ex)}</span>` : ''}${meta}</span>${img}`;
-  return `<li class="cm-post${p.pinned ? ' pinned' : ''}${open ? ' is-open' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
-    ${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<button type="button" class="cm-card${img ? ' has-img' : ''}" data-act="open" aria-expanded="${open}">${inner}</button>`}
+  const pk = pick ? `<label class="cm-pick"><input type="checkbox" data-pick="${esc(p.id)}"${pick.has(p.id) ? ' checked' : ''} aria-label="${esc(L('이 글 선택', 'Select this post'))}"></label>` : '';
+  return `<li class="cm-post${pick ? ' is-picking' : ''}${pick && pick.has(p.id) ? ' is-picked' : ''}${p.pinned ? ' pinned' : ''}${open ? ' is-open' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+    ${pk}${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<button type="button" class="cm-card${img ? ' has-img' : ''}" data-act="open" aria-expanded="${open}">${inner}</button>`}
     ${hide ? '' : `<div class="cm-detail"${open ? '' : ' hidden'}>
       <div class="cm-detail-who">${av(p.uid, 'cm-av')}<div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div></div>
       ${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
@@ -325,6 +327,7 @@ $('cm-list').addEventListener('click', async e => {
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   const li = btn.closest('.cm-post'); const id = li.dataset.id; const p = posts.find(x => x.id === id);
   const act = btn.dataset.act;
+  if (act === 'open' && pick) { const c = li.querySelector('[data-pick]'); c.checked = !c.checked; togglePick(id, c.checked, li); return; }
   if (act === 'open') {
     const d = li.querySelector('.cm-detail'), on = !openComments.has(id);
     on ? openComments.add(id) : openComments.delete(id);
@@ -395,6 +398,60 @@ $('cm-list').addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.closest('.tc-text')) { e.preventDefault(); e.target.closest('.tc-form').requestSubmit(); }
 });
 
+/* ── 목록 아래: 글쓰기 · (관리자) 이동·삭제 ── */
+let pick = null, pickMode = '';
+function togglePick(id, on, li) {
+  on ? pick.add(id) : pick.delete(id);
+  if (li) li.classList.toggle('is-picked', on);
+  syncFoot();
+}
+function syncFoot() {
+  const adm = !!my.admin, w2 = $('cm-write-open2'), info = $('cm-sel-info');
+  $('cm-admin').hidden = !adm;
+  $('cm-foot').hidden = !HWA.user || (!adm && w2.hidden);
+  const on = !!pick;
+  $('cm-sel-cancel').hidden = !on;
+  $('cm-move-cat').hidden = !(on && pickMode === 'move');
+  $('cm-sel-move').hidden = on && pickMode !== 'move';
+  $('cm-sel-del').hidden = on && pickMode !== 'delete';
+  $('cm-sel-move').textContent = on ? L('이동하기', 'Move') : L('이동', 'Move');
+  $('cm-sel-del').textContent = on ? L('삭제하기', 'Delete') : L('삭제', 'Delete');
+  $('cm-sel-move').classList.toggle('is-go', on); $('cm-sel-del').classList.toggle('is-go', on);
+  $('cm-sel-move').disabled = on && !pick.size; $('cm-sel-del').disabled = on && !pick.size;
+  info.hidden = !on;
+  if (on) info.textContent = pick.size ? L(`${pick.size}개 골랐어요`, `${pick.size} selected`) : L(pickMode === 'move' ? '옮길 글을 골라 주세요' : '지울 글을 골라 주세요', pickMode === 'move' ? 'Choose posts to move' : 'Choose posts to delete');
+  $('cm-foot').classList.toggle('is-picking', on);
+}
+function endPick() { pick = null; pickMode = ''; renderList(); syncFoot(); }
+$('cm-list').addEventListener('change', e => { const c = e.target.closest('[data-pick]'); if (c) togglePick(c.dataset.pick, c.checked, c.closest('.cm-post')); });
+$('cm-sel-cancel').addEventListener('click', endPick);
+$('cm-admin').addEventListener('click', async e => {
+  const b = e.target.closest('[data-mode]'); if (!b || !my.admin) return;
+  const mode = b.dataset.mode;
+  if (!pick) {
+    pick = new Set(); pickMode = mode;
+    if (mode === 'move') $('cm-move-cat').innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    renderList(); syncFoot(); return;
+  }
+  if (!pick.size) return;
+  const ids = [...pick];
+  try {
+    if (mode === 'delete') {
+      if (!confirm(L(`고른 글 ${ids.length}개를 지울까요? 달린 댓글도 함께 지워지고 되돌릴 수 없어요.`, `Delete ${ids.length} posts? Their comments will be deleted too. This can’t be undone.`))) return;
+      b.disabled = true;
+      for (const id of ids) await HWA.admin.deletePost(id);
+      posts = posts.filter(p => !pick.has(p.id)); ids.forEach(id => openComments.delete(id));
+      toast(L(`글 ${ids.length}개를 지웠어요.`, `Deleted ${ids.length} posts.`));
+    } else {
+      const cat = $('cm-move-cat').value; b.disabled = true;
+      for (const id of ids) await HWA.admin.movePost(id, cat);
+      posts.forEach(p => { if (pick.has(p.id)) p.category = cat; });
+      toast(L(`글 ${ids.length}개를 '${cat}'(으)로 옮겼어요.`, `Moved ${ids.length} posts to '${cat}'.`));
+    }
+    endPick();
+  } catch (err) { b.disabled = false; fail(err); }
+});
+
 function applyGate() {
   const gate = $('cm-gate'), form = $('cm-write-open');
   const gn = g => window.hwaT ? window.hwaT(GRADES[g]) : GRADES[g];
@@ -406,6 +463,7 @@ function applyGate() {
     gate.innerHTML = esc(L('안전한 커뮤니티를 위해 본인 확인을 마친 회원만 글과 댓글을 쓸 수 있어요.', 'To keep the community safe, only verified members can post or comment.')) + ` <a href="verify.html?next=community.html">${esc(L('본인 확인하기', 'Verify now'))}</a>`;
     gate.hidden = false; form.hidden = true;
   } else { gate.textContent = msg; gate.hidden = !msg; form.hidden = !!msg; }
+  $('cm-write-open2').hidden = form.hidden; syncFoot();
 }
 
 /* ── 로그인 상태에 따라 ── */
@@ -413,7 +471,7 @@ function applyUser(u) {
   $('cm-locked').hidden = !!u;
   $('cm-board').hidden = !u;
   if (u) {
-    $('cm-write-open').hidden = true; $('cm-gate').hidden = true;
+    $('cm-write-open').hidden = true; $('cm-write-open2').hidden = true; $('cm-gate').hidden = true; syncFoot();
     const wa = $('cm-write-av'); if (wa) wa.innerHTML = av(u.uid, 'cm-av');
     renderCats(); syncCompose(); load();
     Promise.all([HWA.myMember(), HWA.loadBoard(), HWA.loadGrades(), HWA.isAdmin ? HWA.isAdmin().catch(() => false) : false, window.hwaIsVerified ? window.hwaIsVerified() : true]).then(([m, cats, g, admin, ok]) => {
@@ -421,7 +479,7 @@ function applyUser(u) {
       if (cats.join() !== CATS.join()) { CATS = cats; if (!CATS.includes(composeCat)) composeCat = CATS[0]; if (filter !== '전체' && !CATS.includes(filter)) filter = '전체'; renderCats(); }
       applyGate(); renderList();
     }).catch(e => console.warn(e));
-  } else { posts = []; openComments.clear(); my = { grade: 'sprout', suspended: false }; }
+  } else { posts = []; openComments.clear(); pick = null; pickMode = ''; my = { grade: 'sprout', suspended: false }; syncFoot(); }
 }
 
 HWA.ready.then(() => {

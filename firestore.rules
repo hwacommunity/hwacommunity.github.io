@@ -273,10 +273,13 @@ service cloud.firestore {
           && (request.resource.data.commentCount == resource.data.commentCount + 1
            || request.resource.data.commentCount == resource.data.commentCount - 1))
         ||
-        // 운영진: 글 가리기 / 관리자: 상단 고정
+        // 운영진: 글 가리기 / 관리자: 상단 고정·주제 옮기기
         (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']) && request.resource.data.hidden is bool)
         ||
         (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned']) && request.resource.data.pinned is bool)
+        ||
+        // 관리자: 글을 다른 주제로 옮기기
+        (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['category']) && catOk(request.resource.data.category))
       );
 
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());

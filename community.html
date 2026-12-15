@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=58eb5dc0">
+<link rel="stylesheet" href="assets/site.css?v=104df146">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -146,6 +146,18 @@
             <form class="pr-search" id="cm-search" role="search" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="cm-q" maxlength="40" placeholder="제목·내용 검색" aria-label="글 검색"></form>
           </div>
           <ul class="cm-list" id="cm-list" aria-live="polite"></ul>
+          <div class="cm-foot" id="cm-foot" hidden>
+            <p class="cm-sel-info" id="cm-sel-info" aria-live="polite" hidden></p>
+            <div class="cm-foot-btns">
+              <span class="cm-admin" id="cm-admin" hidden>
+                <select class="cm-move-cat" id="cm-move-cat" aria-label="옮길 주제" hidden></select>
+                <button class="cm-fbtn" type="button" id="cm-sel-cancel" hidden>취소</button>
+                <button class="cm-fbtn" type="button" id="cm-sel-move" data-mode="move">이동</button>
+                <button class="cm-fbtn" type="button" id="cm-sel-del" data-mode="delete">삭제</button>
+              </span>
+              <button class="cm-fbtn is-write" type="button" id="cm-write-open2"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.6 4.2a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L9.5 18.7l-4.6 1a.6.6 0 0 1-.7-.7l1-4.6L15.6 4.2z"/><rect x="12" y="19" width="8" height="1.8" rx=".9"/></svg>글쓰기</button>
+            </div>
+          </div>
           <nav class="cm-pages" id="cm-pages" aria-label="페이지" hidden></nav>
         </div>
       </div>
@@ -199,9 +211,9 @@
 <script src="assets/i18n-en.js?v=fa5e1039"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
-<script type="module" src="assets/hwa-auth.js?v=f0a6ae1f"></script>
+<script type="module" src="assets/hwa-auth.js?v=bd9406d7"></script>
 <script src="assets/motion.js?v=885e7744"></script>
 <script src="assets/site.js?v=9dc67742"></script>
-<script type="module" src="assets/community.js?v=6b1c4b9e"></script>
+<script type="module" src="assets/community.js?v=8dde90de"></script>
 </body>
 </html>

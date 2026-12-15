@@ -188,6 +188,7 @@ function demoBackend() {
       async setInquiryStatus(id, status) { const a = read('hwa-demo-inq', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-inq', a); },
       async deleteInquiry(id) { write('hwa-demo-inq', read('hwa-demo-inq', []).filter(x => x.id !== id)); },
       async deletePost(id) { savePosts(posts().filter(x => x.id !== id)); },
+      async movePost(id, category) { const p = posts(); const x = p.find(x => x.id === id); if (x) x.category = category; savePosts(p); },
       async deleteComment(id, cid) { const p = posts(); const x = p.find(x => x.id === id); if (!x) return; x.comments = x.comments.filter(c => c.id !== cid); x.commentCount = x.comments.length; savePosts(p); },
     },
   };
@@ -573,6 +574,7 @@ async function firebaseBackend(config) {
         const cs = await F.getDocs(F.collection(db, 'posts', id, 'comments'));
         const b = F.writeBatch(db); cs.docs.forEach(d => b.delete(d.ref)); b.delete(postRef(id)); await b.commit();
       },
+      async movePost(id, category) { await F.updateDoc(postRef(id), { category }); },
       async deleteComment(id, cid) {
         const b = F.writeBatch(db);
         b.delete(F.doc(db, 'posts', id, 'comments', cid)); b.update(postRef(id), { commentCount: F.increment(-1) });

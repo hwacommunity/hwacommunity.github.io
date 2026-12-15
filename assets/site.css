@@ -3521,3 +3521,35 @@ html.cm-writing { overflow: hidden; }
   .cm-pg { min-width: 40px; height: 40px; }
 }
 .cm-list > .cm-empty { margin-top: 1.4rem; }
+
+/* 커뮤니티: 목록 아래 버튼 줄 (이동·삭제는 관리자만) */
+.cm-foot { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin-top: 1.4rem; }
+.cm-foot[hidden] { display: none; }
+.cm-sel-info { margin: 0 auto 0 0; font-size: .92rem; font-weight: 600; color: var(--body); }
+.cm-foot-btns, .cm-admin { display: flex; align-items: center; gap: .6rem; }
+.cm-admin[hidden], .cm-fbtn[hidden], .cm-move-cat[hidden] { display: none; }
+.cm-fbtn { display: inline-flex; align-items: center; gap: .35rem; height: 44px; padding: 0 1.1rem; border: none; border-radius: 10px; background: #EEEFF1; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; transition: background-color .15s, opacity .15s; }
+.cm-fbtn:hover:not(:disabled) { background: #E3E5E8; }
+.cm-fbtn:disabled { opacity: .4; cursor: default; }
+.cm-fbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cm-fbtn.is-write { background: var(--icon-bg); color: var(--accent); }
+.cm-fbtn.is-write:hover { background: #E0EACB; }
+.cm-fbtn.is-write svg { width: 16px; height: 16px; }
+.cm-fbtn.is-go { background: var(--ink); color: #fff; }
+.cm-fbtn.is-go:hover:not(:disabled) { background: #000; }
+#cm-sel-del.is-go { background: #C8372D; }
+.cm-move-cat { height: 44px; padding: 0 2rem 0 .9rem; border: 1px solid var(--hair); border-radius: 10px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236A6A6A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right .6rem center / 16px no-repeat; -webkit-appearance: none; appearance: none; font: inherit; font-size: .92rem; color: var(--ink); cursor: pointer; }
+.cm-foot.is-picking .is-write { display: none; }
+.cm-post.is-picking { display: flex; align-items: flex-start; gap: .9rem; }
+.cm-pick { flex: none; display: flex; align-items: center; padding-top: 1.75rem; cursor: pointer; }
+.cm-pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-fill); cursor: pointer; }
+.cm-post.is-picking .cm-card { flex: 1; min-width: 0; }
+.cm-post.is-picking .cm-detail { display: none; }
+.cm-post.is-picked { background: var(--place); }
+@media (max-width: 600px) {
+  .cm-foot { flex-wrap: wrap; }
+  .cm-sel-info { flex-basis: 100%; }
+  .cm-fbtn { height: 40px; padding: 0 .9rem; }
+  .cm-move-cat { height: 40px; }
+  .cm-pick { padding-top: 1.35rem; }
+}
