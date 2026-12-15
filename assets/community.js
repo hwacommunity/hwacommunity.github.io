@@ -131,9 +131,8 @@ function closeWrite(fromPop) {
   if (pushed && !fromPop) { pushed = false; history.back(); } else pushed = false;
   const n = body.value.trim() || $('cm-title').value.trim() || photo;
   if (n) toast(L('쓰던 글은 이 창을 닫기 전까지 남아 있어요.', 'Your draft stays until you close this tab.'));
-  const op = $('cm-write-open'); (op.hidden || op.getBoundingClientRect().bottom < 0 ? $('cm-write-open2') : op).focus({ preventScroll: true });
+  $('cm-write-open2').focus({ preventScroll: true });
 }
-$('cm-write-open').addEventListener('click', openWrite);
 $('cm-write-open2').addEventListener('click', openWrite);
 $('cm-write-x').addEventListener('click', () => closeWrite());
 dlg.addEventListener('cancel', e => { e.preventDefault(); closeWrite(); });
@@ -453,7 +452,7 @@ $('cm-admin').addEventListener('click', async e => {
 });
 
 function applyGate() {
-  const gate = $('cm-gate'), form = $('cm-write-open');
+  const gate = $('cm-gate'), form = $('cm-write-open2');
   const gn = g => window.hwaT ? window.hwaT(GRADES[g]) : GRADES[g];
   const needV = my.verified === false && !my.admin;
   const msg = my.suspended ? L('활동이 정지된 계정이에요. 글과 댓글을 쓸 수 없어요. 궁금한 점은 문의하기로 남겨 주세요.', 'Your account is suspended. You can’t write posts or comments. Please reach us via Contact if you have questions.')
@@ -463,7 +462,7 @@ function applyGate() {
     gate.innerHTML = esc(L('안전한 커뮤니티를 위해 본인 확인을 마친 회원만 글과 댓글을 쓸 수 있어요.', 'To keep the community safe, only verified members can post or comment.')) + ` <a href="verify.html?next=community.html">${esc(L('본인 확인하기', 'Verify now'))}</a>`;
     gate.hidden = false; form.hidden = true;
   } else { gate.textContent = msg; gate.hidden = !msg; form.hidden = !!msg; }
-  $('cm-write-open2').hidden = form.hidden; syncFoot();
+  syncFoot();
 }
 
 /* ── 로그인 상태에 따라 ── */
@@ -471,8 +470,7 @@ function applyUser(u) {
   $('cm-locked').hidden = !!u;
   $('cm-board').hidden = !u;
   if (u) {
-    $('cm-write-open').hidden = true; $('cm-write-open2').hidden = true; $('cm-gate').hidden = true; syncFoot();
-    const wa = $('cm-write-av'); if (wa) wa.innerHTML = av(u.uid, 'cm-av');
+    $('cm-write-open2').hidden = true; $('cm-gate').hidden = true; syncFoot();
     renderCats(); syncCompose(); load();
     Promise.all([HWA.myMember(), HWA.loadBoard(), HWA.loadGrades(), HWA.isAdmin ? HWA.isAdmin().catch(() => false) : false, window.hwaIsVerified ? window.hwaIsVerified() : true]).then(([m, cats, g, admin, ok]) => {
       my = { ...m, admin: !!admin, verified: !!ok }; GRADES = g; grades[u.uid] = m.grade;
