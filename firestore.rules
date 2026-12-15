@@ -248,12 +248,16 @@ service cloud.firestore {
 
       // 글쓰기: 멤버·운영진·관리자만, 활동 정지가 아닐 때
       allow create: if verified() && (isAdmin() || myGrade() in ['member', 'staff']) && !suspended()
-        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'category', 'title', 'body', 'createdAt', 'likes', 'commentCount'])
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'category', 'title', 'body', 'image', 'createdAt', 'likes', 'commentCount'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.nickname == myNick()
         && catOk(request.resource.data.category)
         && textOk(request.resource.data.title, 0, 80)
         && textOk(request.resource.data.body, 1, 3000)
+        // 사진: 브라우저에서 줄인 WEBP·JPG 한 장만 (위치정보 같은 메타데이터는 다시 그리면서 지워져요)
+        && (!('image' in request.resource.data)
+          || (request.resource.data.image is string && request.resource.data.image.size() <= 200000
+            && request.resource.data.image.matches('data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+')))
         && request.resource.data.createdAt == request.time
         && request.resource.data.likes == []
         && request.resource.data.commentCount == 0;

@@ -86,6 +86,37 @@ $('cm-compose-cats').addEventListener('click', saveDraft);
 $('cm-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); body.focus(); } });
 body.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('cm-compose').requestSubmit(); } });
 
+/* 사진 한 장: 긴 변 1280px 이하로 다시 그려 줄여요 (위치정보 같은 메타데이터도 함께 지워져요) */
+let photo = '';
+async function shrinkPhoto(file) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  try {
+    for (const max of [1280, 1024, 800]) {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+      for (const q of [0.82, 0.7, 0.58]) {
+        let d = c.toDataURL('image/webp', q);
+        if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', q);
+        if (d.length <= 190000) return d;
+      }
+    }
+  } finally { URL.revokeObjectURL(img.src); }
+  throw new Error('too-big');
+}
+function showPhoto() {
+  $('cm-write-img').hidden = !photo; $('cm-write-img-el').src = photo || '';
+  $('cm-write').querySelector('.cm-write-add span').textContent = photo ? L('사진 바꾸기', 'Change photo') : L('사진 추가', 'Add photo');
+}
+$('cm-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return toast(L('PNG·JPG·WEBP 사진만 올릴 수 있어요.', 'Please choose a PNG, JPG or WEBP image.'));
+  try { photo = await shrinkPhoto(f); showPhoto(); }
+  catch (x) { toast(L('사진을 줄이지 못했어요. 다른 사진으로 해 주세요.', 'Couldn’t shrink that photo. Please try another.')); }
+});
+$('cm-write-img-x').addEventListener('click', () => { photo = ''; showPhoto(); });
+
 let pushed = false;
 function openWrite() {
   if (dlg.open) return;
@@ -98,7 +129,7 @@ function closeWrite(fromPop) {
   if (!dlg.open) return;
   dlg.close(); document.documentElement.classList.remove('cm-writing');
   if (pushed && !fromPop) { pushed = false; history.back(); } else pushed = false;
-  const n = body.value.trim() || $('cm-title').value.trim();
+  const n = body.value.trim() || $('cm-title').value.trim() || photo;
   if (n) toast(L('쓰던 글은 이 창을 닫기 전까지 남아 있어요.', 'Your draft stays until you close this tab.'));
   $('cm-write-open').focus();
 }
@@ -114,8 +145,8 @@ $('cm-compose').addEventListener('submit', async e => {
   const btn = $('cm-submit'); btn.disabled = true; btn.textContent = L('올리는 중…', 'Posting…');
   try {
     const title = $('cm-title').value.trim();
-    const pid = await HWA.addPost({ category: composeCat, title, body: text });
-    body.value = ''; $('cm-title').value = ''; syncCompose();
+    const pid = await HWA.addPost({ category: composeCat, title, body: text, image: photo || undefined });
+    body.value = ''; $('cm-title').value = ''; photo = ''; showPhoto(); syncCompose();
     try { sessionStorage.removeItem(DRAFT); } catch (x) {}
     closeWrite();
     window.hwaCare && window.hwaCare('post', pid, title + ' ' + text);
@@ -127,37 +158,51 @@ $('cm-compose').addEventListener('submit', async e => {
 });
 
 /* ── 목록 ── */
+/* 글 목록: 토스 블로그 카드처럼 — 주제·작성자 태그, 제목, 두 줄 요약, 사진(있을 때만). 누르면 그 자리에서 펼쳐져요 */
+const nz = n => n ? String(n) : '';
+function cardText(p) {
+  const body = (p.body || '').trim();
+  if (p.title) return [p.title, body];
+  const nl = body.indexOf('\n'), first = (nl < 0 ? body : body.slice(0, nl)).trim();
+  if (first.length <= 60) return [first, nl < 0 ? '' : body.slice(nl + 1).trim()];
+  return [first.slice(0, 58).trim() + '…', body];
+}
 function postHTML(p) {
   const me = HWA.user;
   const liked = me && (p.likes || []).includes(me.uid);
   const mine = me && p.uid === me.uid;
-  const long = p.body.length > 220 || p.body.split('\n').length > 5;
   const hide = p.hidden && !staff();
-  return `<li class="cm-post${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
-    ${p.pinned ? '<span class="cm-pin">공지</span>' : ''}
-    <div class="cm-post-top">
-      ${av(p.uid, 'cm-av')}
-      <div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div>
-      <span class="cm-badge">${esc(p.category)}</span>
-    </div>
-    ${hide ? hiddenNote('p') : `${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
-    ${p.title ? `<h3 class="cm-post-title">${esc(p.title)}</h3>` : ''}
-    <p class="cm-post-body${long ? ' clamp' : ''}">${esc(p.body)}</p>
-    ${long ? '<button type="button" class="cm-more" data-act="more">더 보기</button>' : ''}`}
-    <div class="cm-actions">
-      <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.2 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
-        공감 <b>${(p.likes || []).length}</b></button>
-      <button type="button" class="cm-act" data-act="comments" aria-expanded="${openComments.has(p.id)}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>
-        댓글 <b>${p.commentCount || 0}</b></button>
-      <span class="cm-tools">
-      ${staff() ? `<button type="button" class="cm-act cm-sm" data-act="hide">${p.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
-      ${me && !mine && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
-      ${mine ? '<button type="button" class="cm-act cm-sm cm-del" data-act="delete">삭제</button>' : ''}
-      </span>
-    </div>
-    <div class="cm-comments" ${openComments.has(p.id) ? '' : 'hidden'}></div>
+  const open = openComments.has(p.id) && !hide;
+  const [t, ex] = hide ? [L('운영진이 가린 글이에요.', 'Hidden by moderators.'), ''] : cardText(p);
+  const nl = (p.likes || []).length, nc = p.commentCount || 0;
+  // 제목 없이 첫 줄을 제목으로 쓴 글은 펼칠 때 그 줄을 다시 보여 주지 않아요
+  const full = p.title || t.endsWith('…') ? p.body : ex;
+  const tags = `<span class="cm-tags">${p.pinned ? `<span class="cm-tag is-pin">${L('공지', 'Notice')}</span>` : ''}<span class="cm-tag is-cat">${esc(p.category)}</span><span class="cm-tag">${esc(p.nickname)}</span>${p.hidden ? `<span class="cm-tag is-off">${L('가려진 글', 'Hidden')}</span>` : ''}</span>`;
+  const meta = `<span class="cm-card-meta">${ago(p.createdAt)}${nl ? ` · ${L('공감', 'Likes')} ${nl}` : ''}${nc ? ` · ${L('댓글', 'Comments')} ${nc}` : ''}</span>`;
+  const img = p.image && !hide ? `<span class="cm-card-img"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"></span>` : '';
+  const inner = `<span class="cm-card-txt">${tags}<span class="cm-card-t">${esc(t)}</span>${ex ? `<span class="cm-card-ex">${esc(ex)}</span>` : ''}${meta}</span>${img}`;
+  return `<li class="cm-post${p.pinned ? ' pinned' : ''}${open ? ' is-open' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+    ${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<button type="button" class="cm-card${img ? ' has-img' : ''}" data-act="open" aria-expanded="${open}">${inner}</button>`}
+    ${hide ? '' : `<div class="cm-detail"${open ? '' : ' hidden'}>
+      <div class="cm-detail-who">${av(p.uid, 'cm-av')}<div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div></div>
+      ${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
+      ${full ? `<p class="cm-post-body">${esc(full)}</p>` : ''}
+      ${p.image ? `<figure class="cm-post-img"><img src="${esc(p.image)}" alt="${esc(L('글쓴이가 올린 사진', 'Photo shared by the writer'))}" loading="lazy" decoding="async"></figure>` : ''}
+      <div class="cm-actions">
+        <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.2 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
+          공감 <b>${nz(nl)}</b></button>
+        <button type="button" class="cm-act" data-act="comments">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>
+          댓글 <b>${nz(nc)}</b></button>
+        <span class="cm-tools">
+        ${staff() ? `<button type="button" class="cm-act cm-sm" data-act="hide">${p.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
+        ${me && !mine && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
+        ${mine ? '<button type="button" class="cm-act cm-sm cm-del" data-act="delete">삭제</button>' : ''}
+        </span>
+      </div>
+      <div class="cm-comments"></div>
+    </div>`}
   </li>`;
 }
 function renderList() {
@@ -169,7 +214,7 @@ function renderList() {
     return;
   }
   list.innerHTML = shown.map(postHTML).join('');
-  openComments.forEach(id => { const li = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if (li) loadComments(li); });
+  openComments.forEach(id => { const li = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if (li && li.querySelector('.cm-comments')) loadComments(li); });
 }
 async function load() {
   loading = true; renderList();
@@ -209,6 +254,13 @@ async function report(type, postId, commentId, targetUid, excerpt) {
   catch (e) { fail(e); }
 }
 
+/* 카드의 '공감 n · 댓글 n' 줄을 다시 써요 (0이면 숨겨요) */
+function syncMeta(li, p) {
+  const m = li.querySelector('.cm-card-meta'); if (!m) return;
+  const nl = (p.likes || []).length, nc = p.commentCount || 0;
+  m.textContent = `${ago(p.createdAt)}${nl ? ` · ${L('공감', 'Likes')} ${nl}` : ''}${nc ? ` · ${L('댓글', 'Comments')} ${nc}` : ''}`;
+}
+
 /* ── 댓글 ── */
 async function loadComments(li) {
   const id = li.dataset.id, box = li.querySelector('.cm-comments');
@@ -235,7 +287,8 @@ async function loadComments(li) {
   const ta = box.querySelector('.tc-text'); if (ta && draft) { ta.value = draft; box.querySelector('.tc-send').disabled = !draft.trim(); }
   if (post) {
     post.commentCount = cs.length;
-    const b = li.querySelector('[data-act="comments"] b'); if (b) b.textContent = cs.length;
+    const b = li.querySelector('[data-act="comments"] b'); if (b) b.textContent = nz(cs.length);
+    syncMeta(li, post);
   }
 }
 
@@ -243,18 +296,24 @@ $('cm-list').addEventListener('click', async e => {
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   const li = btn.closest('.cm-post'); const id = li.dataset.id; const p = posts.find(x => x.id === id);
   const act = btn.dataset.act;
-  if (act === 'more') { li.querySelector('.cm-post-body').classList.remove('clamp'); btn.remove(); return; }
+  if (act === 'open') {
+    const d = li.querySelector('.cm-detail'), on = !openComments.has(id);
+    on ? openComments.add(id) : openComments.delete(id);
+    li.classList.toggle('is-open', on); d.hidden = !on; btn.setAttribute('aria-expanded', String(on));
+    if (on) loadComments(li);
+    return;
+  }
   if (act === 'comments') {
-    const box = li.querySelector('.cm-comments');
-    if (openComments.has(id)) { openComments.delete(id); box.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-    else { openComments.add(id); btn.setAttribute('aria-expanded', 'true'); await loadComments(li); const inp = box.querySelector('.tc-text'); if (inp) inp.focus({ preventScroll: true }); }
+    const inp = li.querySelector('.tc-text');
+    if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); }
+    else { const h = li.querySelector('.tc-head'); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     return;
   }
   if (act === 'like' && p) {
     const me = HWA.user; const liked = p.likes.includes(me.uid);
     p.likes = liked ? p.likes.filter(u => u !== me.uid) : [...p.likes, me.uid];
     const lb = btn.querySelector('b'), from = lb.textContent;
-    btn.classList.toggle('on', !liked); btn.setAttribute('aria-pressed', String(!liked)); lb.textContent = p.likes.length;
+    btn.classList.toggle('on', !liked); btn.setAttribute('aria-pressed', String(!liked)); lb.textContent = nz(p.likes.length); syncMeta(li, p);
     if (window.hwaLike) window.hwaLike(btn, !liked, lb, from, lb.textContent);
     try { await HWA.toggleLike(id, liked); }
     catch (err) { p.likes = liked ? [...p.likes, me.uid] : p.likes.filter(u => u !== me.uid); renderList(); fail(err); }
@@ -318,17 +377,13 @@ function applyGate() {
     gate.innerHTML = esc(L('안전한 커뮤니티를 위해 본인 확인을 마친 회원만 글과 댓글을 쓸 수 있어요.', 'To keep the community safe, only verified members can post or comment.')) + ` <a href="verify.html?next=community.html">${esc(L('본인 확인하기', 'Verify now'))}</a>`;
     gate.hidden = false; form.hidden = true;
   } else { gate.textContent = msg; gate.hidden = !msg; form.hidden = !!msg; }
-  const tag = $('cm-me-grade'); if (tag) { tag.className = `cm-grade g-${my.grade}`; tag.textContent = GRADES[my.grade] || ''; }
 }
 
 /* ── 로그인 상태에 따라 ── */
 function applyUser(u) {
   $('cm-locked').hidden = !!u;
   $('cm-board').hidden = !u;
-  $('cm-me').hidden = !u;
   if (u) {
-    $('cm-me-nick').textContent = u.nickname;
-    $('cm-me-avatar').textContent = (u.nickname || '?').trim().split(' ').pop().charAt(0);
     $('cm-write-open').hidden = true; $('cm-gate').hidden = true;
     const wa = $('cm-write-av'); if (wa) wa.innerHTML = av(u.uid, 'cm-av');
     renderCats(); syncCompose(); load();
