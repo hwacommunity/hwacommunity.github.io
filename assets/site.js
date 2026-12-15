@@ -1380,11 +1380,9 @@ document.addEventListener('click', e => {
       const q = [[T('가입은 어떻게 하나요?', 'How do I join?'), 0], [T('모임은 어디서 해요?', 'Where do we meet?'), 1], [T('처음인데 괜찮을까요?', "I'm new — is that okay?"), 2], [T('비용이 있나요?', 'Is there a fee?'), 1], [T('혼자 가도 되나요?', 'Can I come alone?'), 0]];
       return `<div class="hc-chat">${q.map(([t, s], i) => `<div class="hc-bub${i === 2 ? ' is-key' : ''}" style="--x:${s};--d:${i - 2}">${t}</div>`).join('')}</div>`;
     },
-    // 소통방: 대화방처럼 새 말이 아래에서 올라오며 앞선 말을 밀어 올려요. 옆에는 디스코드 로고 하나
+    // 소통방: 대화방처럼 새 말이 아래에서 올라오며 앞선 말을 밀어 올려요
     talk: () => {
       const bars = [0, 1, 2, 3, 4, 5, 6].map(i => `<i style="--i:${i}"></i>`).join('');
-      const logo = `<svg class="hb-logo-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="#E4ECFF" fill-rule="evenodd" d="M19.3 5.6a16 16 0 0 0-3.9-1.2l-.5 1a15 15 0 0 0-5.8 0l-.5-1a16 16 0 0 0-3.9 1.2C2.3 9.2 1.6 12.7 2 16.2a16 16 0 0 0 4.8 2.4l1-1.6c-.6-.2-1.1-.5-1.6-.8l.4-.3a11.3 11.3 0 0 0 10.8 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.8-2.4c.5-4-.7-7.5-2.7-10.6zM9 14c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8zm6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8z"/></svg>`;
-      const bg = Array.from({ length: 34 }, (_, i) => `<i style="--i:${i};--h:${(0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))).toFixed(2)}"></i>`).join('');
       const typing = '<div class="hb hb-type"><i></i><i></i><i></i></div>';
       const msgs = [
         { h: `<div class="hb hb-note"><b>${T('공지', 'Notice')}</b>${T('이번 주 오프라인 모임', "This week's meetup")}</div>` },
@@ -1393,7 +1391,7 @@ document.addEventListener('click', e => {
         { r: 1, h: `<div class="hb hb-say">${T('저도 참여할래요', "I'm in too")}</div>` },
         { h: `<div class="hb hb-soft">${T('음성방에서 만나요', 'See you in voice')}</div>` },
       ];
-      return `<div class="hc-buzz"><div class="hb-bg">${bg}</div><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div><div class="hb-logo">${logo}</div></div>`;
+      return `<div class="hc-buzz"><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div></div>`;
     },
   };
   // 대화 흐름: 맨 아래에는 늘 '입력 중' 점이 있고, 새 말은 그 바로 위에 생기며 앞선 말들을 밀어 올려요
