@@ -41,14 +41,17 @@ float map(vec3 q){
 vec3 nrm(vec3 p){ vec2 e=vec2(0.003,0.0); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
 vec3 env(vec3 r){
   float y=r.y*0.5+0.5, t=uTime;
-  vec3 c=mix(uSilver*0.78,uWhite,smoothstep(0.05,0.75,y));
-  float w=sin(r.x*2.6+r.y*1.7+t+1.3*sin(r.z*2.1-t*0.6+r.y*1.5));
+  vec3 deep=uBlue*0.80, sky=mix(uBlue,uWhite,0.42);
+  vec3 c=mix(deep,sky,smoothstep(0.05,0.85,y));                               // 비치는 풍경은 파랑이 바탕
   float w2=sin(r.y*4.2-r.x*1.9-t*0.8+2.0);
-  vec3 deep=uBlue*0.72, sky=mix(uBlue,uWhite,0.45);
-  c=mix(c,mix(deep,sky,smoothstep(-0.6,0.9,w2)),smoothstep(-0.15,0.75,w)*0.85);
-  c+=uWhite*smoothstep(0.86,0.985,dot(r,normalize(vec3(-0.4,0.8,0.45))))*1.25;
-  c+=mix(uWhite,sky,0.4)*smoothstep(0.975,1.0,dot(r,normalize(vec3(0.6,0.3,0.74))))*1.1;
-  c+=sky*smoothstep(0.93,1.0,dot(r,normalize(vec3(0.2,-0.75,0.63))))*0.55;
+  c=mix(c,mix(uBlue,uWhite,0.25),smoothstep(0.2,0.95,w2)*0.45);
+  // 은빛은 윤기를 위해 잠깐씩만: 가느다란 빛띠가 면을 훑고 지나가요
+  float sw=fract(t/2.6)*3.4-1.7;
+  float sheen=exp(-pow((r.x*0.8+r.y*0.6-sw)/0.16,2.0));
+  c=mix(c,mix(uSilver,uWhite,0.6),sheen*0.85);
+  c+=uWhite*smoothstep(0.88,0.985,dot(r,normalize(vec3(-0.4,0.8,0.45))))*1.1;   // 큰 하이라이트
+  c+=mix(uWhite,sky,0.4)*smoothstep(0.975,1.0,dot(r,normalize(vec3(0.6,0.3,0.74))))*1.0;
+  c+=sky*smoothstep(0.93,1.0,dot(r,normalize(vec3(0.2,-0.75,0.63))))*0.45;
   return c;
 }
 vec4 shade(vec2 uv){
@@ -58,16 +61,15 @@ vec4 shade(vec2 uv){
   if(hit<0.5) return vec4(0.0);
   vec3 p=ro+rd*t, n=nrm(p), l=turn(p)/gS;
   vec3 L=normalize(vec3(-0.4,0.8,0.5));
-  // 불러오는 중 모션과 같은 재질: 은빛·흰색 면에 파란 풍경이 또렷하게 비쳐요
-  float f=clamp(dot(l.xy,vec2(cos(uTime*0.8+2.2),sin(uTime*0.8+2.2)))*0.7+0.5,0.0,1.0);
-  vec3 base=mix(mix(uSilver,uBlue,0.28),uSilver,smoothstep(0.0,0.45,f));
-  base=mix(base,uWhite,smoothstep(0.35,0.9,f));
+  // 몸은 맑은 파랑, 그 위로 윤기(흰 하이라이트와 잠깐 스치는 은빛)가 얹혀요
+  float f=clamp(l.y*0.9+0.5+0.15*l.x,0.0,1.0);
+  vec3 base=mix(uBlue*0.86,mix(uBlue,uWhite,0.30),smoothstep(0.1,0.95,f));
   float fr=pow(1.0-max(n.z,0.0),3.0);
-  float dif=0.80+0.28*max(dot(n,L),0.0);
-  vec3 c=mix(base*dif,env(reflect(rd,n)),clamp(0.62+0.38*fr,0.0,1.0));
-  c+=mix(uBlue,uWhite,0.3)*fr*0.35;
+  float dif=0.86+0.20*max(dot(n,L),0.0);
+  vec3 c=mix(base*dif,env(reflect(rd,n)),clamp(0.50+0.45*fr,0.0,1.0));
+  c+=mix(uBlue,uWhite,0.6)*fr*0.30;
   float glow=exp(-pow((gPh-3.95)/0.30,2.0));                                  // 다 모이면 은은하게 한 번 빛나요
-  c+=mix(uBlue,uWhite,0.55)*glow*0.22;
+  c+=mix(uBlue,uWhite,0.7)*glow*0.25;
   return vec4(c,1.0);
 }
 float bump(float t){ return t>0.0? exp(-t*4.5)*sin(t*17.0) : 0.0; }
@@ -88,6 +90,6 @@ void main(){
   var c = document.createElement('canvas'); c.className = 'label-3d'; c.setAttribute('aria-hidden', 'true');
   label.insertBefore(c, label.firstChild);
   var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 4.3, maxDpr: 3,
-    uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.84, 0.87, 0.92], uWhite: [1, 1, 1] } });
+    uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.88, 0.91, 0.96], uWhite: [1, 1, 1] } });
   if (!g) c.remove();
 })();
