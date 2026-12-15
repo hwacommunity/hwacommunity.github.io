@@ -1529,6 +1529,15 @@ document.addEventListener('DOMContentLoaded', function () {
       b.addEventListener('click', function () { go(i); });
       dots.appendChild(b); btns.push(b);
     });
+    // 멈춤 버튼: 점 옆에 있어요. 누르면 자동 넘김이 멈추고, 다시 누르면 이어져요
+    var paused = false, pb = null;
+    if (dots && !still.matches) {
+      pb = document.createElement('button'); pb.type = 'button'; pb.className = 'hw-rot-pause';
+      pb.innerHTML = '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="6" width="3.4" height="12" rx="1.2"/><rect x="13.6" y="6" width="3.4" height="12" rx="1.2"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7z"/></svg>';
+      var lab = function () { pb.setAttribute('aria-label', paused ? (en ? 'Resume auto-advance' : '자동 넘김 다시 켜기') : (en ? 'Pause auto-advance' : '자동 넘김 멈추기')); pb.setAttribute('aria-pressed', paused ? 'true' : 'false'); };
+      pb.addEventListener('click', function () { paused = !paused; box.classList.toggle('is-paused', paused); lab(); });
+      lab(); dots.appendChild(pb);
+    }
     function mark(i) {
       cur = i;
       slides.forEach(function (s, k) { if (k === i) s.removeAttribute('inert'); else s.setAttribute('inert', ''); });
@@ -1550,7 +1559,7 @@ document.addEventListener('DOMContentLoaded', function () {
     box.addEventListener('touchend', function () { setTimeout(function () { held = false; }, every); }, { passive: true });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(box);
     mark(0);
-    setInterval(function () { if (held || !seen || document.hidden || still.matches) return; go(cur + 1); }, every);
+    setInterval(function () { if (paused || held || !seen || document.hidden || still.matches) return; go(cur + 1); }, every);
   }
   function init() { [].forEach.call(document.querySelectorAll('.hw-rot'), setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -3820,3 +3820,10 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hc-buzz .hb-say { top: 104px; right: 0; }
 .hc-buzz .hb-type { top: 120px; left: 0; }
 .hc-buzz .hb-soft { top: 162px; right: 34px; }
+/* 안내 묶음: 점 옆 멈춤 버튼 */
+.hw-rot-pause { display: grid; place-items: center; width: 24px; height: 24px; margin-left: 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: rgba(255,255,255,.45); cursor: pointer; transition: color .2s; }
+.hw-rot-pause svg { width: 15px; height: 15px; }
+.hw-rot-pause:hover, .hw-rot.is-paused .hw-rot-pause { color: #FFFFFF; }
+.hw-rot-pause:focus-visible { outline: 2px solid #7FA8FF; outline-offset: -2px; }
+.hw-rot-pause .i-play, .hw-rot.is-paused .hw-rot-pause .i-pause { display: none; }
+.hw-rot.is-paused .hw-rot-pause .i-play { display: block; }
