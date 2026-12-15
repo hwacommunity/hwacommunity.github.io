@@ -3,12 +3,12 @@
 window.hwaRing = {
   uniforms: {
     uBlue: [0.16, 0.42, 0.95], uSilver: [0.84, 0.87, 0.92], uWhite: [1.0, 1.0, 1.0],
-    uPeriod: 2.8, uZoom: 1.0, uRadius: 0.86, uThin: 0.08, uDome: 1.1, uTwist: 1.0, uSway: 0.35, uTint: 0.85, uFlow: 1.0, uSparkle: 1.0, uGrain: 11.0, uGloss: 1.0, uShadow: 1.0
+    uPeriod: 2.8, uZoom: 1.0, uRadius: 0.86, uThin: 0.08, uDome: 1.1, uTwist: 1.0, uSway: 0.35, uTint: 0.85, uFlow: 1.0, uSparkle: 1.0, uGrain: 11.0, uGloss: 1.0, uShadow: 1.0, uGlow: 1.0
   },
   stillTime: 0,
   frag: `
 uniform vec3 uBlue, uSilver, uWhite;
-uniform float uPeriod, uZoom, uRadius, uThin, uDome, uTwist, uSway, uTint, uFlow, uSparkle, uGrain, uGloss, uShadow;
+uniform float uPeriod, uZoom, uRadius, uThin, uDome, uTwist, uSway, uTint, uFlow, uSparkle, uGrain, uGloss, uShadow, uGlow;
 float gA, gRy, gRz, gFlow;
 const float PI=3.14159265;
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
@@ -48,11 +48,13 @@ vec3 env(vec3 r){
 }
 vec4 shade(vec2 uv){
   vec3 ro=vec3(0.0,0.0,4.2), rd=normalize(vec3(uv/uZoom,-3.2));
-  float t=2.6; bool hit=false;
-  for(int i=0;i<150;i++){ float d=map(ro+rd*t); if(d<0.0012){ hit=true; break; } t+=d*mix(0.7,0.28,gA); if(t>6.2) break; }
+  float t=2.6, md=1.0; bool hit=false;
+  for(int i=0;i<150;i++){ float d=map(ro+rd*t); md=min(md,d); if(d<0.0012){ hit=true; break; } t+=d*mix(0.7,0.28,gA); if(t>6.2) break; }
   if(!hit){
     vec2 g=(uv/uZoom-vec2(0.0,-1.02))/vec2(0.85,0.10);
-    return vec4(vec3(0.05,0.10,0.25), smoothstep(1.0,0.0,length(g))*0.13*uShadow);
+    float sh=smoothstep(1.0,0.0,length(g))*0.13*uShadow;
+    float gl=exp(-md*8.0)*0.30*uGlow;                                           // 말풍선 아이콘처럼 둘레로 은은하게 번지는 빛
+    return vec4((vec3(0.05,0.10,0.25)*sh+mix(uBlue,uWhite,0.7)*gl)/max(sh+gl,0.0001), min(sh+gl,1.0));
   }
   vec3 p=ro+rd*t, n=nrm(p), q=toRing(p);
   // 원판을 가로지르는 그라디언트: 파랑 → 은빛 → 흰색. 방향이 천천히 한 바퀴 돌아요
