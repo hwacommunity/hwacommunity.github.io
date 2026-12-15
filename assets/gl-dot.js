@@ -8,6 +8,7 @@
 uniform vec3 uBlue, uSilver, uWhite;
 const float CYC=5.4;
 float gS, gW, gPh;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float smin(float a,float b,float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
 vec3 turn(vec3 p){
@@ -66,13 +67,18 @@ vec4 shade(vec2 uv){
   float dif=0.94+0.10*max(dot(n,L),0.0);
   vec3 c=mix(base*dif,env(reflect(rd,n)),clamp(0.62+0.38*fr,0.0,1.0));
   c+=mix(uBlue,uWhite,0.3)*fr*0.35;
+  // 반짝임: 불러오는 중 모션처럼 면 위의 작은 알갱이가 번갈아 빛나요
+  vec2 cell=floor(l.xy*9.0), fc=fract(l.xy*9.0)-0.5;
+  float hh=hash(cell);
+  float tw=pow(max(sin(hh*6.283+uTime*(1.5+2.5*hash(cell+7.0))+dot(n.xy,vec2(9.0,7.0))),0.0),18.0);
+  c+=mix(uWhite,uBlue,0.25)*tw*smoothstep(0.22,0.03,length(fc+0.5*(vec2(hh,hash(cell+3.0))-0.5)))*step(0.55,hh)*1.4;
   float glow=exp(-pow((gPh-3.95)/0.30,2.0));                                  // 다 모이면 은은하게 한 번 빛나요
   c+=mix(uBlue,uWhite,0.55)*glow*0.22;
   return vec4(c,1.0);
 }
 float bump(float t){ return t>0.0? exp(-t*4.5)*sin(t*17.0) : 0.0; }
 void main(){
-  gPh=mod(uTime,CYC);
+  gPh=mod(uTime*1.3,CYC);
   // 작은 말풍선 하나 → 물방울 셋을 차례로 삼키며 커짐 → 잠시 머묾 → 다시 작아져서 처음으로
   float grow=smoothstep(1.15,1.50,gPh)+smoothstep(2.25,2.60,gPh)+smoothstep(3.35,3.70,gPh);
   gS=0.50+0.166*grow;
@@ -87,7 +93,7 @@ void main(){
 }`;
   var c = document.createElement('canvas'); c.className = 'label-3d'; c.setAttribute('aria-hidden', 'true');
   label.insertBefore(c, label.firstChild);
-  var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 4.3, maxDpr: 3,
+  var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 3.3, maxDpr: 3,
     uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.93, 0.955, 1.0], uWhite: [1, 1, 1] } });
   if (!g) c.remove();
 })();
