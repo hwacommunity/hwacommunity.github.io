@@ -1,4 +1,6 @@
-/* 마이페이지: 프로필(닉네임·사진), 내가 쓴 글·댓글, 계정 */
+/* 마이페이지: 왼쪽 메뉴로 화면을 바꿔요.
+   프로필(닉네임·사진·활동 요약) · 본인 확인 · 내가 쓴 글 · 커뮤니티 댓글 · 영상 댓글 · 계정 설정
+   새 메뉴를 더하려면: mypage.html에 메뉴 링크(data-p)와 패널(data-panel)을 하나씩 넣어요. */
 const HWA = window.HWA;
 const $ = id => document.getElementById(id);
 const L = (ko, en) => window.hwaLang === 'en' ? en : ko;
@@ -49,22 +51,62 @@ function rowsHTML() {
       <span class="mp-meta">${day(r.createdAt)}${r.parent ? ` · ${L('답글', 'Reply')}` : ''} · ${L('좋아요', 'Likes')} ${(r.likes || []).length}${ti ? ` · ${esc(cut(ti, 34))}` : ''}</span></a></li>`;
   }).join('');
 }
+const ACT = ['posts', 'comments', 'ops'];
+const ACT_NAME = { posts: () => L('내가 쓴 글', 'My posts'), comments: () => L('커뮤니티 댓글', 'Community comments'), ops: () => L('영상 댓글', 'Video comments') };
 function drawList() {
-  document.querySelectorAll('.mp-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
-  for (const k of ['posts', 'comments', 'ops']) $('mp-n-' + k).textContent = Array.isArray(data[k]) ? data[k].length : '';
+  for (const k of ACT) {
+    const n = Array.isArray(data[k]) ? data[k].length : '';
+    $('mp-n-' + k).textContent = n; $('mp-s-' + k).textContent = n === '' ? '–' : n;
+  }
+  $('mp-h-act').textContent = ACT_NAME[tab]();
   $('mp-list').innerHTML = rowsHTML();
 }
+
+/* 메뉴 이동: 주소 끝 #posts 같은 표시로 지금 보는 화면을 기억해요 (새로고침·뒤로 가기에도 그대로) */
+const PAGES = ['profile', 'verify', ...ACT, 'account'];
+let page = 'profile';
+function show(p, focus) {
+  if (!PAGES.includes(p)) p = 'profile';
+  page = p;
+  if (ACT.includes(p)) { tab = p; drawList(); }
+  const panel = ACT.includes(p) ? 'act' : p;
+  document.querySelectorAll('.mp-panel').forEach(el => { el.hidden = el.dataset.panel !== panel; });
+  document.querySelectorAll('#mp-side a').forEach(a => {
+    const on = a.dataset.p === p; a.classList.toggle('on', on);
+    if (on) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current');
+  });
+  if (focus) {
+    const h = $(ACT.includes(p) ? 'mp-h-act' : 'mp-h-' + p);
+    h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    const top = $('mp-body').getBoundingClientRect().top + scrollY - 110;
+    if (scrollY > top) scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+}
+const fromHash = () => location.hash.slice(1);
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-p]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  if (a.dataset.p !== page) history.pushState(null, '', '#' + a.dataset.p);
+  show(a.dataset.p, true);
+});
+addEventListener('popstate', () => show(fromHash()));
 
 async function load() {
   data = { posts: null, comments: null, ops: null }; drawList();
   HWA.myProfile().then(p => { prof = p; drawProfile(); }).catch(e => console.warn(e));
   HWA.myPrivate().then(p => {
-    const t = $('mp-vf'), a = $('mp-vf-link');
-    if (!p) { t.textContent = L('아직 본인 확인을 하지 않았어요. 마치면 글과 댓글을 쓸 수 있어요.', 'Not verified yet. Verify to post and comment.'); a.textContent = L('본인 확인하기', 'Verify now'); return; }
-    const em = p.emergency ? L(' · 비상연락처 있음', ' · emergency contact saved') : '';
-    const cc = p.crisisConsent === true ? L(' · 안전 알림 동의', ' · safety alerts on') : '';
-    t.textContent = `${p.realName} · ${window.hwaPhoneFmt ? window.hwaPhoneFmt(p.phone) : p.phone}${em}${p.region ? ' · ' + p.region : ''}${cc}`;
-    a.textContent = L('고치기', 'Edit');
+    const t = $('mp-vf'), a = $('mp-vf-link'), dl = $('mp-vf-dl');
+    if (!p) { t.textContent = L('아직 본인 확인을 하지 않았어요. 마치면 글과 댓글을 쓸 수 있어요.', 'Not verified yet. Verify to post and comment.'); a.textContent = L('본인 확인하기', 'Verify now'); dl.hidden = true; return; }
+    const ph = v => window.hwaPhoneFmt ? window.hwaPhoneFmt(v) : v;
+    const em = p.emergency ? `${p.emergency.name}${p.emergency.relation ? ` (${p.emergency.relation})` : ''} · ${ph(p.emergency.phone)}` : '';
+    const rows = [[L('이름', 'Name'), p.realName], [L('휴대폰', 'Mobile'), ph(p.phone)],
+      [L('비상연락처', 'Emergency contact'), em || L('적지 않았어요', 'Not added')],
+      [L('사는 지역', 'Area'), p.region || L('적지 않았어요', 'Not added')]];
+    if ('crisisConsent' in p) rows.push([L('안전 알림', 'Safety alerts'), p.crisisConsent === true ? L('동의했어요', 'On') : L('동의하지 않았어요', 'Off')]);
+    if (p.consentAt) rows.push([L('동의한 날', 'Consented on'), day(p.consentAt)]);
+    dl.innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''); dl.hidden = false;
+    t.textContent = L('본인 확인을 마쳤어요. 바뀐 내용이 있으면 고쳐 주세요.', 'You’re verified. Update anything that has changed.');
+    a.textContent = L('정보 고치기', 'Edit details');
   }).catch(e => { console.warn(e); $('mp-vf').textContent = L('불러오지 못했어요.', 'Could not load.'); });
   HWA.loadContent('press').then(list => { (list || []).forEach(x => { pressTitles[x.id] = x.title; }); drawList(); }).catch(() => {});
   HWA.myMember().then(m => HWA.loadGrades().then(g => { const el = $('mp-grade'); el.className = `cm-grade g-${m.grade}`; el.textContent = (g[m.grade] || '') + (m.suspended ? L(' · 활동 정지', ' · Suspended') : ''); })).catch(() => {});
@@ -114,7 +156,6 @@ $('mp-av-del').addEventListener('click', async () => {
   try { await HWA.updateProfile({ avatar: '' }); prof = { ...(prof || {}), avatar: '' }; drawProfile(); toast(L('프로필 사진을 지웠어요.', 'Profile photo removed.')); } catch (e) { fail(e); }
 });
 
-document.querySelector('.mp-tabs').addEventListener('click', e => { const b = e.target.closest('.mp-tab'); if (b) { tab = b.dataset.tab; drawList(); } });
 $('mp-reset').addEventListener('click', async () => {
   if (HWA.mode !== 'firebase') return toast(L('체험 모드에서는 메일을 보내지 않아요.', 'No email is sent in demo mode.'));
   try { await HWA.resetPassword(); toast(L('가입한 이메일로 메일을 보냈어요.', 'We’ve sent the email to your address.')); } catch (e) { fail(e); }
@@ -124,9 +165,10 @@ $('mp-logout').addEventListener('click', async () => { await HWA.logout(); });
 HWA.ready.then(() => {
   let last;
   HWA.onChange(u => {
-    $('mp-locked').hidden = !!u; $('mp-body').hidden = !u;
+    $('mp-locked').hidden = !!u; $('mp-body').hidden = !u; $('mp-side').hidden = !u;
+    $('mypage').classList.toggle('is-in', !!u);
     if (!u) { last = null; prof = null; return; }
     drawProfile();
-    if (u.uid !== last) { last = u.uid; load(); }
+    if (u.uid !== last) { last = u.uid; load(); show(fromHash()); }
   });
 });

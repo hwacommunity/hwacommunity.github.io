@@ -1265,7 +1265,7 @@ document.addEventListener('click', e => {
     while (box.firstChild) body.appendChild(box.firstChild);
     box.classList.add('has-toc'); box.append(aside, body);
   });
-  const links = [...document.querySelectorAll('.tb-side a[href^="#"]')]; if (!links.length) return;
+  const links = [...document.querySelectorAll('.tb-side:not(.mp-side) a[href^="#"]')]; if (!links.length) return;
   const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const onScroll = () => {
     let cur = secs[0];

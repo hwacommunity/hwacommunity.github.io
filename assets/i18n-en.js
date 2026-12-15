@@ -935,4 +935,11 @@ window.HWA_EN = {
 "동의(필수)": "Consent (required)",
 "동의(선택)": "Consent (optional)",
 "근거": "Basis",
+"마이페이지 메뉴": "My page menu",
+"내 정보": "About me",
+"프로필": "Profile",
+"내 활동": "My activity",
+"계정 설정": "Account settings",
+"본인 확인하기": "Verify now",
+"이 정보는 나와 운영진만 볼 수 있어요. 오프라인 모임 연락이나 위급한 상황에만 써요.": "Only you and our team can see this. We use it only to reach you about offline meetups or in an emergency.",
 };
