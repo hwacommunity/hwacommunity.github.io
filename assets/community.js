@@ -196,11 +196,10 @@ function postHTML(p) {
   const im = hide ? '' : R.firstImage(p);
   const img = im ? `<span class="cm-card-img"><img src="${im}" alt="" loading="lazy" decoding="async"></span>` : '';
   const inner = `<span class="cm-card-txt">${tagsHTML(p)}<span class="cm-card-t">${esc(t)}</span>${ex ? `<span class="cm-card-ex">${esc(ex)}</span>` : ''}<span class="cm-card-meta">${metaText(p)}</span></span>${img}`;
-  const pickable = !!my.admin;
-  const me = HWA.user, canRep = !hide && me && (p.uid !== me.uid || my.admin) && !my.suspended;   // 목록에서도 바로 신고할 수 있어요
+  const pickable = !!HWA.user && (my.admin || !my.suspended);   // 회원은 골라서 신고, 관리자는 이동·삭제까지
   const pk = pickable ? `<label class="cm-pick"><input type="checkbox" data-pick="${esc(p.id)}"${pick.has(p.id) ? ' checked' : ''} aria-label="${esc(L('이 글 고르기', 'Select this post'))}"></label>` : '';
-  return `<li class="cm-post${pickable ? ' is-picking' : ''}${canRep ? ' has-more' : ''}${pick.has(p.id) ? ' is-picked' : ''}${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
-    ${pk}${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<a class="cm-card${img ? ' has-img' : ''}" href="?post=${encodeURIComponent(p.id)}" data-act="open">${inner}</a>`}${canRep ? `<div class="cm-more cm-more-card"><button type="button" class="cm-more-btn" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="${L('더 보기', 'More')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button><div class="cm-more-menu" role="menu" hidden><button type="button" role="menuitem" data-act="report">${L('신고하기', 'Report')}</button></div></div>` : ''}
+  return `<li class="cm-post${pickable ? ' is-picking' : ''}${pick.has(p.id) ? ' is-picked' : ''}${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+    ${pk}${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<a class="cm-card${img ? ' has-img' : ''}" href="?post=${encodeURIComponent(p.id)}" data-act="open">${inner}</a>`}
   </li>`;
 }
 /* 글 하나만 보는 화면 */
@@ -509,17 +508,31 @@ function syncFoot() {
   const viewing = $('cm-board').classList.contains('is-viewing');
   [...pick].forEach(id => { if (!posts.some(p => p.id === id)) pick.delete(id); });
   $('cm-admin').hidden = !adm || viewing;
-  $('cm-foot').hidden = !HWA.user || viewing || (!adm && w2.hidden);
+  const canRep = !!HWA.user && !my.suspended;
+  $('cm-sel-report').hidden = !canRep;
+  $('cm-foot').hidden = !HWA.user || viewing || (!adm && !canRep && w2.hidden);
   const n = pick.size;
   $('cm-move-cat').hidden = !adm || !n;
   if ($('cm-move-cat').dataset.cats !== CATS.join()) { $('cm-move-cat').innerHTML = `<option value="">${esc(L('옮길 주제', 'Move to'))}</option>` + CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(''); $('cm-move-cat').dataset.cats = CATS.join(); }
-  $('cm-sel-move').disabled = !n || !$('cm-move-cat').value; $('cm-sel-del').disabled = !n;
-  info.hidden = !adm || !n || viewing;
+  $('cm-sel-move').disabled = !n || !$('cm-move-cat').value; $('cm-sel-del').disabled = !n; $('cm-sel-report').disabled = !n;
+  info.hidden = !n || viewing;
   info.innerHTML = n ? `${esc(L(`${n}개 골랐어요`, `${n} selected`))} <button type="button" class="cm-sel-clear" id="cm-sel-clear">${esc(L('선택 풀기', 'Clear'))}</button>` : '';
 }
 $('cm-move-cat').addEventListener('change', syncFoot);
 $('cm-sel-info').addEventListener('click', e => { if (e.target.closest('#cm-sel-clear')) { pick.clear(); renderList(); } });
 $('cm-list').addEventListener('change', e => { const c = e.target.closest('[data-pick]'); if (c) togglePick(c.dataset.pick, c.checked, c.closest('.cm-post')); });
+/* 목록에서 고른 글을 한 번에 신고해요 (내 글은 빼요. 관리자는 내 글도 신고할 수 있어요) */
+$('cm-sel-report').addEventListener('click', async () => {
+  const me = HWA.user; if (!me || !pick.size) return;
+  const ts = posts.filter(p => pick.has(p.id) && !(p.hidden && !staff()) && (p.uid !== me.uid || my.admin));
+  if (!ts.length) { toast(L('내가 쓴 글은 신고할 수 없어요.', 'You can’t report your own posts.')); return; }
+  const reason = await askReport(); if (!reason) return;
+  try {
+    for (const p of ts) await HWA.report({ type: 'post', postId: p.id, commentId: '', targetUid: p.uid, excerpt: (p.title ? p.title + ' · ' : '') + p.body, reason });
+    toast(ts.length > 1 ? L(`글 ${ts.length}개를 신고했어요. 확인 후 처리할게요.`, `Reported ${ts.length} posts. We’ll review them.`) : L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received. We’ll review it.'));
+    pick.clear(); renderList();
+  } catch (err) { fail(err); }
+});
 $('cm-admin').addEventListener('click', async e => {
   const b = e.target.closest('[data-mode]'); if (!b || !my.admin || !pick.size) return;
   const ids = [...pick];

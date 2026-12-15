@@ -3711,10 +3711,6 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 :root[data-theme="dark"] .cm-report-ok { color: #10182c; }
 @media (prefers-reduced-motion: reduce) { .cm-report[open] { animation: none; } }
 .cm-report { margin: auto; }
-/* 목록 카드의 더 보기(신고하기) */
-.cm-post.has-more { display: flex; align-items: flex-start; gap: .4rem; }
-.cm-post.has-more.is-picking { gap: .9rem; }
-.cm-post.has-more .cm-card { flex: 1; min-width: 0; }
-.cm-more-card { position: relative; flex: none; padding-top: 1.35rem; margin-right: -8px; }
-.cm-more-card .cm-more-btn { width: 36px; height: 36px; }
-.cm-more-card .cm-more-btn svg { width: 20px; height: 20px; }
+/* 목록 아래 버튼 줄: 좁은 화면에선 줄을 바꿔요. '선택 풀기'는 글자 버튼 */
+.cm-foot-btns { flex-wrap: wrap; justify-content: flex-end; }
+.cm-sel-clear { border: none; background: none; padding: 0 0 0 .5rem; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
