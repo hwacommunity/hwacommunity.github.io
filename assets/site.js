@@ -1380,23 +1380,10 @@ document.addEventListener('click', e => {
       const q = [[T('가입은 어떻게 하나요?', 'How do I join?'), 0], [T('모임은 어디서 해요?', 'Where do we meet?'), 1], [T('처음인데 괜찮을까요?', "I'm new — is that okay?"), 2], [T('비용이 있나요?', 'Is there a fee?'), 1], [T('혼자 가도 되나요?', 'Can I come alone?'), 0]];
       return `<div class="hc-chat">${q.map(([t, s], i) => `<div class="hc-bub${i === 2 ? ' is-key' : ''}" style="--x:${s};--d:${i - 2}">${t}</div>`).join('')}</div>`;
     },
-    // 소통방: 대화방처럼 새 말이 아래에서 올라오며 앞선 말을 밀어 올려요. 옆에는 공지 확성기
+    // 소통방: 대화방처럼 새 말이 아래에서 올라오며 앞선 말을 밀어 올려요. 옆에는 디스코드 로고 하나
     talk: () => {
       const bars = [0, 1, 2, 3, 4, 5, 6].map(i => `<i style="--i:${i}"></i>`).join('');
-      const mega = `<svg class="hb-mega-svg" viewBox="0 0 120 120" aria-hidden="true"><defs>
-        <linearGradient id="hbm-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E4ECFF"/><stop offset="1" stop-color="#8FB0F7"/></linearGradient>
-        <linearGradient id="hbm-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FA8FF"/><stop offset="1" stop-color="#1D4FC4"/></linearGradient>
-        <radialGradient id="hbm-c" cx=".62" cy=".4" r=".8"><stop offset="0" stop-color="#2A6BF2"/><stop offset="1" stop-color="#12307A"/></radialGradient></defs>
-        <g class="hb-mega-body" transform="rotate(-16 60 60)">
-          <rect x="64" y="64" width="15" height="38" rx="7" fill="url(#hbm-b)"/>
-          <rect x="88" y="43" width="16" height="26" rx="6" fill="url(#hbm-b)"/>
-          <path d="M34 20 L94 44 L94 68 L34 92 Z" fill="url(#hbm-a)"/>
-          <path d="M40 27 L92 47" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-          <ellipse cx="34" cy="56" rx="15" ry="37" fill="url(#hbm-a)"/>
-          <ellipse cx="34" cy="56" rx="10.5" ry="31" fill="url(#hbm-c)"/>
-          <ellipse cx="37" cy="56" rx="4" ry="9" fill="#7FA8FF" opacity=".55"/>
-        </g></svg>`;
-      const mic = `<svg class="hb-mic-svg" viewBox="0 0 120 120" aria-hidden="true"><rect x="42" y="14" width="36" height="58" rx="18" fill="url(#hbm-a)"/><path d="M30 54a30 30 0 0 0 60 0" fill="none" stroke="url(#hbm-b)" stroke-width="7" stroke-linecap="round"/><rect x="56" y="84" width="8" height="18" rx="4" fill="url(#hbm-b)"/><rect x="40" y="100" width="40" height="8" rx="4" fill="url(#hbm-b)"/></svg>`;
+      const logo = `<svg class="hb-logo-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="#E4ECFF" fill-rule="evenodd" d="M19.3 5.6a16 16 0 0 0-3.9-1.2l-.5 1a15 15 0 0 0-5.8 0l-.5-1a16 16 0 0 0-3.9 1.2C2.3 9.2 1.6 12.7 2 16.2a16 16 0 0 0 4.8 2.4l1-1.6c-.6-.2-1.1-.5-1.6-.8l.4-.3a11.3 11.3 0 0 0 10.8 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.8-2.4c.5-4-.7-7.5-2.7-10.6zM9 14c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8zm6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8z"/></svg>`;
       const bg = Array.from({ length: 34 }, (_, i) => `<i style="--i:${i};--h:${(0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))).toFixed(2)}"></i>`).join('');
       const typing = '<div class="hb hb-type"><i></i><i></i><i></i></div>';
       const msgs = [
@@ -1406,7 +1393,7 @@ document.addEventListener('click', e => {
         { r: 1, h: `<div class="hb hb-say">${T('저도 참여할래요', "I'm in too")}</div>` },
         { h: `<div class="hb hb-soft">${T('음성방에서 만나요', 'See you in voice')}</div>` },
       ];
-      return `<div class="hc-buzz"><div class="hb-bg">${bg}</div><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div><div class="hb-mega">${mega}</div><div class="hb-mic">${mic}</div></div>`;
+      return `<div class="hc-buzz"><div class="hb-bg">${bg}</div><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div><div class="hb-logo">${logo}</div></div>`;
     },
   };
   // 대화 흐름: 맨 아래에는 늘 '입력 중' 점이 있고, 새 말은 그 바로 위에 생기며 앞선 말들을 밀어 올려요
@@ -1561,6 +1548,7 @@ document.addEventListener('DOMContentLoaded', function () {
       pb.addEventListener('click', function () { paused = !paused; box.classList.toggle('is-paused', paused); lab(); });
       lab(); dots.appendChild(pb);
     }
+    var moving = 0;
     function mark(i) {
       cur = i;
       slides.forEach(function (s, k) { if (k === i) s.removeAttribute('inert'); else s.setAttribute('inert', ''); });
@@ -1568,14 +1556,25 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function go(i) {
       i = (i + n) % n;
-      track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: still.matches ? 'auto' : 'smooth' });
+      var to = slides[i].offsetLeft - slides[0].offsetLeft;
       mark(i);
+      if (still.matches) { track.scrollLeft = to; return; }
+      // 브라우저 기본 넘김은 너무 빨라서, 0.9초에 걸쳐 천천히 밀어요
+      var from = track.scrollLeft, t0 = performance.now(), id = ++moving;
+      track.style.scrollSnapType = 'none';
+      (function frame(now) {
+        if (id !== moving) return;
+        var t = Math.min(1, (now - t0) / 900), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        track.scrollLeft = from + (to - from) * e;
+        if (t < 1) requestAnimationFrame(frame); else { track.style.scrollSnapType = ''; moving = 0; }
+      })(t0);
     }
     var st = 0;
     track.addEventListener('scroll', function () {
-      clearTimeout(st);
+      clearTimeout(st); if (moving) return;
       st = setTimeout(function () { var w = track.clientWidth || 1, i = Math.round(track.scrollLeft / w); if (i !== cur && i >= 0 && i < n) mark(i); }, 120);
     }, { passive: true });
+    track.addEventListener('touchstart', function () { if (moving) { moving = 0; track.style.scrollSnapType = ''; } }, { passive: true });
     ['pointerenter', 'focusin', 'touchstart'].forEach(function (t) { box.addEventListener(t, function () { held = true; }, { passive: true }); });
     box.addEventListener('pointerleave', function () { held = false; });
     box.addEventListener('focusout', function () { if (!box.contains(document.activeElement)) held = false; });
