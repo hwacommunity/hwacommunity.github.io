@@ -44,6 +44,7 @@ var hwaGLLoad = null;
 function hwaRing3d(el) {
   if (!hwaGLBase || !window.WebGLRenderingContext) return;
   if (!hwaGLLoad) hwaGLLoad = Promise.all(['gl-kit.js', 'gl-ring.js'].map(function (f) {
+    if ((f === 'gl-kit.js' && window.hwaGL) || (f === 'gl-ring.js' && window.hwaRing)) return Promise.resolve();
     return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = hwaGLBase + f; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   }));
   hwaGLLoad.then(function () {

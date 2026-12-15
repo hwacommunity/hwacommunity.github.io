@@ -29,6 +29,22 @@
     var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     var U = Object.assign({}, opt.uniforms || {}), locs = {};
+    // 사진 올리기: opt.textures = { uImg: '주소' } → 셰이더에서 sampler2D uImg, vec2 uImgRes 로 써요. 다 받기 전에는 그리지 않아요
+    var texNames = Object.keys(opt.textures || {}), pending = texNames.length, shown = false;
+    texNames.forEach(function (name, i) {
+      var im = new Image();
+      im.onload = function () {
+        if (dead) return;
+        var tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.uniform1i(L(name), i); gl.uniform2f(L(name + 'Res'), im.naturalWidth, im.naturalHeight);
+        pending--; kick();
+      };
+      im.onerror = function () { stop(); };
+      im.src = opt.textures[name];
+    });
     function L(n) { return n in locs ? locs[n] : (locs[n] = gl.getUniformLocation(prog, n)); }
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var maxDpr = opt.maxDpr || 2, pointer = [0, 0], seen = true, raf = 0, dead = false, started = false, t0 = performance.now();
@@ -41,6 +57,7 @@
     }
     function draw(now) {
       raf = 0; if (dead) return;
+      if (pending) return;
       if (started && !canvas.isConnected) { stop(); return; }   // 화면에서 빠지면 그리기를 끝내고 자리를 돌려줘요
       started = true;
       size();
@@ -55,6 +72,7 @@
       }
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!shown) { shown = true; if (opt.onReady) opt.onReady(); }
       if (!still && seen && opt.time == null) raf = requestAnimationFrame(draw);
     }
     function kick() { if (!raf && !dead) raf = requestAnimationFrame(draw); }
