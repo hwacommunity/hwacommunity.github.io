@@ -34,7 +34,7 @@ vec4 shade(vec2 uv){
   vec3 ro=vec3(uv*1.08,3.0), rd=vec3(0.0,0.0,-1.0);
   float t=1.4, hit=0.0, md=1.0;
   for(int i=0;i<80;i++){ float d=map(ro+rd*t); md=min(md,d); if(d<0.002){ hit=1.0; break; } t+=d; if(t>4.8) break; }
-  if(hit<0.5) return vec4(mix(uBlue,uWhite,0.7), exp(-md*9.0)*0.26);       // 둘레로 은은하게 번지는 빛
+  if(hit<0.5) return vec4(0.0);                                             // 둘레에 번지는 빛 없이 깔끔하게
   vec3 p=ro+rd*t; map(p); float m=gMat;
   vec3 n=nrm(p), l=turn(p);
   vec3 L=normalize(vec3(-0.4,0.8,0.5));
