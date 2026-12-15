@@ -3638,3 +3638,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .page-art.is-daynight img { object-position: 50% 52%; }
 .page-art.is-daynight .art-gl.is-on { opacity: 1; }
 .page-art.is-daynight .ai-mark { z-index: 2; }
+
+/* 커뮤니티 머리글 점 → 3D 말풍선 아이콘 */
+.section-label .label-3d { flex: none; width: 30px; height: 30px; margin: -9px -9px -9px -6px; display: block; }
+.section-label.has-3d::before { display: none; }
