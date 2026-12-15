@@ -3723,3 +3723,22 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .cm-foot-btns #cm-move-cat { order: 1; } .cm-foot-btns #cm-sel-move { order: 2; } .cm-foot-btns #cm-sel-report { order: 3; } .cm-foot-btns #cm-sel-del { order: 4; } .cm-foot-btns #cm-write-open2 { order: 5; }
 .cm-recheck-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
 .cm-recheck-list li { font-size: .95rem; line-height: 1.6; color: var(--ink); background: var(--place); border: 1px solid var(--place-line); border-radius: 12px; padding: .75rem .9rem; }
+
+/* 고른 글: 왼쪽에서 빛이 번져 오른쪽으로 갈수록 옅어지는 앰비언트 라이트 */
+.cm-post.is-picking { position: relative; isolation: isolate; }
+.cm-post.is-picked { background: none; }
+.cm-post.is-picking::before, .cm-post.is-picking::after { content: ''; position: absolute; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .45s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+/* 번지는 빛: 왼쪽 가장자리에서 퍼져 나가요 */
+.cm-post.is-picking::before { inset: 0 0 0 -18px; border-radius: 16px;
+  background: radial-gradient(60% 130% at 0% 50%, rgba(42,107,242,.16), rgba(42,107,242,.07) 45%, transparent 72%), linear-gradient(90deg, rgba(42,107,242,.07), transparent 62%);
+  transform-origin: 0 50%; transform: scaleX(.6); }
+/* 빛의 심지: 왼쪽 끝에 가늘게 맺힌 밝은 선 */
+.cm-post.is-picking::after { left: -18px; top: 14%; bottom: 14%; width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, transparent, #2A6BF2 30%, #7FA8FF 50%, #2A6BF2 70%, transparent);
+  box-shadow: 0 0 14px 2px rgba(42,107,242,.45), 0 0 34px 8px rgba(42,107,242,.22); }
+.cm-post.is-picked::before { opacity: 1; transform: none; }
+.cm-post.is-picked::after { opacity: 1; }
+:root[data-theme="dark"] .cm-post.is-picking::before { background: radial-gradient(60% 130% at 0% 50%, rgba(127,168,255,.26), rgba(127,168,255,.10) 45%, transparent 72%), linear-gradient(90deg, rgba(127,168,255,.10), transparent 62%); }
+:root[data-theme="dark"] .cm-post.is-picking::after { background: linear-gradient(180deg, transparent, #7FA8FF 30%, #EAF1FF 50%, #7FA8FF 70%, transparent); box-shadow: 0 0 16px 3px rgba(127,168,255,.55), 0 0 44px 12px rgba(127,168,255,.25); }
+@media (prefers-reduced-motion: reduce) { .cm-post.is-picking::before, .cm-post.is-picking::after { transition: none; } }
+.cm-post.is-picking::before { -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); }
