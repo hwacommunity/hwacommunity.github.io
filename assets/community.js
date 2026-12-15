@@ -197,9 +197,10 @@ function postHTML(p) {
   const img = im ? `<span class="cm-card-img"><img src="${im}" alt="" loading="lazy" decoding="async"></span>` : '';
   const inner = `<span class="cm-card-txt">${tagsHTML(p)}<span class="cm-card-t">${esc(t)}</span>${ex ? `<span class="cm-card-ex">${esc(ex)}</span>` : ''}<span class="cm-card-meta">${metaText(p)}</span></span>${img}`;
   const pickable = !!my.admin;
+  const me = HWA.user, canRep = !hide && me && (p.uid !== me.uid || my.admin) && !my.suspended;   // 목록에서도 바로 신고할 수 있어요
   const pk = pickable ? `<label class="cm-pick"><input type="checkbox" data-pick="${esc(p.id)}"${pick.has(p.id) ? ' checked' : ''} aria-label="${esc(L('이 글 고르기', 'Select this post'))}"></label>` : '';
-  return `<li class="cm-post${pickable ? ' is-picking' : ''}${pick.has(p.id) ? ' is-picked' : ''}${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
-    ${pk}${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<a class="cm-card${img ? ' has-img' : ''}" href="?post=${encodeURIComponent(p.id)}" data-act="open">${inner}</a>`}
+  return `<li class="cm-post${pickable ? ' is-picking' : ''}${canRep ? ' has-more' : ''}${pick.has(p.id) ? ' is-picked' : ''}${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+    ${pk}${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<a class="cm-card${img ? ' has-img' : ''}" href="?post=${encodeURIComponent(p.id)}" data-act="open">${inner}</a>`}${canRep ? `<div class="cm-more cm-more-card"><button type="button" class="cm-more-btn" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="${L('더 보기', 'More')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button><div class="cm-more-menu" role="menu" hidden><button type="button" role="menuitem" data-act="report">${L('신고하기', 'Report')}</button></div></div>` : ''}
   </li>`;
 }
 /* 글 하나만 보는 화면 */
@@ -305,11 +306,48 @@ async function loadGrades(uids) {
 const gradeTag = uid => { const g = grades[uid] || 'sprout'; return `<i class="cm-grade g-${g}">${esc(GRADES[g] || g)}</i>`; };
 const hiddenNote = what => `<p class="cm-hidden-note">${what === 'c' ? '운영진이 가린 댓글이에요.' : '운영진이 가린 글이에요.'}</p>`;
 
+const REPORT_WHY = [['욕설·비방', 'Abuse or insults'], ['개인정보 노출', 'Personal information'], ['광고·홍보', 'Ads or spam'], ['위기·자해 관련', 'Crisis or self-harm'], ['기타', 'Other']];
+/* 신고 화면: 사유를 고르고(필요하면 한마디 덧붙여) 보내요. 고른 사유는 신고 내용 맨 앞에 [사유]로 붙어요 */
+function askReport() {
+  let d = $('cm-report');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'cm-report'; d.className = 'cm-report'; d.setAttribute('aria-labelledby', 'cm-report-h');
+    d.innerHTML = `<form method="dialog" class="cm-report-f">
+      <h3 id="cm-report-h">${L('신고하기', 'Report')}</h3>
+      <p class="cm-report-sub">${L('누가 신고했는지 다른 회원에게는 알려지지 않아요. 운영진이 확인한 뒤 처리해요.', 'Other members won’t know who reported. Our team reviews every report.')}</p>
+      <div class="cm-report-why" role="radiogroup" aria-label="${L('신고 사유', 'Reason')}">${REPORT_WHY.map((w, i) => `<label><input type="radio" name="why" value="${i}"><span>${L(w[0], w[1])}</span></label>`).join('')}</div>
+      <p class="cm-report-help" hidden>${L('지금 위험한 상황이라면 자살예방상담 109로 바로 전화해 주세요.', 'If someone is in danger right now, please call the suicide prevention line 109.')}</p>
+      <textarea class="cm-report-more" maxlength="250" rows="3" placeholder="${L('덧붙일 말이 있으면 적어 주세요. (선택)', 'Anything to add? (optional)')}"></textarea>
+      <div class="cm-report-btns"><button type="button" class="cm-report-no">${L('취소', 'Cancel')}</button><button type="submit" class="cm-report-ok" disabled>${L('신고하기', 'Report')}</button></div>
+    </form>`;
+    document.body.appendChild(d);
+    const ok = d.querySelector('.cm-report-ok'), more = d.querySelector('.cm-report-more');
+    const sync = () => {
+      const c = d.querySelector('input[name="why"]:checked'), i = c ? +c.value : -1;
+      d.querySelector('.cm-report-help').hidden = i !== 3;
+      more.placeholder = i === 4 ? L('어떤 점이 문제인지 적어 주세요.', 'Tell us what the problem is.') : L('덧붙일 말이 있으면 적어 주세요. (선택)', 'Anything to add? (optional)');
+      ok.disabled = i < 0 || (i === 4 && !more.value.trim());
+    };
+    d.addEventListener('change', sync); more.addEventListener('input', sync); d._sync = sync;
+    d.querySelector('.cm-report-no').addEventListener('click', () => d.close('no'));
+    d.addEventListener('click', e => { if (e.target === d) d.close('no'); });
+    d.querySelector('form').addEventListener('submit', () => { d.returnValue = 'ok'; });
+  }
+  d.querySelectorAll('input[name="why"]').forEach(i => { i.checked = false; }); d.querySelector('.cm-report-more').value = ''; d._sync();
+  return new Promise(res => {
+    d.addEventListener('close', () => {
+      const c = d.querySelector('input[name="why"]:checked');
+      if (d.returnValue !== 'ok' || !c) { res(null); return; }
+      const t = d.querySelector('.cm-report-more').value.trim();
+      res(`[${REPORT_WHY[+c.value][0]}]${t ? ' ' + t : ''}`.slice(0, 300));
+    }, { once: true });
+    d.returnValue = ''; d.showModal();
+  });
+}
 async function report(type, postId, commentId, targetUid, excerpt) {
-  const reason = prompt(L('신고 사유를 적어 주세요. 관리자가 확인 후 처리해요.', 'Tell us why you are reporting this. An admin will review it.'));
-  if (reason == null) return;
-  if (!reason.trim()) { toast('사유를 적어 주세요.'); return; }
-  try { await HWA.report({ type, postId, commentId, targetUid, excerpt, reason: reason.trim().slice(0, 300) }); toast('신고가 접수되었어요. 확인 후 처리할게요.'); }
+  const reason = await askReport();
+  if (!reason) return;
+  try { await HWA.report({ type, postId, commentId, targetUid, excerpt, reason }); toast(L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received. We’ll review it.')); }
   catch (e) { fail(e); }
 }
 

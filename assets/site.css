@@ -3686,3 +3686,35 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .cm-post.is-view .cm-act b:empty { display: none; }
 .cm-post.is-view .cm-act.open { color: var(--ink); background: var(--soft); }
 .cm-comments[hidden] { display: none; }
+
+/* 신고 화면 */
+.cm-report { width: min(92vw, 420px); padding: 0; border: none; border-radius: 22px; background: var(--page); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.cm-report::backdrop { background: rgba(0,0,0,.45); }
+.cm-report[open] { animation: cmMoreIn .2s cubic-bezier(.2,.8,.2,1); }
+.cm-report-f { padding: 1.6rem 1.5rem 1.3rem; display: flex; flex-direction: column; gap: .9rem; }
+.cm-report h3 { font-size: 1.2rem; font-weight: 800; }
+.cm-report-sub { font-size: .88rem; color: var(--mute); line-height: 1.55; margin-top: -.4rem; }
+.cm-report-why { display: flex; flex-direction: column; }
+.cm-report-why label { display: flex; align-items: center; gap: .7rem; padding: .75rem .2rem; border-bottom: 1px solid var(--hair); font-weight: 600; cursor: pointer; }
+.cm-report-why label:last-child { border-bottom: none; }
+.cm-report-why input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.cm-report-help { font-size: .86rem; line-height: 1.55; color: var(--ink); background: var(--place); border: 1px solid var(--place-line); border-radius: 12px; padding: .7rem .85rem; }
+.cm-report-help[hidden] { display: none; }
+.cm-report-more { width: 100%; border: 1px solid var(--hair); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; line-height: 1.55; padding: .7rem .85rem; resize: none; }
+.cm-report-more:focus { outline: none; border-color: var(--accent); }
+.cm-report-btns { display: flex; justify-content: flex-end; align-items: center; gap: .4rem; margin-top: .2rem; }
+.cm-report-no { border: none; background: none; font: inherit; font-weight: 700; color: var(--mute); padding: .75rem 1rem; border-radius: 12px; cursor: pointer; }
+.cm-report-no:hover { color: var(--ink); background: var(--soft); }
+.cm-report-ok { border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 800; padding: .75rem 1.2rem; border-radius: 12px; cursor: pointer; }
+.cm-report-ok:disabled { opacity: .4; cursor: default; }
+:root[data-theme="dark"] .cm-report { background: #222; }
+:root[data-theme="dark"] .cm-report-ok { color: #10182c; }
+@media (prefers-reduced-motion: reduce) { .cm-report[open] { animation: none; } }
+.cm-report { margin: auto; }
+/* 목록 카드의 더 보기(신고하기) */
+.cm-post.has-more { display: flex; align-items: flex-start; gap: .4rem; }
+.cm-post.has-more.is-picking { gap: .9rem; }
+.cm-post.has-more .cm-card { flex: 1; min-width: 0; }
+.cm-more-card { position: relative; flex: none; padding-top: 1.35rem; margin-right: -8px; }
+.cm-more-card .cm-more-btn { width: 36px; height: 36px; }
+.cm-more-card .cm-more-btn svg { width: 20px; height: 20px; }
