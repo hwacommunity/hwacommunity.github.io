@@ -709,20 +709,29 @@ document.addEventListener('DOMContentLoaded', function () {
     let admin = false;
     const IC = {
       me: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+      cart: '<path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/>',
       admin: '<path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z"/><path d="m9.2 12 2 2 3.8-4"/>',
       out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16 6 12l4-4M6 12h10"/>'
     };
     const ico = k => `<svg class="acct-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
     function build() {
-      const L = [['me', en() ? 'My page' : '마이페이지', 'mypage.html']];
+      const L = [['me', en() ? 'My page' : '마이페이지', 'mypage.html'], ['cart', en() ? 'Cart' : '장바구니', 'cart.html']];
       if (admin) L.push(['admin', en() ? 'Admin menu' : '관리자메뉴', 'admin.html']);
       L.push(['out', en() ? 'Log out' : '로그아웃', '']);
-      list.innerHTML = L.map(([k, t, h]) => `<li role="none">${h ? `<a class="acct-item" role="menuitem" href="${h}" tabindex="-1">${ico(k)}<span>${t}</span></a>` : `<button class="acct-item acct-${k}" role="menuitem" type="button" tabindex="-1">${ico(k)}<span>${t}</span></button>`}</li>`).join('');
+      list.innerHTML = L.map(([k, t, h]) => `<li role="none">${h ? `<a class="acct-item" role="menuitem" href="${h}" tabindex="-1">${ico(k)}<span>${t}</span>${k === 'cart' ? '<b class="acct-n" hidden></b>' : ''}</a>` : `<button class="acct-item acct-${k}" role="menuitem" type="button" tabindex="-1">${ico(k)}<span>${t}</span></button>`}</li>`).join('');
       items = [...list.children];
+      cartN();
       S = items.map(() => sp(260, 22));
       if (open) S.forEach(s => { s.x = s.t = 1; });
       measure(); paint();
     }
+    /* 장바구니에 담은 개수 (스토어 장바구니는 이 브라우저에만 있어요) */
+    function cartN() {
+      const el = list.querySelector('.acct-n'); if (!el) return;
+      let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem('hwa-cart') || '{}') || {}).reduce((a, b) => a + (Number(b) || 0), 0); } catch (e) {}
+      el.textContent = n || ''; el.hidden = !n;
+    }
+    addEventListener('storage', e => { if (e.key === 'hwa-cart') cartN(); });
     function measure() {
       box.style.width = 'max-content';
       const ch = head.offsetHeight || 40;
@@ -758,6 +767,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function set(on) {
       if (on === open) return;
+      if (on) cartN();
       open = on; clock = 0;
       head.setAttribute('aria-expanded', on);
       items.forEach(el => el.firstChild.tabIndex = on ? 0 : -1);
@@ -795,6 +805,8 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.textContent = u ? u.nickname : '회원가입 / 로그인';
     btn.classList.toggle('signed-in', !!u);
     if (acct) acct.show(u);
+    /* 로그인하면 장바구니는 계정 메뉴(마이페이지 아래)에서 열어요 */
+    document.querySelectorAll('[data-cart-guest]').forEach(el => { el.hidden = !!u; });
     applyAdminLinks(u);
   }
   /* 관리자 계정일 때만 계정 창에 관리자 페이지 바로가기를 보여줘요 */
