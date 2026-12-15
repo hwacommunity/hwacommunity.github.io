@@ -1395,8 +1395,7 @@ document.addEventListener('click', e => {
           <ellipse cx="34" cy="56" rx="15" ry="37" fill="url(#hbm-a)"/>
           <ellipse cx="34" cy="56" rx="10.5" ry="31" fill="url(#hbm-c)"/>
           <ellipse cx="37" cy="56" rx="4" ry="9" fill="#7FA8FF" opacity=".55"/>
-        </g>
-        <g class="hb-arcs" fill="none" stroke="#A9C4FF" stroke-width="3.4" stroke-linecap="round"><path d="M12 44a22 22 0 0 0-2 30"/><path d="M4 36a34 34 0 0 0-3 46"/></g></svg>`;
+        </g></svg>`;
       const mic = `<svg class="hb-mic-svg" viewBox="0 0 120 120" aria-hidden="true"><rect x="42" y="14" width="36" height="58" rx="18" fill="url(#hbm-a)"/><path d="M30 54a30 30 0 0 0 60 0" fill="none" stroke="url(#hbm-b)" stroke-width="7" stroke-linecap="round"/><rect x="56" y="84" width="8" height="18" rx="4" fill="url(#hbm-b)"/><rect x="40" y="100" width="40" height="8" rx="4" fill="url(#hbm-b)"/></svg>`;
       const bg = Array.from({ length: 34 }, (_, i) => `<i style="--i:${i};--h:${(0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))).toFixed(2)}"></i>`).join('');
       const typing = '<div class="hb hb-type"><i></i><i></i><i></i></div>';

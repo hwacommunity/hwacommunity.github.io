@@ -128,25 +128,28 @@ float map(vec3 q){
   return min(head,blue)*0.7;
 }
 `;
-  // 음성 파형: 가는 빛줄기 여러 가닥이 겹쳐 흐르고, 양 끝으로 갈수록 잦아들어요
+  // 음성 파형: 촘촘한 세로선이 가운데에서 위아래로 뻗어요. 가운데는 밝고 끝으로 갈수록 가늘게 사라져요
   var WAVE = `
 uniform vec3 uBlue, uWhite;
+float amp(float x,float t){
+  // 봉우리 여러 개가 말소리처럼 제각각 커졌다 작아져요
+  float a=abs(sin(x*9.5+t*0.9))*(0.55+0.45*sin(x*4.1-t*1.7+1.0));
+  a+=0.45*abs(sin(x*17.0-t*1.3+2.0))*(0.5+0.5*sin(t*2.3+x*6.0));
+  a*=0.62+0.38*sin(t*2.1)*sin(t*0.83+1.0);
+  return 0.10+0.88*clamp(a*0.9,0.0,1.0)*pow(sin(3.14159*x),0.9);
+}
 void main(){
-  vec2 uv=gl_FragCoord.xy/uRes; float x=uv.x, y=(uv.y-0.5)*2.0, t=uTime;
-  float env=pow(sin(3.14159*x),1.6);
-  float talk=0.62+0.38*sin(t*2.1)*sin(t*0.83+1.0);         // 말소리처럼 커졌다 작아져요
-  vec3 col=vec3(0.0); float al=0.0;
-  for(int k=0;k<5;k++){
-    float f=float(k);
-    float w=sin(x*(5.0+f*2.3)+t*(1.1+f*0.27)+f*1.7)*sin(x*(2.2+f*0.6)-t*0.45+f*0.9);
-    float yk=(w+0.35*sin(x*(9.0+f*3.0)-t*(1.6+f*0.2)+f))*env*talk*(0.92-f*0.12);
-    float d=abs(y-yk);
-    float line=(0.010+0.004*f)/(d+0.012);                  // 가는 선과 그 둘레의 은은한 빛
-    float a=clamp(line,0.0,1.0)*(0.80-f*0.11)*smoothstep(0.0,0.12,env);
-    col+=mix(uBlue,uWhite,0.25+0.5*clamp(line*0.5,0.0,1.0)-f*0.04)*a; al+=a;
-  }
-  al=clamp(al,0.0,1.0)*smoothstep(0.0,0.10,x)*smoothstep(1.0,0.90,x);
-  gl_FragColor=vec4(col/max(1.0,al*1.4+0.2)*al, al)*0.7;
+  vec2 uv=gl_FragCoord.xy/uRes; float t=uTime, y=abs(uv.y-0.5)*2.0;
+  float n=floor(uRes.x/max(4.0,uRes.x/96.0));               // 세로선 개수: 좁은 화면에서도 선이 뭉개지지 않게
+  float cx=(floor(uv.x*n)+0.5)/n, fx=abs(fract(uv.x*n)-0.5);
+  float A=amp(cx,t);
+  float k=y/A;                                              // 0=가운데, 1=선의 끝
+  float line=smoothstep(0.30,0.16,fx)*step(k,1.0);
+  float body=pow(1.0-clamp(k,0.0,1.0),0.7);                 // 끝으로 갈수록 옅어져요
+  vec3 col=mix(mix(uBlue,vec3(0.55,0.42,1.0),smoothstep(0.55,1.0,k)*0.6), mix(uBlue,uWhite,0.62), smoothstep(0.75,0.0,k));
+  float glow=exp(-y*y/(A*A*0.5+0.001))*0.10;                // 선 사이로 번지는 옅은 빛
+  float al=(line*body*0.85+glow)*smoothstep(0.0,0.06,uv.x)*smoothstep(1.0,0.94,uv.x);
+  gl_FragColor=vec4(col*al,al)*0.6;
 }`;
   var KINDS = {
     '.hb-mega': { name: 'hwaMega', frag: BASE.replace('/*MAP*/', MEGA_MAP).replace('/*INSIDE*/', '1.0').replace('/*GRILLE*/', '0.0'), still: 0.4 },
