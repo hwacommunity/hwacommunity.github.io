@@ -54,10 +54,26 @@ function renderCats() {
   $('cm-compose-cats').innerHTML = CATS.map(c =>
     `<button type="button" role="radio" aria-checked="${c === composeCat}" class="cm-chip${c === composeCat ? ' on' : ''}" data-cat="${c}">${c}</button>`).join('');
   $('cm-filter').innerHTML = ['전체', ...CATS].map(c =>
-    `<button type="button" role="tab" aria-selected="${c === filter}" class="cm-tab${c === filter ? ' on' : ''}" data-filter="${c}">${c}</button>`).join('');
+    `<button type="button" role="tab" aria-selected="${c === filter}" class="cm-tab${c === filter ? ' on' : ''}" data-filter="${c}">${c}</button>`).join('') + '<span class="cm-ink" aria-hidden="true"></span>';
+  moveInk(false);
 }
+/* 탭 밑줄이 고른 탭으로 미끄러져 가요 */
+function moveInk(slide) {
+  const box = $('cm-filter'), ink = box.querySelector('.cm-ink'), on = box.querySelector('.cm-tab.on');
+  if (!ink || !on) return;
+  ink.classList.toggle('go', !!slide);
+  ink.style.width = on.offsetWidth + 'px'; ink.style.transform = `translateX(${on.offsetLeft}px)`;
+}
+if (window.ResizeObserver) new ResizeObserver(() => moveInk(false)).observe($('cm-filter'));
 $('cm-compose-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { composeCat = b.dataset.cat; renderCats(); } });
-$('cm-filter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; page = 1; renderCats(); renderList(); } });
+$('cm-filter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.dataset.filter === filter) return;
+  filter = b.dataset.filter; page = 1;
+  $('cm-filter').querySelectorAll('.cm-tab').forEach(t => { const on = t === b; t.classList.toggle('on', on); t.classList.toggle('pop', on); t.setAttribute('aria-selected', on); });
+  moveInk(true);
+  if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  renderList();
+  const list = $('cm-list'); list.classList.remove('cm-swap'); void list.offsetWidth; list.classList.add('cm-swap');   // 목록도 살짝 떠오르며 바뀌어요
+});
 
 /* ── 글쓰기 (몰입형 전체 화면, 글 꾸미기) ── */
 const R = window.hwaRich, dlg = $('cm-write'), DRAFT = 'hwa-cm-draft';

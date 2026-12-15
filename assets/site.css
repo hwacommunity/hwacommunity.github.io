@@ -3651,3 +3651,16 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .pg-cm .hwa-section.cm { margin-top: calc(-1 * var(--nav-h)); padding-top: calc(var(--nav-h) + 4.5rem); }
 .pg-cm .hwa-section.cm::before { top: -40px; height: 600px; }
 .pg-cm #hwa-nav:not(.scrolled):not(.mega-on) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* 커뮤니티 탭: 밑줄이 미끄러지고, 고른 탭이 톡 튀고, 목록이 살짝 떠올라요 */
+.cm-filter { position: relative; }
+.cm-filter .cm-tab::after { display: none; }
+.cm-ink { position: absolute; left: 0; bottom: 0; width: 0; height: 2px; border-radius: 2px; background: var(--ink); pointer-events: none; }
+.cm-ink.go { transition: transform .42s cubic-bezier(.3,1.25,.4,1), width .42s cubic-bezier(.3,1.25,.4,1); }
+.cm-tab.pop { animation: cmTabPop .36s cubic-bezier(.2,.8,.2,1); }
+@keyframes cmTabPop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-2px) scale(1.07); } 100% { transform: none; } }
+.cm-list.cm-swap > li { animation: cmListIn .38s cubic-bezier(.2,.8,.2,1) both; }
+.cm-list.cm-swap > li:nth-child(2) { animation-delay: .04s; } .cm-list.cm-swap > li:nth-child(3) { animation-delay: .08s; }
+.cm-list.cm-swap > li:nth-child(4) { animation-delay: .12s; } .cm-list.cm-swap > li:nth-child(n+5) { animation-delay: .16s; }
+@keyframes cmListIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cm-ink.go { transition: none; } .cm-tab.pop, .cm-list.cm-swap > li { animation: none; } }
