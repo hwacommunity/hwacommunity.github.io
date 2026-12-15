@@ -27,7 +27,7 @@ function hwaLoad(get, ok) {
 }
 /* 불러오는 동안 보여 줄 회색 뼈대 */
 window.hwaSkel = function (el, n, cls) {
-  /* 불러오는 동안: 고리가 꼬이며 돌았다가 다시 원으로 돌아와요. 3D를 못 그리는 기기에선 평면 고리가 천천히 돌아요 */
+  /* 불러오는 동안: 고리가 옆으로 누운 8자로 꼬였다가 다시 원으로 풀려요. 3D를 못 그리는 기기에선 평면 고리가 천천히 돌아요 */
   if (!el) return;
   var tag = /^(UL|OL)$/.test(el.tagName) ? 'li' : 'div';
   var t = (window.hwaL || function (k) { return k; })('불러오는 중이에요', 'Loading');

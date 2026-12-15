@@ -21,10 +21,10 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="stage"><canvas id="c" role="img" aria-label="3D 로딩 고리"></canvas></div>
+  <div class="stage"><canvas id="c" role="img" aria-label="3D 로딩 원"></canvas></div>
   <div class="side">
     <h1>3D 그래픽 작업실</h1>
-    <p>사이트 메뉴에는 없는 작업용 화면이에요. 슬라이더로 다듬고 '값 복사'로 값을 가져가요. 지금은 로딩 화면에 쓰는 고리를 다듬는 중이에요.</p>
+    <p>사이트 메뉴에는 없는 작업용 화면이에요. 슬라이더로 다듬고 '값 복사'로 값을 가져가요. 지금은 로딩 화면에 쓰는 원을 다듬는 중이에요.</p>
     <div id="panel"></div>
   </div>
 </div>
@@ -39,11 +39,15 @@ if (g) { window.g = g; hwaGL.panel(document.getElementById('panel'), g, [
   { key: 'uWhite', label: '흰색', color: true },
   { key: 'uPeriod', label: '한 바퀴(초)', min: 1.5, max: 8, step: 0.1 },
   { key: 'uZoom', label: '크기', min: 0.6, max: 1.6 },
-  { key: 'uWidth', label: '띠 너비', min: 0.05, max: 0.3 },
-  { key: 'uThin', label: '띠 두께', min: 0.02, max: 0.2 },
-  { key: 'uTwist', label: '꼬임', min: 0, max: 3 },
-  { key: 'uWave', label: '물결', min: 0, max: 0.7 },
-  { key: 'uSpin', label: '회전 수', min: 0, max: 2, step: 1 },
+  { key: 'uRadius', label: '원 크기', min: 0.5, max: 1.1 },
+  { key: 'uThin', label: '두께', min: 0.03, max: 0.25 },
+  { key: 'uTwist', label: '꼬임', min: 0, max: 2 },
+  { key: 'uSway', label: '좌우 돌림', min: 0, max: 1 },
+  { key: 'uDome', label: '볼록함', min: 0, max: 2.5 },
+  { key: 'uTint', label: '파란 반사', min: 0, max: 1 },
+  { key: 'uFlow', label: '반사 흐름', min: 0, max: 3 },
+  { key: 'uSparkle', label: '반짝임', min: 0, max: 2.5 },
+  { key: 'uGrain', label: '알갱이 수', min: 3, max: 30 },
   { key: 'uGloss', label: '윤기', min: 0, max: 1.4 },
   { key: 'uShadow', label: '그림자', min: 0, max: 2 }
 ]); } else document.getElementById('panel').textContent = '이 기기에선 WebGL을 쓸 수 없어요.';
