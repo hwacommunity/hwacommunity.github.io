@@ -3,7 +3,7 @@
 window.hwaRing = {
   uniforms: {
     uBlue: [0.16, 0.42, 0.95], uSilver: [0.80, 0.83, 0.88], uWhite: [1.0, 1.0, 1.0],
-    uPeriod: 3.4, uZoom: 1.0, uWidth: 0.17, uThin: 0.05, uTwist: 1.2, uWave: 0.30, uSpin: 1.0, uGloss: 1.0, uShadow: 1.0
+    uPeriod: 3.4, uZoom: 1.0, uWidth: 0.17, uThin: 0.12, uTwist: 1.2, uWave: 0.30, uSpin: 1.0, uGloss: 1.0, uShadow: 1.0
   },
   stillTime: 0,
   frag: `
