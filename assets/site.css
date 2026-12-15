@@ -3770,7 +3770,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (max-width: 860px) { .hw-rot-dots { bottom: 8px; } .hw-rot-track > .hw-call .hw-call-txt { padding-bottom: 2.4rem; } }
 
 /* 콜아웃 그림: 소통방 — 공지·음성·말풍선·입력 중이 번갈아 떠올라요 */
-.hw-call-art > .hc-buzz { position: absolute; left: 56%; top: 54%; width: 380px; height: 216px; transform: translate(-50%, -50%) scale(.92); }
+.hw-call-art > .hc-buzz { position: absolute; left: 56%; top: 58%; width: 380px; height: 216px; transform: translate(-50%, -50%) scale(.92); }
 .hc-buzz .hb { position: absolute; white-space: nowrap; opacity: 0; transform-origin: 20% 100%; animation: hbPop 9s cubic-bezier(.3,1.4,.5,1) calc(var(--t) * .42s) infinite both; }
 @keyframes hbPop { 0% { opacity: 0; transform: translateY(14px) scale(.6); } 5% { opacity: 1; transform: translateY(0) scale(1.06); } 8%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: translateY(-8px) scale(.96); } }
 .hb-note, .hb-soft, .hb-say, .hb-type, .hb-voice { padding: .62rem .95rem; border-radius: 16px 16px 16px 6px; background: rgba(255,255,255,.085); color: rgba(255,255,255,.82); font-size: .93rem; font-weight: 600; letter-spacing: -.01em; }
@@ -3805,3 +3805,18 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
   .hb-mega-svg, .hb-arcs path, .hb-av::after, .hb-wave i, .hb-type i { animation: none; }
   .hb-wave i { transform: scaleY(calc(.35 + .1 * var(--i))); } .hb-wave i:nth-child(even) { transform: scaleY(.9); }
 }
+/* 확성기 3D: WebGL로 그려지면 그림(SVG) 몸통은 숨기고 소리 물결만 남겨요 */
+.hb-mega-gl { position: absolute; left: 6%; top: -6%; width: 112%; height: 112%; pointer-events: none; }
+.hb-mega.is-gl .hb-mega-body { display: none; }
+.hb-mega.is-gl .hb-mega-svg { animation: none; filter: none; position: relative; }
+/* 소통방 말풍선 규격 통일: 높이 42px · 글자 크기 · 안쪽 여백을 모두 같게 */
+.hc-buzz .hb-note, .hc-buzz .hb-voice, .hc-buzz .hb-say, .hc-buzz .hb-type, .hc-buzz .hb-soft { box-sizing: border-box; height: 42px; display: flex; align-items: center; padding: 0 1rem; font-size: .93rem; font-weight: 600; line-height: 1; }
+.hc-buzz .hb-voice { padding-left: .5rem; gap: .55rem; }
+.hc-buzz .hb-av { width: 28px; height: 28px; flex: none; }
+.hc-buzz .hb-wave { height: 20px; }
+.hc-buzz .hb-vt { font-size: .93rem; }
+.hc-buzz .hb-note { top: 4px; left: 0; }
+.hc-buzz .hb-voice { top: 62px; left: 22px; }
+.hc-buzz .hb-say { top: 104px; right: 0; }
+.hc-buzz .hb-type { top: 120px; left: 0; }
+.hc-buzz .hb-soft { top: 162px; right: 34px; }

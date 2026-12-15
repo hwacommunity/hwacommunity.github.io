@@ -1387,7 +1387,7 @@ document.addEventListener('click', e => {
         <linearGradient id="hbm-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E4ECFF"/><stop offset="1" stop-color="#8FB0F7"/></linearGradient>
         <linearGradient id="hbm-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FA8FF"/><stop offset="1" stop-color="#1D4FC4"/></linearGradient>
         <radialGradient id="hbm-c" cx=".62" cy=".4" r=".8"><stop offset="0" stop-color="#2A6BF2"/><stop offset="1" stop-color="#12307A"/></radialGradient></defs>
-        <g transform="rotate(-16 60 60)">
+        <g class="hb-mega-body" transform="rotate(-16 60 60)">
           <rect x="64" y="64" width="15" height="38" rx="7" fill="url(#hbm-b)"/>
           <rect x="88" y="43" width="16" height="26" rx="6" fill="url(#hbm-b)"/>
           <path d="M34 20 L94 44 L94 68 L34 92 Z" fill="url(#hbm-a)"/>
