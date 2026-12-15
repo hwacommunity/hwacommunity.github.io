@@ -1397,19 +1397,23 @@ document.addEventListener('click', e => {
   // 대화 흐름: 새 말은 맨 아래에 생기며 앞선 말들을 밀어 올려요.
   // 상대가 말할 때는 '입력 중' 점이 먼저 뜨고 그 자리에서 말로 바뀌어요. 내 말(파란 말풍선) 앞에는 입력 중이 없어요
   function feed(box) {
-    const msgs = JSON.parse(decodeURIComponent(box.dataset.msgs)), typing = decodeURIComponent(box.dataset.typing), MAX = 4;
+    const msgs = JSON.parse(decodeURIComponent(box.dataset.msgs)), typing = decodeURIComponent(box.dataset.typing), MAX = 4, ROW = 52;
+    const inner = document.createElement('div'); inner.className = 'hb-rows'; box.appendChild(inner);
     const row = (m, html) => { const r = document.createElement('div'); r.className = 'hb-row' + (m.r ? ' r' : ''); r.innerHTML = html; return r; };
     if (still.matches) {
-      msgs.slice(0, 3).forEach(m => { const r = row(m, m.h); r.classList.add('in'); box.appendChild(r); });
-      if (!msgs[3 % msgs.length].r) { const t = row({}, typing); t.classList.add('in'); box.appendChild(t); }
+      msgs.slice(0, 3).forEach(m => inner.appendChild(row(m, m.h)));
+      if (!msgs[3 % msgs.length].r) inner.appendChild(row({}, typing));
       return;
     }
     let i = 0, seen = false, tp = null;
+    // 새 줄은 높이를 늘리지 않고(그러면 매번 배치를 다시 계산해 버벅여요), 묶음 전체를 한 줄만큼 아래에서 위로 밀어 올려요
     const push = (m, html) => {
-      const r = row(m, html); box.appendChild(r);
-      requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('in')));
-      while (box.children.length > MAX + 1) box.firstElementChild.remove();
-      if (box.children.length > MAX) box.firstElementChild.classList.add('out');
+      const r = row(m, html); r.classList.add('new'); inner.appendChild(r);
+      while (inner.children.length > MAX + 1) inner.firstElementChild.remove();
+      if (inner.children.length > MAX) inner.firstElementChild.classList.add('out');
+      inner.style.transition = 'none'; inner.style.transform = `translate3d(0,${ROW}px,0)`;
+      void inner.offsetHeight;
+      inner.style.transition = ''; inner.style.transform = 'translate3d(0,0,0)';
       return r;
     };
     const type = () => { tp = push({}, typing); };
