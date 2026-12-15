@@ -215,6 +215,7 @@ window.HWA_EN = {
 "닉네임으로,": "Under a nickname,",
 "편하게 이야기해요": "talk freely",
 "회원끼리만 보는 공간이에요. 실명도 이메일도 보이지 않아요.": "A members-only space. Neither your real name nor your email is shown.",
+"회원끼리, 닉네임으로만.": "Members only, by nickname only.",
 "나의 닉네임": "My nickname",
 "체험 모드예요. 지금 쓰는 글은 이 브라우저에만 저장되고 다른 회원에게는 보이지 않아요.": "Demo mode. Posts you write now are saved only in this browser and other members can't see them.",
 "커뮤니티 서버에 연결하지 못했어요. 잠시 후 새로고침해 주세요.": "Couldn't connect to the community server. Please refresh in a moment.",
