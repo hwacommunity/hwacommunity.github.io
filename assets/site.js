@@ -1380,8 +1380,32 @@ document.addEventListener('click', e => {
       const q = [[T('가입은 어떻게 하나요?', 'How do I join?'), 0], [T('모임은 어디서 해요?', 'Where do we meet?'), 1], [T('처음인데 괜찮을까요?', "I'm new — is that okay?"), 2], [T('비용이 있나요?', 'Is there a fee?'), 1], [T('혼자 가도 되나요?', 'Can I come alone?'), 0]];
       return `<div class="hc-chat">${q.map(([t, s], i) => `<div class="hc-bub${i === 2 ? ' is-key' : ''}" style="--x:${s};--d:${i - 2}">${t}</div>`).join('')}</div>`;
     },
-    // 소통방: 디스코드에서 할 수 있는 것들이 차례로 올라와요
-    talk: () => list([T('음성 소통', 'Voice chat'), T('오프라인 소식', 'Offline news'), T('온라인 챌린지', 'Online challenges'), T('편안한 대화', 'Easygoing chat'), T('글로 나누는 이야기', 'Text chat')], 2),
+    // 소통방: 공지 확성기 · 음성 대화 파형 · 말풍선 · 입력 중 표시가 번갈아 떠올라 왁자지껄해요
+    talk: () => {
+      const bars = [0, 1, 2, 3, 4, 5, 6].map(i => `<i style="--i:${i}"></i>`).join('');
+      const mega = `<svg class="hb-mega-svg" viewBox="0 0 120 120" aria-hidden="true"><defs>
+        <linearGradient id="hbm-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E4ECFF"/><stop offset="1" stop-color="#8FB0F7"/></linearGradient>
+        <linearGradient id="hbm-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FA8FF"/><stop offset="1" stop-color="#1D4FC4"/></linearGradient>
+        <radialGradient id="hbm-c" cx=".62" cy=".4" r=".8"><stop offset="0" stop-color="#2A6BF2"/><stop offset="1" stop-color="#12307A"/></radialGradient></defs>
+        <g transform="rotate(-16 60 60)">
+          <rect x="64" y="64" width="15" height="38" rx="7" fill="url(#hbm-b)"/>
+          <rect x="88" y="43" width="16" height="26" rx="6" fill="url(#hbm-b)"/>
+          <path d="M34 20 L94 44 L94 68 L34 92 Z" fill="url(#hbm-a)"/>
+          <path d="M40 27 L92 47" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+          <ellipse cx="34" cy="56" rx="15" ry="37" fill="url(#hbm-a)"/>
+          <ellipse cx="34" cy="56" rx="10.5" ry="31" fill="url(#hbm-c)"/>
+          <ellipse cx="37" cy="56" rx="4" ry="9" fill="#7FA8FF" opacity=".55"/>
+        </g>
+        <g class="hb-arcs" fill="none" stroke="#A9C4FF" stroke-width="3.4" stroke-linecap="round"><path d="M12 44a22 22 0 0 0-2 30"/><path d="M4 36a34 34 0 0 0-3 46"/></g></svg>`;
+      return `<div class="hc-buzz">
+        <div class="hb hb-note" style="--t:0"><b>${T('공지', 'Notice')}</b>${T('이번 주 오프라인 모임', "This week's meetup")}</div>
+        <div class="hb hb-mega" style="--t:1">${mega}</div>
+        <div class="hb hb-voice" style="--t:2"><span class="hb-av"></span><span class="hb-wave">${bars}</span><span class="hb-vt">${T('음성 대화 중', 'In voice')}</span></div>
+        <div class="hb hb-say" style="--t:3">${T('같이 챌린지 해요!', "Let's do the challenge!")}</div>
+        <div class="hb hb-type" style="--t:4"><i></i><i></i><i></i></div>
+        <div class="hb hb-soft" style="--t:5">${T('오늘도 수고했어요', 'Good job today')}</div>
+      </div>`;
+    },
   };
   const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '문의': 'Contact' };
   function build() {
