@@ -956,4 +956,8 @@ window.HWA_EN = {
 "스토어 분류": "Store categories",
 "이 종류의 작품은 아직 없어요. 다른 탭도 둘러보세요.": "Nothing in this category yet. Take a look at the other tabs.",
 "작가 소개를 준비하고 있어요.": "Artist profiles are coming soon.",
+"청년 작가의 작품을 만나고": "Meet works by young artists",
+"판단하지 않아요": "We don't judge",
+"알아볼 수 있는 정보는 적지 않아요": "No identifying details",
+"조언보다 공감을 먼저 해요": "Empathy before advice",
 };

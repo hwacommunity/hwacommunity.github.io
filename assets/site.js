@@ -1140,7 +1140,10 @@ document.addEventListener('DOMContentLoaded', function () {
       ['소식을 놓치지 않게', [['공지사항', 'notice.html'], ['일정안내', 'schedule.html'], ['매거진', 'magazine.html'], ['보도·영상', 'press.html']]],
     ],
     'community.html': [
-      ['온라인에서, 함께 배우며', [['커뮤니티', 'community.html'], ['웨비나 & 스터디', 'webinar.html'], ['상담지원', 'counsel.html'], ['스토어', 'store.html']]],
+      ['온라인에서, 함께 배우며', [['커뮤니티', 'community.html'], ['웨비나 & 스터디', 'webinar.html'], ['상담지원', 'counsel.html']]],
+    ],
+    'store.html': [
+      ['청년 작가의 작품을 만나고', [['작품 둘러보기', 'store.html'], ['배송·교환·환불 안내', 'store-policy.html']]],
     ],
     'partner.html': [
       ['기관과 함께 일해요', [['협업 안내', 'partner.html']]],

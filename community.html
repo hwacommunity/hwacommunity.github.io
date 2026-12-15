@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=52618300">
+<link rel="stylesheet" href="assets/site.css?v=4bd43750">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -116,6 +116,10 @@
         <!-- 로그인 후 -->
         <div id="cm-board" hidden>
           <p class="cm-notice" id="cm-gate" hidden></p>
+          <aside class="cm-promise" aria-label="우리의 약속">
+            <b>우리의 약속</b>
+            <span>판단하지 않아요</span><span>알아볼 수 있는 정보는 적지 않아요</span><span>조언보다 공감을 먼저 해요</span>
+          </aside>
           <form class="cm-compose" id="cm-compose" autocomplete="off">
             <div class="cm-cats" role="radiogroup" aria-label="글 주제" id="cm-compose-cats"></div>
             <input class="cm-title" id="cm-title" type="text" maxlength="80" placeholder="제목 (선택)">
@@ -131,25 +135,18 @@
         </div>
       </div>
 
-      <aside class="cm-side">
-        <div class="cm-card">
-          <h3>우리의 약속</h3>
-          <ol class="cm-rules">
-            <li><strong>판단하지 않아요.</strong> 각자의 속도와 이야기를 존중해요.</li>
-            <li><strong>알아볼 수 있는 정보는 남기지 않아요.</strong> 실명, 연락처, 학교·직장은 적지 않아요.</li>
-            <li><strong>조언보다 공감을 먼저 해요.</strong> 듣는 것만으로도 힘이 돼요.</li>
-          </ol>
-        </div>
-        <div class="cm-card cm-help">
-          <h3>지금 많이 힘들다면</h3>
-          <p>혼자 견디지 않아도 돼요. 24시간 언제든 이야기할 수 있어요.</p>
-          <ul>
-            <li><a href="tel:109"><b>109</b><span>자살예방 상담전화</span></a></li>
-            <li><a href="tel:15770199"><b>1577-0199</b><span>정신건강 위기상담</span></a></li>
-          </ul>
-        </div>
-      </aside>
     </div>
+
+    <aside class="hw-call fade-in" aria-label="도움이 필요할 때">
+      <div class="hw-call-art" aria-hidden="true" data-icon="heart"></div>
+      <div class="hw-call-txt">
+        <h3 class="hw-call-t" data-en="If you're having&lt;br&gt;a hard time now">지금 많이<br>힘들다면</h3>
+        <div class="hw-call-foot">
+          <p>혼자 견디지 않아도 돼요. 아래 번호로 전화하면 24시간 언제든 이야기를 들어 줘요.</p>
+          <div class="hw-call-go"><a class="tb-go" href="tel:109">자살예방상담 109<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="tb-go" href="tel:15770199">정신건강위기상담 1577-0199<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </div>
+      </div>
+    </aside>
   </div>
 </section>
 </main>
@@ -184,12 +181,12 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=7509ab79"></script>
+<script src="assets/i18n-en.js?v=363b5a75"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=09cee4c3"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=65c095a3"></script>
+<script src="assets/site.js?v=9dc67742"></script>
 <script type="module" src="assets/community.js?v=1d7c7d51"></script>
 </body>
 </html>
