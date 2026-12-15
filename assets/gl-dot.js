@@ -41,36 +41,29 @@ float map(vec3 q){
 vec3 nrm(vec3 p){ vec2 e=vec2(0.003,0.0); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
 vec3 env(vec3 r){
   float y=r.y*0.5+0.5, t=uTime;
-  vec3 deep=uBlue*0.80, sky=mix(uBlue,uWhite,0.42);
-  vec3 c=mix(deep,sky,smoothstep(0.05,0.85,y));                               // 비치는 풍경은 파랑이 바탕
-  float w2=sin(r.y*4.2-r.x*1.9-t*0.8+2.0);
-  c=mix(c,mix(uBlue,uWhite,0.25),smoothstep(0.2,0.95,w2)*0.45);
-  // 은빛은 윤기를 위해 잠깐씩만: 가느다란 빛띠가 면을 훑고 지나가요
-  float sw=fract(t/2.6)*3.4-1.7;
-  float sheen=exp(-pow((r.x*0.8+r.y*0.6-sw)/0.16,2.0));
-  c=mix(c,mix(uSilver,uWhite,0.6),sheen*0.85);
-  c+=uWhite*smoothstep(0.88,0.985,dot(r,normalize(vec3(-0.4,0.8,0.45))))*1.1;   // 큰 하이라이트
-  c+=mix(uWhite,sky,0.4)*smoothstep(0.975,1.0,dot(r,normalize(vec3(0.6,0.3,0.74))))*1.0;
-  c+=sky*smoothstep(0.93,1.0,dot(r,normalize(vec3(0.2,-0.75,0.63))))*0.45;
+  vec3 sky=mix(uBlue,uWhite,0.62);
+  vec3 c=mix(uSilver,uWhite,smoothstep(0.0,0.55,y));                          // 비치는 풍경도 거의 흰색
+  float w=sin(r.x*2.6+r.y*1.7+t+1.3*sin(r.z*2.1-t*0.6+r.y*1.5));
+  c=mix(c,sky,smoothstep(0.05,0.9,w)*0.55);                                  // 옅은 하늘빛이 살짝 흘러요
+  c+=uWhite*smoothstep(0.86,0.985,dot(r,normalize(vec3(-0.4,0.8,0.45))))*0.6;
   return c;
 }
 vec4 shade(vec2 uv){
   vec3 ro=vec3(uv*1.12,3.0), rd=vec3(0.0,0.0,-1.0);
-  float t=1.6, hit=0.0;
-  for(int i=0;i<72;i++){ float d=map(ro+rd*t); if(d<0.002){ hit=1.0; break; } t+=d; if(t>4.6) break; }
-  if(hit<0.5) return vec4(0.0);
+  float t=1.6, hit=0.0, md=1.0;
+  for(int i=0;i<72;i++){ float d=map(ro+rd*t); md=min(md,d); if(d<0.002){ hit=1.0; break; } t+=d; if(t>4.6) break; }
+  float lit=exp(-pow((gPh-3.95)/0.30,2.0));                                   // 다 모이면 한 번 더 환해져요
+  if(hit<0.5) return vec4(mix(uBlue,uWhite,0.78), exp(-md*7.5)*(0.42+0.30*lit));   // 둘레로 번지는 빛
   vec3 p=ro+rd*t, n=nrm(p), l=turn(p)/gS;
   vec3 L=normalize(vec3(-0.4,0.8,0.5));
-  // 몸은 맑은 파랑, 그 위로 윤기(흰 하이라이트와 잠깐 스치는 은빛)가 얹혀요
-  float f=clamp(l.y*0.9+0.5+0.15*l.x,0.0,1.0);
-  vec3 base=mix(uBlue*0.86,mix(uBlue,uWhite,0.30),smoothstep(0.1,0.95,f));
-  float fr=pow(1.0-max(n.z,0.0),3.0);
-  float dif=0.86+0.20*max(dot(n,L),0.0);
-  vec3 c=mix(base*dif,env(reflect(rd,n)),clamp(0.50+0.45*fr,0.0,1.0));
-  c+=mix(uBlue,uWhite,0.6)*fr*0.30;
-  float glow=exp(-pow((gPh-3.95)/0.30,2.0));                                  // 다 모이면 은은하게 한 번 빛나요
-  c+=mix(uBlue,uWhite,0.7)*glow*0.25;
-  return vec4(c,1.0);
+  // 흰색이 주인공이고 스스로 빛나는 느낌. 은색은 그늘진 곳에만 아주 밝게 조금, 가장자리엔 옅은 하늘빛
+  float sh=1.0-clamp(dot(n,L)*0.6+0.55,0.0,1.0);
+  vec3 base=mix(uWhite,uSilver,smoothstep(0.15,0.9,sh));
+  float fr=pow(1.0-max(n.z,0.0),2.6);
+  vec3 c=mix(base,env(reflect(rd,n)),0.42+0.30*fr);
+  c=mix(c,mix(uBlue,uWhite,0.42),fr*0.72);
+  c+=uWhite*lit*0.08;
+  return vec4(min(c,vec3(1.0)),1.0);
 }
 float bump(float t){ return t>0.0? exp(-t*4.5)*sin(t*17.0) : 0.0; }
 void main(){
@@ -90,6 +83,6 @@ void main(){
   var c = document.createElement('canvas'); c.className = 'label-3d'; c.setAttribute('aria-hidden', 'true');
   label.insertBefore(c, label.firstChild);
   var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 4.3, maxDpr: 3,
-    uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.88, 0.91, 0.96], uWhite: [1, 1, 1] } });
+    uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.86, 0.90, 0.97], uWhite: [1, 1, 1] } });
   if (!g) c.remove();
 })();
