@@ -75,7 +75,7 @@ void main(){
 }`;
   var c = document.createElement('canvas'); c.className = 'label-3d'; c.setAttribute('aria-hidden', 'true');
   label.insertBefore(c, label.firstChild);
-  var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 0.0, maxDpr: 3,
+  var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 0.0, maxDpr: 2,
     uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.93, 0.955, 1.0], uWhite: [1, 1, 1] } });
   if (!g) c.remove(); else window.hwaDot = g;
 })();
