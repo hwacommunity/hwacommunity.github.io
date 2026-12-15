@@ -52,12 +52,14 @@ vec4 shade(vec2 uv){
     vec3 base=mix(uBlue*0.72,mix(uBlue,uWhite,0.22),0.5+0.5*dot(n,L));
     c=mix(base,env(reflect(rd,n)),clamp(0.22+0.5*fr,0.0,1.0));
     c+=uWhite*pow(max(dot(reflect(rd,n),L),0.0),28.0)*0.7;
+    c*=0.72+0.28*smoothstep(-0.7,0.5,n.y);
   } else {
     float f=clamp(dot(l.xy,vec2(cos(uTime*0.8+2.2),sin(uTime*0.8+2.2)))*0.7+0.5,0.0,1.0);
     vec3 base=mix(mix(uSilver,uBlue,0.22),uSilver,smoothstep(0.0,0.45,f));
     base=mix(base,uWhite,smoothstep(0.35,0.9,f));
     c=mix(base*(0.94+0.10*max(dot(n,L),0.0)),env(reflect(rd,n)),clamp(0.58+0.40*fr,0.0,1.0));
     c+=mix(uBlue,uWhite,0.3)*fr*0.32;
+    c*=0.80+0.20*smoothstep(-0.7,0.5,n.y);                                   // 아래를 향한 면은 살짝 어두워 입체가 읽혀요
     c=mix(c,mix(uBlue,uSilver,0.45),/*GRILLE*/);
     vec2 cell=floor(l.xy*8.0), fc=fract(l.xy*8.0)-0.5;                       // 불러오는 중처럼 작은 알갱이가 번갈아 반짝여요
     float hh=hash(cell);
@@ -99,33 +101,58 @@ float map(vec3 q){
   return min(white,blue)*0.8;
 }
 `;
-  var MIC_MAP = `vec3 turn(vec3 p){
+  var MIC_MAP = `
+vec3 turn(vec3 p){
   float v=0.5+0.5*sin(uTime*6.2)*sin(uTime*2.3);          // 말소리처럼 들쭉날쭉한 박자
-  p.y+=0.04-0.03*v;
-  p.xy*=rot(0.16+0.05*sin(uTime*1.6));
-  p.xz*=rot(0.55*sin(uTime*0.9));                          // 좌우로 천천히 돌아 입체가 보여요
-  return p/(0.96+0.05*v);
+  p.y+=0.02-0.03*v;
+  p.yz*=rot(0.50);                                         // 살짝 위에서 내려다봐서 받침과 머리 윗면이 보여요
+  p.xy*=rot(0.10*sin(uTime*1.3));
+  p.xz*=rot(0.55+0.85*sin(uTime*0.8));                     // 좌우로 크게 돌아 고리의 앞뒤가 드러나요
+  return p/(1.0+0.05*v);
 }
 float map(vec3 q){
   vec3 p=turn(q);
-  vec3 a=vec3(0.0,0.16,0.0), b=vec3(0.0,0.46,0.0), pa=p-a, ba=b-a;
-  float head=length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0))-0.25;   // 마이크 머리
-  vec2 uq=vec2(length(p.xy-vec2(0.0,0.20))-0.40,p.z);
-  float arc=max(length(uq)-0.05,p.y-0.22);                 // 머리를 받치는 U자 고리
-  vec3 sa=vec3(0.0,-0.20,0.0), sb=vec3(0.0,-0.52,0.0), ps=p-sa, bs=sb-sa;
-  float stem=length(ps-bs*clamp(dot(ps,bs)/dot(bs,bs),0.0,1.0))-0.05;   // 기둥
+  vec3 a=vec3(0.0,0.20,0.0), b=vec3(0.0,0.46,0.0), pa=p-a, ba=b-a;
+  float head=length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0))-0.26;
+  head+=0.0055*sin(p.y*74.0)*smoothstep(0.20,0.26,p.y);     // 머리의 망: 실제로 골이 파여 있어요
+  float band=length(vec2(length(p.xz)-0.262,p.y-0.17))-0.042;            // 머리 아래 파란 띠
+  vec2 uq=vec2(length(p.xy-vec2(0.0,0.22))-0.43,p.z);
+  float arc=max(length(uq)-0.062,p.y-0.24);                // 머리를 받치는 U자 고리
+  vec3 sa=vec3(0.0,-0.21,0.0), sb=vec3(0.0,-0.52,0.0), ps=p-sa, bs=sb-sa;
+  float stem=length(ps-bs*clamp(dot(ps,bs)/dot(bs,bs),0.0,1.0))-0.062;
   vec3 c=p-vec3(0.0,-0.58,0.0);
-  vec2 cd=vec2(length(c.xz)-0.24,abs(c.y)-0.02);
-  float base=min(max(cd.x,cd.y),0.0)+length(max(cd,0.0))-0.035;          // 받침
-  float blue=min(min(arc,stem),base);
+  vec2 cd=vec2(length(c.xz)-0.27,abs(c.y)-0.03);
+  float base=min(max(cd.x,cd.y),0.0)+length(max(cd,0.0))-0.05;           // 도톰한 원형 받침
+  float blue=min(min(min(arc,stem),base),band);
   gMat=step(blue,head);
-  return min(head,blue)*0.8;
+  return min(head,blue)*0.7;
 }
 `;
+  // 음성 파형: 가는 빛줄기 여러 가닥이 겹쳐 흐르고, 양 끝으로 갈수록 잦아들어요
+  var WAVE = `
+uniform vec3 uBlue, uWhite;
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes; float x=uv.x, y=(uv.y-0.5)*2.0, t=uTime;
+  float env=pow(sin(3.14159*x),1.6);
+  float talk=0.62+0.38*sin(t*2.1)*sin(t*0.83+1.0);         // 말소리처럼 커졌다 작아져요
+  vec3 col=vec3(0.0); float al=0.0;
+  for(int k=0;k<5;k++){
+    float f=float(k);
+    float w=sin(x*(5.0+f*2.3)+t*(1.1+f*0.27)+f*1.7)*sin(x*(2.2+f*0.6)-t*0.45+f*0.9);
+    float yk=(w+0.35*sin(x*(9.0+f*3.0)-t*(1.6+f*0.2)+f))*env*talk*(0.92-f*0.12);
+    float d=abs(y-yk);
+    float line=(0.010+0.004*f)/(d+0.012);                  // 가는 선과 그 둘레의 은은한 빛
+    float a=clamp(line,0.0,1.0)*(0.80-f*0.11)*smoothstep(0.0,0.12,env);
+    col+=mix(uBlue,uWhite,0.25+0.5*clamp(line*0.5,0.0,1.0)-f*0.04)*a; al+=a;
+  }
+  al=clamp(al,0.0,1.0)*smoothstep(0.0,0.10,x)*smoothstep(1.0,0.90,x);
+  gl_FragColor=vec4(col/max(1.0,al*1.4+0.2)*al, al)*0.7;
+}`;
   var KINDS = {
     '.hb-mega': { name: 'hwaMega', frag: BASE.replace('/*MAP*/', MEGA_MAP).replace('/*INSIDE*/', '1.0').replace('/*GRILLE*/', '0.0'), still: 0.4 },
     // 마이크 머리에는 가는 가로줄(망)이 있어요
-    '.hb-mic': { name: 'hwaMic', frag: BASE.replace('/*MAP*/', MIC_MAP).replace('/*INSIDE*/', '0.0').replace('/*GRILLE*/', '0.30*smoothstep(0.2,0.9,sin(l.y*58.0))*step(0.12,l.y)*step(length(l.xz),0.3)'), still: 0.6 }
+    '.hb-bg': { name: 'hwaWave', frag: WAVE, still: 1.2 },
+    '.hb-mic': { name: 'hwaMic', frag: BASE.replace('/*MAP*/', MIC_MAP).replace('/*INSIDE*/', '0.0').replace('/*GRILLE*/', '0.30*smoothstep(-0.2,0.8,-sin(l.y*74.0))*smoothstep(0.20,0.26,l.y)'), still: 0.6 }
   };
   function mount(box, k) {
     if (box.dataset.gl) return; box.dataset.gl = '1';
