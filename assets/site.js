@@ -1394,19 +1394,19 @@ document.addEventListener('click', e => {
       return `<div class="hc-buzz"><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div></div>`;
     },
   };
-  // 대화 흐름: 맨 아래에는 늘 '입력 중' 점이 있고, 새 말은 그 바로 위에 생기며 앞선 말들을 밀어 올려요
+  // 대화 흐름: 상대가 말하기 전에는 맨 아래에 '입력 중' 점이 뜨고, 새 말은 그 바로 위에 생기며 앞선 말들을 밀어 올려요
   function feed(box) {
     const msgs = JSON.parse(decodeURIComponent(box.dataset.msgs)), typing = decodeURIComponent(box.dataset.typing), KEEP = 3;
     const row = (m, html) => { const r = document.createElement('div'); r.className = 'hb-row' + (m.r ? ' r' : ''); r.innerHTML = html; return r; };
     const tp = row(msgs[0], typing); tp.classList.add('in', 'is-typing'); box.appendChild(tp);
-    if (still.matches) { msgs.slice(0, KEEP).forEach(m => { const r = row(m, m.h); r.classList.add('in'); box.insertBefore(r, tp); }); tp.classList.toggle('r', !!msgs[KEEP % msgs.length].r); return; }
+    if (still.matches) { msgs.slice(0, KEEP).forEach(m => { const r = row(m, m.h); r.classList.add('in'); box.insertBefore(r, tp); }); tp.classList.toggle('in', !msgs[KEEP % msgs.length].r); return; }
     let i = 0, seen = false;
     function step() {
       if (!seen || document.hidden) return;
       const m = msgs[i % msgs.length], r = row(m, m.h); i++;
       box.insertBefore(r, tp);
       requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('in')));
-      tp.classList.toggle('r', !!msgs[i % msgs.length].r);                    // 다음에 말할 쪽에서 입력 중
+      tp.classList.toggle('in', !msgs[i % msgs.length].r);                    // 상대가 말할 차례에만 입력 중이 보여요. 내 말(파란 말풍선) 앞에는 없어요
       const rows = [...box.children].filter(x => x !== tp);
       while (rows.length > KEEP + 1) rows.shift().remove();
       if (rows.length > KEEP) rows[0].classList.add('out');
