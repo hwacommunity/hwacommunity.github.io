@@ -1,9 +1,9 @@
-/* 커뮤니티 디스코드 안내의 공지 확성기를 3D로 그려요.
-   흰색·밝은 은빛 나팔에 파란 손잡이와 안쪽 면. 소리를 낼 때마다 살짝 흔들려요.
+/* 커뮤니티 디스코드 안내의 공지 확성기와 음성 마이크를 3D로 그려요.
+   둘 다 흰색·밝은 은빛 몸통에 파란 부속. 확성기는 외칠 때마다 까딱이고, 마이크는 말소리에 맞춰 살짝 들썩여요.
    WebGL을 못 쓰면 원래 있던 그림(SVG)이 그대로 보이고, '동작 줄이기'면 멈춘 한 장만 그려요. */
 (function () {
   if (!window.hwaGL) return;
-  var FRAG = `
+  var BASE = `
 uniform vec3 uBlue, uSilver, uWhite;
 float gMat;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -17,30 +17,7 @@ float cone(vec3 p,float h,float r1,float r2){
   float s=(cb.x<0.0&&ca.y<0.0)?-1.0:1.0;
   return s*sqrt(min(dot(ca,ca),dot(cb,cb)));
 }
-vec3 turn(vec3 p){
-  float w=uTime*4.18879;                                   // 1.5초에 한 번, 소리 물결과 같은 박자
-  p.y-=0.02*sin(w);
-  p.xy*=rot(-0.30+0.10*sin(w)+0.04*sin(w*2.0+0.6));        // 입이 왼쪽 위를 향하고, 외칠 때 까딱여요
-  p.xz*=rot(0.62+0.07*sin(w*0.5));                         // 입 안쪽이 보이도록 살짝 이쪽으로 돌려요
-  return p/(1.0+0.035*sin(w*2.0));
-}
-float map(vec3 q){
-  vec3 p=turn(q);
-  float horn=cone(p-vec3(-0.12,0.0,0.0),0.42,0.56,0.17)-0.03;
-  float inner=cone(p-vec3(-0.22,0.0,0.0),0.42,0.53,0.10);
-  horn=max(horn,-inner);                                   // 속을 파내 나팔 안쪽이 보여요
-  vec2 tq=vec2(length(p.yz)-0.575,p.x+0.545);
-  float rim=length(tq)-0.05;                               // 입 둘레의 도톰한 테
-  float white=smin(horn,rim,0.03);
-  vec3 c=p-vec3(0.44,0.0,0.0);
-  vec2 cd=vec2(length(c.yz)-0.20,abs(c.x)-0.13);
-  float cap=min(max(cd.x,cd.y),0.0)+length(max(cd,0.0))-0.05;  // 뒤쪽 마개
-  vec3 a=vec3(0.12,-0.26,0.0), b=vec3(0.24,-0.74,0.0), pa=p-a, ba=b-a;
-  float hd=length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0))-0.095;  // 손잡이
-  float blue=min(cap,hd);
-  gMat=step(blue,white);
-  return min(white,blue)*0.8;
-}
+/*MAP*/
 vec3 nrm(vec3 p){ vec2 e=vec2(0.003,0.0); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
 vec3 env(vec3 r){
   float y=r.y*0.5+0.5, t=uTime;
@@ -64,7 +41,7 @@ vec4 shade(vec2 uv){
   float fr=pow(1.0-max(n.z,0.0),3.0);
   // 나팔 안쪽 면: 축에서 잰 거리로 가려내요. 깊을수록 짙은 파랑
   float rr=length(l.yz), rc=mix(0.53,0.10,clamp((l.x+0.64)/0.84,0.0,1.0));
-  float inside=(1.0-m)*step(rr,rc+0.012)*step(-0.62,l.x);
+  float inside=(1.0-m)*step(rr,rc+0.012)*step(-0.62,l.x)*/*INSIDE*/;
   vec3 c;
   if(inside>0.5){
     float dep=clamp((l.x+0.62)/0.7,0.0,1.0);
@@ -81,6 +58,7 @@ vec4 shade(vec2 uv){
     base=mix(base,uWhite,smoothstep(0.35,0.9,f));
     c=mix(base*(0.94+0.10*max(dot(n,L),0.0)),env(reflect(rd,n)),clamp(0.58+0.40*fr,0.0,1.0));
     c+=mix(uBlue,uWhite,0.3)*fr*0.32;
+    c=mix(c,mix(uBlue,uSilver,0.45),/*GRILLE*/);
     vec2 cell=floor(l.xy*8.0), fc=fract(l.xy*8.0)-0.5;                       // 불러오는 중처럼 작은 알갱이가 번갈아 반짝여요
     float hh=hash(cell);
     float tw=pow(max(sin(hh*6.283+uTime*(1.5+2.5*hash(cell+7.0))+dot(n.xy,vec2(9.0,7.0))),0.0),18.0);
@@ -96,16 +74,73 @@ void main(){
   }
   gl_FragColor=acc*0.25;
 }`;
-  function mount(box) {
+  var MEGA_MAP = `vec3 turn(vec3 p){
+  float w=uTime*4.18879;                                   // 1.5초에 한 번, 소리 물결과 같은 박자
+  p.y-=0.02*sin(w);
+  p.xy*=rot(-0.30+0.10*sin(w)+0.04*sin(w*2.0+0.6));        // 입이 왼쪽 위를 향하고, 외칠 때 까딱여요
+  p.xz*=rot(0.62+0.07*sin(w*0.5));                         // 입 안쪽이 보이도록 살짝 이쪽으로 돌려요
+  return p/(1.0+0.035*sin(w*2.0));
+}
+float map(vec3 q){
+  vec3 p=turn(q);
+  float horn=cone(p-vec3(-0.12,0.0,0.0),0.42,0.56,0.17)-0.03;
+  float inner=cone(p-vec3(-0.22,0.0,0.0),0.42,0.53,0.10);
+  horn=max(horn,-inner);                                   // 속을 파내 나팔 안쪽이 보여요
+  vec2 tq=vec2(length(p.yz)-0.575,p.x+0.545);
+  float rim=length(tq)-0.05;                               // 입 둘레의 도톰한 테
+  float white=smin(horn,rim,0.03);
+  vec3 c=p-vec3(0.44,0.0,0.0);
+  vec2 cd=vec2(length(c.yz)-0.20,abs(c.x)-0.13);
+  float cap=min(max(cd.x,cd.y),0.0)+length(max(cd,0.0))-0.05;  // 뒤쪽 마개
+  vec3 a=vec3(0.12,-0.26,0.0), b=vec3(0.24,-0.74,0.0), pa=p-a, ba=b-a;
+  float hd=length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0))-0.095;  // 손잡이
+  float blue=min(cap,hd);
+  gMat=step(blue,white);
+  return min(white,blue)*0.8;
+}
+`;
+  var MIC_MAP = `vec3 turn(vec3 p){
+  float v=0.5+0.5*sin(uTime*6.2)*sin(uTime*2.3);          // 말소리처럼 들쭉날쭉한 박자
+  p.y+=0.04-0.03*v;
+  p.xy*=rot(0.16+0.05*sin(uTime*1.6));
+  p.xz*=rot(0.55*sin(uTime*0.9));                          // 좌우로 천천히 돌아 입체가 보여요
+  return p/(0.96+0.05*v);
+}
+float map(vec3 q){
+  vec3 p=turn(q);
+  vec3 a=vec3(0.0,0.16,0.0), b=vec3(0.0,0.46,0.0), pa=p-a, ba=b-a;
+  float head=length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0))-0.25;   // 마이크 머리
+  vec2 uq=vec2(length(p.xy-vec2(0.0,0.20))-0.40,p.z);
+  float arc=max(length(uq)-0.05,p.y-0.22);                 // 머리를 받치는 U자 고리
+  vec3 sa=vec3(0.0,-0.20,0.0), sb=vec3(0.0,-0.52,0.0), ps=p-sa, bs=sb-sa;
+  float stem=length(ps-bs*clamp(dot(ps,bs)/dot(bs,bs),0.0,1.0))-0.05;   // 기둥
+  vec3 c=p-vec3(0.0,-0.58,0.0);
+  vec2 cd=vec2(length(c.xz)-0.24,abs(c.y)-0.02);
+  float base=min(max(cd.x,cd.y),0.0)+length(max(cd,0.0))-0.035;          // 받침
+  float blue=min(min(arc,stem),base);
+  gMat=step(blue,head);
+  return min(head,blue)*0.8;
+}
+`;
+  var KINDS = {
+    '.hb-mega': { name: 'hwaMega', frag: BASE.replace('/*MAP*/', MEGA_MAP).replace('/*INSIDE*/', '1.0').replace('/*GRILLE*/', '0.0'), still: 0.4 },
+    // 마이크 머리에는 가는 가로줄(망)이 있어요
+    '.hb-mic': { name: 'hwaMic', frag: BASE.replace('/*MAP*/', MIC_MAP).replace('/*INSIDE*/', '0.0').replace('/*GRILLE*/', '0.30*smoothstep(0.2,0.9,sin(l.y*58.0))*step(0.12,l.y)*step(length(l.xz),0.3)'), still: 0.6 }
+  };
+  function mount(box, k) {
     if (box.dataset.gl) return; box.dataset.gl = '1';
-    var c = document.createElement('canvas'); c.className = 'hb-mega-gl'; c.setAttribute('aria-hidden', 'true');
+    var c = document.createElement('canvas'); c.className = 'hb-gl'; c.setAttribute('aria-hidden', 'true');
     box.insertBefore(c, box.firstChild);
-    var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 0.4, maxDpr: 3,
+    var g = window.hwaGL.mount(c, { frag: k.frag, stillTime: k.still, maxDpr: 3,
       uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.93, 0.955, 1.0], uWhite: [1, 1, 1] } });
     if (!g) { c.remove(); return; }
-    box.classList.add('is-gl'); window.hwaMega = g;
+    box.classList.add('is-gl'); window[k.name] = g;
   }
-  function find() { var b = document.querySelector('.hb-mega'); if (b) mount(b); return !!b; }
+  function find() {
+    var all = true;
+    Object.keys(KINDS).forEach(function (sel) { var b = document.querySelector(sel); if (b) mount(b, KINDS[sel]); else all = false; });
+    return all;
+  }
   if (find()) return;
   // 그림은 site.js가 나중에 그려 넣어서, 생길 때까지 지켜봐요
   var mo = new MutationObserver(function () { if (find()) mo.disconnect(); });

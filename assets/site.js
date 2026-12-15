@@ -1397,38 +1397,38 @@ document.addEventListener('click', e => {
           <ellipse cx="37" cy="56" rx="4" ry="9" fill="#7FA8FF" opacity=".55"/>
         </g>
         <g class="hb-arcs" fill="none" stroke="#A9C4FF" stroke-width="3.4" stroke-linecap="round"><path d="M12 44a22 22 0 0 0-2 30"/><path d="M4 36a34 34 0 0 0-3 46"/></g></svg>`;
+      const mic = `<svg class="hb-mic-svg" viewBox="0 0 120 120" aria-hidden="true"><rect x="42" y="14" width="36" height="58" rx="18" fill="url(#hbm-a)"/><path d="M30 54a30 30 0 0 0 60 0" fill="none" stroke="url(#hbm-b)" stroke-width="7" stroke-linecap="round"/><rect x="56" y="84" width="8" height="18" rx="4" fill="url(#hbm-b)"/><rect x="40" y="100" width="40" height="8" rx="4" fill="url(#hbm-b)"/></svg>`;
+      const bg = Array.from({ length: 34 }, (_, i) => `<i style="--i:${i};--h:${(0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))).toFixed(2)}"></i>`).join('');
       const typing = '<div class="hb hb-type"><i></i><i></i><i></i></div>';
       const msgs = [
         { h: `<div class="hb hb-note"><b>${T('공지', 'Notice')}</b>${T('이번 주 오프라인 모임', "This week's meetup")}</div>` },
-        { h: `<div class="hb hb-voice"><span class="hb-av"></span><span class="hb-wave">${bars}</span><span class="hb-vt">${T('음성 대화 중', 'In voice')}</span></div>` },
-        { r: 1, t: 1, h: `<div class="hb hb-say">${T('같이 챌린지 해요!', "Let's do the challenge!")}</div>` },
-        { t: 1, h: `<div class="hb hb-soft">${T('오늘도 수고했어요', 'Good job today')}</div>` },
-        { r: 1, t: 1, h: `<div class="hb hb-say">${T('저도 참여할래요', "I'm in too")}</div>` },
+        { r: 1, h: `<div class="hb hb-say">${T('같이 챌린지 해요!', "Let's do the challenge!")}</div>` },
+        { h: `<div class="hb hb-soft">${T('오늘도 수고했어요', 'Good job today')}</div>` },
+        { r: 1, h: `<div class="hb hb-say">${T('저도 참여할래요', "I'm in too")}</div>` },
+        { h: `<div class="hb hb-soft">${T('음성방에서 만나요', 'See you in voice')}</div>` },
       ];
-      return `<div class="hc-buzz"><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div><div class="hb-mega">${mega}</div></div>`;
+      return `<div class="hc-buzz"><div class="hb-bg">${bg}</div><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div><div class="hb-mega">${mega}</div><div class="hb-mic">${mic}</div></div>`;
     },
   };
-  // 대화 흐름: 새 말이 맨 아래에 생기며 위의 말들을 밀어 올려요. '입력 중' 점이 먼저 뜨고 곧 말로 바뀌어요
+  // 대화 흐름: 맨 아래에는 늘 '입력 중' 점이 있고, 새 말은 그 바로 위에 생기며 앞선 말들을 밀어 올려요
   function feed(box) {
-    const msgs = JSON.parse(decodeURIComponent(box.dataset.msgs)), typing = decodeURIComponent(box.dataset.typing), KEEP = 4;
+    const msgs = JSON.parse(decodeURIComponent(box.dataset.msgs)), typing = decodeURIComponent(box.dataset.typing), KEEP = 3;
     const row = (m, html) => { const r = document.createElement('div'); r.className = 'hb-row' + (m.r ? ' r' : ''); r.innerHTML = html; return r; };
-    if (still.matches) { msgs.slice(0, KEEP).forEach(m => { const r = row(m, m.h); r.classList.add('in'); box.appendChild(r); }); return; }
-    let i = 0, pending = null, seen = false;
-    const push = (m, html) => {
-      const r = row(m, html); box.appendChild(r);
-      requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('in')));
-      while (box.children.length > KEEP + 1) box.firstElementChild.remove();
-      if (box.children.length > KEEP) box.firstElementChild.classList.add('out');
-      return r;
-    };
+    const tp = row(msgs[0], typing); tp.classList.add('in', 'is-typing'); box.appendChild(tp);
+    if (still.matches) { msgs.slice(0, KEEP).forEach(m => { const r = row(m, m.h); r.classList.add('in'); box.insertBefore(r, tp); }); tp.classList.toggle('r', !!msgs[KEEP % msgs.length].r); return; }
+    let i = 0, seen = false;
     function step() {
       if (!seen || document.hidden) return;
-      if (pending) { pending.r.innerHTML = pending.m.h; pending.r.firstElementChild.classList.add('swap'); pending = null; return; }
-      const m = msgs[i % msgs.length]; i++;
-      if (m.t) pending = { m, r: push(m, typing) }; else push(m, m.h);
+      const m = msgs[i % msgs.length], r = row(m, m.h); i++;
+      box.insertBefore(r, tp);
+      requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('in')));
+      tp.classList.toggle('r', !!msgs[i % msgs.length].r);                    // 다음에 말할 쪽에서 입력 중
+      const rows = [...box.children].filter(x => x !== tp);
+      while (rows.length > KEEP + 1) rows.shift().remove();
+      if (rows.length > KEEP) rows[0].classList.add('out');
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .2 }).observe(box); else seen = true;
-    seen = true; step(); setInterval(step, 1300);
+    setInterval(step, 1900);
   }
   const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '문의': 'Contact' };
   function build() {

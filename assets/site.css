@@ -3816,10 +3816,24 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
   .hb-mega-svg, .hb-arcs path, .hb-av::after, .hb-wave i, .hb-type i { animation: none; }
   .hb-wave i { transform: scaleY(calc(.35 + .1 * var(--i))); } .hb-wave i:nth-child(even) { transform: scaleY(.9); }
 }
-/* 확성기 3D: WebGL로 그려지면 그림(SVG) 몸통은 숨기고 소리 물결만 남겨요 */
-.hb-mega-gl { position: absolute; left: 6%; top: -6%; width: 112%; height: 112%; pointer-events: none; }
-.hb-mega.is-gl .hb-mega-body { display: none; }
+/* 확성기·마이크 3D: WebGL로 그려지면 그림(SVG) 몸통은 숨겨요 */
+.hb-gl { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; pointer-events: none; }
+.hb-mega > .hb-gl { left: 6%; }
+.hb-mega.is-gl .hb-mega-body, .hb-mic.is-gl .hb-mic-svg { display: none; }
 .hb-mega.is-gl .hb-mega-svg { animation: none; filter: none; position: relative; }
+/* 확성기는 오른쪽 위, 마이크는 오른쪽 아래 */
+.hc-buzz .hb-mega { top: -6px; right: -4px; width: 104px; height: 104px; }
+.hc-buzz .hb-mic { position: absolute; right: 2px; top: 104px; width: 104px; height: 104px; }
+.hb-mic-svg { width: 100%; height: 100%; filter: drop-shadow(0 12px 16px rgba(0,0,0,.45)); }
+/* 음성 파형: 장면 뒤에 옅게 깔려 계속 출렁여요 */
+.hb-bg { position: absolute; left: -70px; right: -70px; top: 50%; height: 150px; transform: translateY(-50%); display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.hb-bg i { width: 5px; height: calc(var(--h) * 100%); border-radius: 3px; background: linear-gradient(180deg, #7FA8FF, #2A6BF2); opacity: .2; transform: scaleY(.3); animation: hbBar 1s ease-in-out calc(var(--i) * -.13s) infinite alternate; }
+.hb-bg i:nth-child(odd) { animation-duration: .7s; }
+.hb-bg i:nth-child(3n) { animation-duration: 1.25s; }
+.hb-feed { z-index: 1; } .hc-buzz .hb-mega, .hc-buzz .hb-mic { z-index: 1; }
+.hc-buzz .hb { background: #33353A; } .hc-buzz .hb-say { background: linear-gradient(160deg, #2A6BF2, #7FA8FF); }
+@media (prefers-reduced-motion: reduce) { .hb-bg i { animation: none; transform: scaleY(.7); } }
 /* 안내 묶음: 점 옆 멈춤 버튼 */
 .hw-rot-pause { display: grid; place-items: center; width: 24px; height: 24px; margin-left: 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: rgba(255,255,255,.45); cursor: pointer; transition: color .2s; }
 .hw-rot-pause svg { width: 15px; height: 15px; }
@@ -3827,3 +3841,10 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hw-rot-pause:focus-visible { outline: 2px solid #7FA8FF; outline-offset: -2px; }
 .hw-rot-pause .i-play, .hw-rot.is-paused .hw-rot-pause .i-pause { display: none; }
 .hw-rot.is-paused .hw-rot-pause .i-play { display: block; }
+/* 소통방 그림 배치: 말풍선 왼쪽 끝을 위의 '디스코드 소통방' 글자 시작점에 맞춰요 */
+.hw-call-art > .hc-buzz { left: clamp(1.6rem, 4.5vw, 4.4rem); right: auto; top: 58%; width: 440px; transform: translateY(-50%) scale(.92); transform-origin: 0 50%; }
+.hb-feed { width: 316px; }
+.hb-bg { left: -90px; right: -60px; }
+@media (max-width: 1100px) { .hw-call-art > .hc-buzz { width: 400px; transform: translateY(-50%) scale(.8); } .hb-feed { width: 284px; } }
+@media (max-width: 860px) { .hw-call-art > .hc-buzz { left: 1.5rem; top: 61%; width: 400px; transform: translateY(-50%) scale(.76); } }
+.hb-row { overflow: hidden; } .hb-row.in { overflow: visible; transition: height .5s cubic-bezier(.3,1,.4,1), opacity .35s, overflow 0s .5s; }
