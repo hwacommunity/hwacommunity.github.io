@@ -3742,3 +3742,11 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 :root[data-theme="dark"] .cm-post.is-picking::after { background: linear-gradient(180deg, transparent, #7FA8FF 30%, #EAF1FF 50%, #7FA8FF 70%, transparent); box-shadow: 0 0 16px 3px rgba(127,168,255,.55), 0 0 44px 12px rgba(127,168,255,.25); }
 @media (prefers-reduced-motion: reduce) { .cm-post.is-picking::before, .cm-post.is-picking::after { transition: none; } }
 .cm-post.is-picking::before { -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); }
+/* 광원을 따로 그리지 않아요. 왼쪽 화면 밖에 길게 놓인 빛이 비추는 것처럼, 위아래로 고르게 밝고 오른쪽으로 끊김 없이 옅어져요 */
+.cm-post.is-picking::after { display: none; }
+.cm-post.is-picking::before { inset: 0 0 0 -40px; border-radius: 0; transform: none;
+  background: radial-gradient(64% 260% at -6% 50%, rgba(42,107,242,.20), rgba(42,107,242,.13) 16%, rgba(42,107,242,.065) 38%, rgba(42,107,242,.022) 60%, rgba(42,107,242,.008) 76%, transparent 96%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(90deg, transparent, #000 56px);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(90deg, transparent, #000 56px);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+:root[data-theme="dark"] .cm-post.is-picking::before { background: radial-gradient(64% 260% at -6% 50%, rgba(140,178,255,.30), rgba(127,168,255,.19) 16%, rgba(127,168,255,.09) 38%, rgba(127,168,255,.035) 60%, rgba(127,168,255,.012) 76%, transparent 96%); }
