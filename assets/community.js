@@ -161,6 +161,7 @@ window.addEventListener('popstate', () => { if (dlg.open) closeWrite(true); });
 $('cm-compose').addEventListener('submit', async e => {
   e.preventDefault();
   const v = ed.value(), text = v.text; if (!text || text.length > 3000) return;
+  if (!await askRecheck(checkText($('cm-title').value + '\n' + text))) return;
   const btn = $('cm-submit'); btn.disabled = true; btn.textContent = L('올리는 중…', 'Posting…');
   try {
     const title = $('cm-title').value.trim();
@@ -304,6 +305,41 @@ async function loadGrades(uids) {
 }
 const gradeTag = uid => { const g = grades[uid] || 'sprout'; return `<i class="cm-grade g-${g}">${esc(GRADES[g] || g)}</i>`; };
 const hiddenNote = what => `<p class="cm-hidden-note">${what === 'c' ? '운영진이 가린 댓글이에요.' : '운영진이 가린 글이에요.'}</p>`;
+
+/* 올리기 전 살펴보기: 연락처나 거친 표현이 들어 있는 것 같으면 한 번 더 물어봐요. 막지는 않고, 어디에도 기록하지 않아요 */
+const BAD_WORDS = ['씨발', '시발', '씨바', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '개새끼', '개새', '좆', '존나', 'ㅈㄴ', '지랄', 'ㅈㄹ', '미친놈', '미친년', '닥쳐', '꺼져', '죽어라', 'fuck', 'shit'];
+function checkText(text) {
+  const t = String(text || ''), found = [];
+  const phone = /(?:\+?82[\s.\-]?)?0?1[016789][\s.\-]?\d{3,4}[\s.\-]?\d{4}(?!\d)/.test(t) || /(?<!\d)0\d{1,2}[\s.\-]\d{3,4}[\s.\-]\d{4}(?!\d)/.test(t);
+  const mail = /[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(t);
+  const msgr = /(카톡|카카오톡|오픈\s?채팅|텔레그램|라인|인스타|디엠|kakao|telegram)\s*(아이디|id|주소|방|링크)/i.test(t);
+  if (phone || mail || msgr) found.push('contact');
+  const flat = t.toLowerCase().replace(/시발점/g, '').replace(/[\s.,!?~_\-*^'"`·…1]/g, '');
+  if (BAD_WORDS.some(w => flat.includes(w))) found.push('rough');
+  return found;
+}
+function askRecheck(found) {
+  if (!found.length) return Promise.resolve(true);
+  let d = $('cm-recheck');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'cm-recheck'; d.className = 'cm-report'; d.setAttribute('aria-labelledby', 'cm-recheck-h');
+    d.innerHTML = `<form method="dialog" class="cm-report-f">
+      <h3 id="cm-recheck-h">${L('올리기 전에 다시 한번 확인해 주세요', 'Please take one more look before posting')}</h3>
+      <ul class="cm-recheck-list"></ul>
+      <div class="cm-report-btns"><button type="button" class="cm-report-no" data-go>${L('그대로 올리기', 'Post anyway')}</button><button type="button" class="cm-report-ok" data-fix autofocus>${L('고칠게요', 'Let me edit')}</button></div>
+    </form>`;
+    document.body.appendChild(d);
+    d.querySelector('[data-go]').addEventListener('click', () => d.close('go'));
+    d.querySelector('[data-fix]').addEventListener('click', () => d.close('fix'));
+    d.addEventListener('click', e => { if (e.target === d) d.close('fix'); });
+  }
+  const MSG = {
+    contact: L('전화번호·이메일 같은 연락처가 들어 있는 것 같아요. 올리면 모든 회원이 볼 수 있어요.', 'This seems to include contact details such as a phone number or email. Every member will be able to see it.'),
+    rough: L('거친 표현이 들어 있는 것 같아요. 읽는 사람이 상처받지 않을지 한 번만 살펴봐 주세요.', 'This seems to include harsh language. Please check that it won’t hurt someone reading it.')
+  };
+  d.querySelector('.cm-recheck-list').innerHTML = found.map(k => `<li>${esc(MSG[k])}</li>`).join('');
+  return new Promise(res => { d.addEventListener('close', () => res(d.returnValue === 'go'), { once: true }); d.returnValue = ''; d.showModal(); });
+}
 
 const REPORT_WHY = [['욕설·비방', 'Abuse or insults'], ['개인정보 노출', 'Personal information'], ['광고·홍보', 'Ads or spam'], ['위기·자해 관련', 'Crisis or self-harm'], ['기타', 'Other']];
 /* 신고 화면: 사유를 고르고(필요하면 한마디 덧붙여) 보내요. 고른 사유는 신고 내용 맨 앞에 [사유]로 붙어요 */
@@ -481,6 +517,7 @@ $('cm-list').addEventListener('submit', async e => {
   const inp = form.querySelector('.tc-text'); const text = inp.value.trim(); if (!text) return;
   const li = form.closest('.cm-post'); const btn = form.querySelector('.tc-send');
   if (my.verified === false && !my.admin) { window.hwaNeedVerify && window.hwaNeedVerify(); return; }
+  if (!await askRecheck(checkText(text))) { inp.focus(); return; }
   btn.disabled = true;
   try {
     const cid = await HWA.addComment(li.dataset.id, text); inp.value = ''; await loadComments(li);
@@ -516,7 +553,7 @@ function syncFoot() {
   if ($('cm-move-cat').dataset.cats !== CATS.join()) { $('cm-move-cat').innerHTML = `<option value="">${esc(L('옮길 주제', 'Move to'))}</option>` + CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(''); $('cm-move-cat').dataset.cats = CATS.join(); }
   $('cm-sel-move').disabled = !n || !$('cm-move-cat').value; $('cm-sel-del').disabled = !n; $('cm-sel-report').disabled = !n;
   info.hidden = !n || viewing;
-  info.innerHTML = n ? `${esc(L(`${n}개 골랐어요`, `${n} selected`))} <button type="button" class="cm-sel-clear" id="cm-sel-clear">${esc(L('선택 풀기', 'Clear'))}</button>` : '';
+  info.innerHTML = n ? `${esc(L(`${n}개 골랐어요`, `${n} selected`))} <button type="button" class="cm-sel-clear" id="cm-sel-clear" aria-label="${esc(L('선택 풀기', 'Clear selection'))}" title="${esc(L('선택 풀기', 'Clear selection'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : '';
 }
 $('cm-move-cat').addEventListener('change', syncFoot);
 $('cm-sel-info').addEventListener('click', e => { if (e.target.closest('#cm-sel-clear')) { pick.clear(); renderList(); } });

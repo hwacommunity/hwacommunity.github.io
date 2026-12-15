@@ -3713,4 +3713,13 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .cm-report { margin: auto; }
 /* 목록 아래 버튼 줄: 좁은 화면에선 줄을 바꿔요. '선택 풀기'는 글자 버튼 */
 .cm-foot-btns { flex-wrap: wrap; justify-content: flex-end; }
-.cm-sel-clear { border: none; background: none; padding: 0 0 0 .5rem; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cm-sel-info { display: flex; align-items: center; gap: .3rem; }
+.cm-sel-clear { display: grid; place-items: center; width: 32px; height: 32px; border: none; border-radius: 8px; background: none; color: var(--mute); cursor: pointer; }
+.cm-sel-clear:hover { background: var(--soft); color: var(--ink); }
+.cm-sel-clear svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.cm-sel-info[hidden] { display: none; }
+/* 버튼 순서: 이동 → 신고 → 삭제 → 글쓰기 */
+.cm-foot-btns .cm-admin:not([hidden]) { display: contents; }
+.cm-foot-btns #cm-move-cat { order: 1; } .cm-foot-btns #cm-sel-move { order: 2; } .cm-foot-btns #cm-sel-report { order: 3; } .cm-foot-btns #cm-sel-del { order: 4; } .cm-foot-btns #cm-write-open2 { order: 5; }
+.cm-recheck-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+.cm-recheck-list li { font-size: .95rem; line-height: 1.6; color: var(--ink); background: var(--place); border: 1px solid var(--place-line); border-radius: 12px; padding: .75rem .9rem; }
