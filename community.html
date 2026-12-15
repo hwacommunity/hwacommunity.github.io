@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=a0985c2c">
+<link rel="stylesheet" href="assets/site.css?v=d53d3671">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -141,8 +141,15 @@
             </form>
           </dialog>
 
-          <div class="cm-filter" role="tablist" aria-label="주제별 보기" id="cm-filter"></div>
+          <div class="cm-bar">
+            <div class="cm-filter" role="tablist" aria-label="주제별 보기" id="cm-filter"></div>
+            <form class="cm-search" id="cm-search" role="search" autocomplete="off">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+              <input type="search" id="cm-q" maxlength="40" placeholder="글 검색" aria-label="글 검색">
+            </form>
+          </div>
           <ul class="cm-list" id="cm-list" aria-live="polite"></ul>
+          <nav class="cm-pages" id="cm-pages" aria-label="페이지" hidden></nav>
         </div>
       </div>
 
@@ -192,12 +199,12 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=f18f67a7"></script>
+<script src="assets/i18n-en.js?v=9b9c5483"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=f0a6ae1f"></script>
 <script src="assets/motion.js?v=885e7744"></script>
 <script src="assets/site.js?v=9dc67742"></script>
-<script type="module" src="assets/community.js?v=827e7d46"></script>
+<script type="module" src="assets/community.js?v=6b1c4b9e"></script>
 </body>
 </html>

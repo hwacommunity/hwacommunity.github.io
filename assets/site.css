@@ -3502,5 +3502,28 @@ html.cm-writing { overflow: hidden; }
   .cm-write-foot .cm-write-tip { order: 3; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .cm-card-img img, .cm-card-t { transition: none; } .cm-card:hover .cm-card-img img { transform: none; } }
-.cm-filter + .cm-list { border-top: none; }
+.cm-bar + .cm-list { border-top: none; }
 .cm-write-col:has(.cm-write-img:not([hidden])) .cm-body { flex: none; min-height: 7rem; }
+
+/* 커뮤니티: 탭 오른쪽 검색, 목록 아래 쪽 번호 */
+.cm-bar { display: flex; align-items: center; gap: 1.5rem; margin: 2.2rem 0 0; border-bottom: 1px solid var(--hair); }
+.cm-bar .cm-filter { flex: 1; min-width: 0; margin: 0; border-bottom: none; }
+.cm-search { flex: none; display: flex; align-items: center; gap: .45rem; width: 220px; margin-bottom: .6rem; padding: 0 .8rem; height: 40px; border-radius: 10px; background: var(--soft); color: var(--mute); transition: box-shadow .2s; }
+.cm-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.cm-search svg { flex: none; width: 17px; height: 17px; }
+.cm-search input { flex: 1; min-width: 0; border: none; background: none; outline: none; font: inherit; font-size: .92rem; color: var(--ink); }
+.cm-search input::placeholder { color: var(--mute); }
+.cm-search input::-webkit-search-cancel-button { cursor: pointer; }
+.cm-pages { display: flex; justify-content: center; align-items: center; gap: .35rem; margin: 2.4rem 0 0; }
+.cm-pages[hidden] { display: none; }
+.cm-pg { min-width: 44px; height: 44px; padding: 0 .4rem; border: none; border-radius: 12px; background: none; font: inherit; font-size: 1.02rem; font-weight: 500; color: var(--body); font-feature-settings: "tnum"; cursor: pointer; transition: background-color .15s, color .15s; }
+.cm-pg:hover:not(:disabled) { background: var(--soft); color: var(--ink); }
+.cm-pg.on { background: var(--soft); color: var(--ink); font-weight: 700; }
+.cm-pg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cm-pg-arr svg { width: 18px; height: 18px; vertical-align: middle; }
+.cm-pg-arr:disabled { opacity: .3; cursor: default; }
+@media (max-width: 640px) {
+  .cm-bar { flex-direction: column; align-items: stretch; gap: .8rem; margin-top: 1.6rem; }
+  .cm-search { order: -1; width: auto; margin: 0; }
+  .cm-pg { min-width: 40px; height: 40px; }
+}

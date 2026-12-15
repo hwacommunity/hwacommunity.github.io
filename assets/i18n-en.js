@@ -968,4 +968,6 @@ window.HWA_EN = {
   '사진 빼기': 'Remove photo',
   '첨부한 사진 미리보기': 'Preview of attached photo',
   '얼굴·학교·사는 곳처럼 나를 알아볼 수 있는 내용은 글에도 사진에도 담지 않아요.': 'Leave out anything that could identify you—your face, school or where you live—in both text and photos.',
+  '글 검색': 'Search posts',
+  '페이지': 'Pages',
 };

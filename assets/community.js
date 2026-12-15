@@ -58,7 +58,7 @@ function renderCats() {
     `<button type="button" role="tab" aria-selected="${c === filter}" class="cm-tab${c === filter ? ' on' : ''}" data-filter="${c}">${c}</button>`).join('');
 }
 $('cm-compose-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { composeCat = b.dataset.cat; renderCats(); } });
-$('cm-filter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; renderCats(); renderList(); } });
+$('cm-filter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; page = 1; renderCats(); renderList(); } });
 
 /* ── 글쓰기 (몰입형 전체 화면) ── */
 const body = $('cm-body'), dlg = $('cm-write'), DRAFT = 'hwa-cm-draft';
@@ -151,6 +151,7 @@ $('cm-compose').addEventListener('submit', async e => {
     closeWrite();
     window.hwaCare && window.hwaCare('post', pid, title + ' ' + text);
     if (filter !== '전체' && filter !== composeCat) { filter = '전체'; renderCats(); }
+    page = 1; q = ''; $('cm-q').value = '';
     await load();
     toast(L('글을 올렸어요.', 'Posted.'));
   } catch (err) { fail(err); }
@@ -205,17 +206,45 @@ function postHTML(p) {
     </div>`}
   </li>`;
 }
+const PER = 10;
+let q = '', page = 1;
+function visible() {
+  const k = q.trim().toLowerCase();
+  return posts.filter(p => (filter === '전체' || p.category === filter)
+    && (!k || [p.title, p.body, p.nickname].some(v => (v || '').toLowerCase().includes(k)) && !(p.hidden && !staff())));
+}
 function renderList() {
-  const list = $('cm-list');
-  const shown = filter === '전체' ? posts : posts.filter(p => p.category === filter);
+  const list = $('cm-list'), nav = $('cm-pages');
+  const shown = visible();
+  nav.hidden = true;
   if (loading && !posts.length) { list.innerHTML = '<li class="cm-empty">불러오는 중…</li>'; return; }
   if (!shown.length) {
-    list.innerHTML = `<li class="cm-empty"><strong>${window.hwaLang === 'en' ? 'No posts yet.' : `아직 ${filter === '전체' ? '' : `'${esc(filter)}' `}글이 없어요.`}</strong><span>첫 이야기를 남겨 주세요. 짧아도 괜찮아요.</span></li>`;
+    list.innerHTML = q.trim()
+      ? `<li class="cm-empty"><strong>${esc(L(`'${q.trim()}'에 맞는 글이 없어요.`, `No posts match '${q.trim()}'.`))}</strong><span>${L('다른 낱말로 찾아보세요.', 'Try another word.')}</span></li>`
+      : `<li class="cm-empty"><strong>${window.hwaLang === 'en' ? 'No posts yet.' : `아직 ${filter === '전체' ? '' : `'${esc(filter)}' `}글이 없어요.`}</strong><span>첫 이야기를 남겨 주세요. 짧아도 괜찮아요.</span></li>`;
     return;
   }
-  list.innerHTML = shown.map(postHTML).join('');
+  const last = Math.max(1, Math.ceil(shown.length / PER)); page = Math.min(Math.max(1, page), last);
+  list.innerHTML = shown.slice((page - 1) * PER, page * PER).map(postHTML).join('');
   openComments.forEach(id => { const li = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if (li && li.querySelector('.cm-comments')) loadComments(li); });
+  if (last > 1) {
+    const from = Math.max(1, Math.min(page - 2, last - 4)), to = Math.min(last, from + 4);
+    const arrow = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    let h = `<button type="button" class="cm-pg cm-pg-arr" data-page="${page - 1}" aria-label="${L('이전 페이지', 'Previous page')}"${page === 1 ? ' disabled' : ''}>${arrow('m14.5 6-6 6 6 6')}</button>`;
+    for (let i = from; i <= to; i++) h += `<button type="button" class="cm-pg${i === page ? ' on' : ''}" data-page="${i}"${i === page ? ' aria-current="page"' : ''}>${i}</button>`;
+    h += `<button type="button" class="cm-pg cm-pg-arr" data-page="${page + 1}" aria-label="${L('다음 페이지', 'Next page')}"${page === last ? ' disabled' : ''}>${arrow('m9.5 6 6 6-6 6')}</button>`;
+    nav.innerHTML = h; nav.hidden = false;
+  }
 }
+$('cm-pages').addEventListener('click', e => {
+  const b = e.target.closest('[data-page]'); if (!b || b.disabled) return;
+  page = +b.dataset.page; renderList();
+  const top = $('cm-filter').closest('.cm-bar').getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64) - 16;
+  scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+let qt;
+$('cm-q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { q = $('cm-q').value; page = 1; renderList(); }, 180); });
+$('cm-search').addEventListener('submit', e => { e.preventDefault(); clearTimeout(qt); q = $('cm-q').value; page = 1; renderList(); });
 async function load() {
   loading = true; renderList();
   try {
@@ -228,7 +257,7 @@ async function load() {
   if (deepPost) {
     const id = deepPost; deepPost = '';
     if (posts.some(p => p.id === id)) {
-      filter = '전체'; renderCats(); openComments.add(id); renderList();
+      filter = '전체'; q = ''; $('cm-q').value = ''; page = Math.floor(posts.findIndex(p => p.id === id) / PER) + 1; renderCats(); openComments.add(id); renderList();
       focusId = id; renderList();
       const el = $('cm-list').querySelector(`[data-id="${CSS.escape(id)}"]`);
       if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
