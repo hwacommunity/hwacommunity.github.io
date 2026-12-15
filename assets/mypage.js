@@ -62,7 +62,8 @@ async function load() {
     const t = $('mp-vf'), a = $('mp-vf-link');
     if (!p) { t.textContent = L('아직 본인 확인을 하지 않았어요. 마치면 글과 댓글을 쓸 수 있어요.', 'Not verified yet. Verify to post and comment.'); a.textContent = L('본인 확인하기', 'Verify now'); return; }
     const em = p.emergency ? L(' · 비상연락처 있음', ' · emergency contact saved') : '';
-    t.textContent = `${p.realName} · ${window.hwaPhoneFmt ? window.hwaPhoneFmt(p.phone) : p.phone}${em}${p.region ? ' · ' + p.region : ''}`;
+    const cc = p.crisisConsent === true ? L(' · 안전 알림 동의', ' · safety alerts on') : '';
+    t.textContent = `${p.realName} · ${window.hwaPhoneFmt ? window.hwaPhoneFmt(p.phone) : p.phone}${em}${p.region ? ' · ' + p.region : ''}${cc}`;
     a.textContent = L('고치기', 'Edit');
   }).catch(e => { console.warn(e); $('mp-vf').textContent = L('불러오지 못했어요.', 'Could not load.'); });
   HWA.loadContent('press').then(list => { (list || []).forEach(x => { pressTitles[x.id] = x.title; }); drawList(); }).catch(() => {});

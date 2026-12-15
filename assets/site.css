@@ -3285,6 +3285,9 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .vf-terms dl div { display: grid; grid-template-columns: 5.5rem 1fr; gap: .5rem; }
 .vf-terms dt { font-weight: 600; color: var(--ink); }
 .vf-terms dd { margin: 0; line-height: 1.55; }
+.vf-terms > p { margin: .4rem 0 .2rem; line-height: 1.55; }
+.vf-terms a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.vf-opt .vf-chk { font-size: .86rem; padding-top: .45rem; }
 .vf-note { margin: 0 0 .6rem; padding: .85rem 1rem; border-radius: 10px; background: #F5F8EC; color: var(--ink); font-size: .84rem; line-height: 1.6; }
 .vf-gate { text-align: center; }
 .vf-gate p { margin: 0 0 1rem; color: var(--mute); }

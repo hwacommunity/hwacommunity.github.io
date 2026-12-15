@@ -377,6 +377,7 @@
         <div><dt>휴대폰</dt><dd><a href="tel:${esc(tel(p.phone))}">${esc(phoneTxt(p.phone))}</a> <small>문자 인증</small></dd></div>
         <div><dt>비상연락처</dt><dd>${em ? `${esc(em.name || '')}${em.relation ? ` (${esc(em.relation)})` : ''} <a href="tel:${esc(tel(em.phone))}">${esc(phoneTxt(em.phone))}</a>` : '<span class="ad-mute">없음</span>'}</dd></div>
         <div><dt>사는 지역</dt><dd>${p.region ? esc(p.region) : '<span class="ad-mute">없음</span>'}</dd></div>
+        <div><dt>안전 알림</dt><dd>${p.crisisConsent === true ? '동의' : '<span class="ad-mute">동의 안 함</span>'}</dd></div>
         <div><dt>동의</dt><dd>${fmt(p.consentAt)} · ${esc(p.consentVer || '')}</dd></div></dl>`;
     } catch (e) { fail(e); box.innerHTML = '<p class="ad-empty">불러오지 못했어요.</p>'; }
   }
@@ -393,7 +394,7 @@
       const show = list.filter(x => st === 'all' || (st === 'new' ? x.status !== 'done' : x.status === 'done'));
       const chip = (v, t) => `<button type="button" class="ad-chip${st === v ? ' on' : ''}" data-s="${v}">${t}</button>`;
       panel().innerHTML = `${head('안전 알림', 'help.html', '도움 받을 곳')}
-        <p class="ad-note">자살·자해 같은 위기 표현이 들어간 글·댓글이 올라오면 여기에 모여요. 쓴 회원에게는 상담 전화 안내가 바로 보였어요. 원문을 읽고 상황을 살펴 주세요.<br><b>생명이 급박하게 위험해 보이면 먼저 112·119에 알리고</b>, 그다음 본인이나 비상연락처로 연락해 주세요. 표현만 겹친 글(예: 자살예방 안내)이면 '처리 완료'로 넘기면 돼요.</p>
+        <p class="ad-note">안전 알림(민감정보)에 따로 동의한 회원이 자살·자해 같은 위기 표현이 들어간 글·댓글을 올리면 여기에 모여요. 동의하지 않은 회원은 기록이 남지 않고, 상담 전화 안내만 화면에 보여요. 처리 완료한 기록은 1년이 지나면 이 화면을 열 때 지워져요. 원문을 읽고 상황을 살펴 주세요.<br><b>생명이 급박하게 위험해 보이면 먼저 112·119에 알리고</b>, 그다음 본인이나 비상연락처로 연락해 주세요. 표현만 겹친 글(예: 자살예방 안내)이면 '처리 완료'로 넘기면 돼요.</p>
         <div class="ad-chips">${chip('new', '새 알림')}${chip('done', '처리 완료')}${chip('all', '모두')}</div>
         ${show.length ? `<ul class="ad-inq">${show.map(x => `<li class="${x.status === 'done' ? 'done' : ''}" data-aid="${esc(x.id)}">
           <div class="ad-inq-top"><span class="ad-tag warn">${KIND[x.kind] || '글'}</span><b>${esc(N[x.uid] || '(알 수 없음)')} 님</b><small>${fmt(x.createdAt)}</small></div>

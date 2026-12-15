@@ -137,7 +137,8 @@ window.hwaIsVerified = async function () {
 };
 
 /* 위기 신호 살피기: 글·댓글에 아래 표현이 있으면 쓴 사람에게 도움 받을 곳을 알려 주고,
-   운영진에게 '안전 알림'을 남겨요(글 내용은 옮기지 않고, 어디에 쓴 글인지만 남겨요). */
+   안전 알림(민감정보) 별도 동의를 한 회원이면 운영진에게 '안전 알림'을 남겨요
+   (글 내용은 옮기지 않고, 어디에 쓴 글인지만 남겨요). 동의하지 않았으면 안내 창만 보여요. */
 (function () {
   var WORDS = ['죽고싶', '죽고만싶', '자살', '극단적선택', '극단선택', '사라지고싶', '없어지고싶', '살기싫', '살고싶지않', '목숨을끊', '목숨끊', '유서를쓰', '유서를썼', '유서써', '유서쓰', '자해', '손목을긋', '손목긋', '뛰어내리', '생을마감', '삶을끝내', '다끝내고싶', '죽어버리', '죽어야겠', '수면제를모', '번개탄'];
   window.hwaCrisisWords = function (text) {
@@ -158,9 +159,8 @@ window.hwaIsVerified = async function () {
   window.hwaCare = function (kind, ref, text) {
     var w = window.hwaCrisisWords(text);
     if (!w.length || !ref) return false;
-    window.HWA.ready.then(function (H) { return H.reportCrisis && H.reportCrisis(kind, String(ref).slice(0, 200), w.slice(0, 10)); }).catch(function (e) { console.warn(e); });
     var line = function (num, tel, name, desc) { return '<li><a href="tel:' + tel + '"><b>' + num + '</b><span><strong>' + name + '</strong>' + desc + '</span></a></li>'; };
-    dialog('care-crisis',
+    var d = dialog('care-crisis',
       '<h2>' + L('많이 힘든 하루였나 봐요', 'It sounds like today has been really hard') + '</h2>' +
       '<p>' + L('혼자 견디지 않아도 돼요. 지금 바로 이야기할 수 있는 곳이 있어요.', 'You don\'t have to carry this alone. You can talk to someone right now.') + '</p>' +
       '<ul class="care-lines">' +
@@ -169,8 +169,17 @@ window.hwaIsVerified = async function () {
         line('1388', '1388', L('청소년 상담', 'Youth counselling'), L('24시간, 만 24세 이하', '24 hours, ages 24 and under')) +
       '</ul>' +
       '<p class="care-urgent">' + L('지금 위험하거나 다쳤다면 112 또는 119에 바로 연락하세요.', 'If you are in danger or hurt right now, call 112 or 119.') + '</p>' +
-      '<p class="care-staff">' + L('운영진도 이 글을 살펴보고, 필요하면 연락드릴게요.', 'Our team will also look at this and may reach out to you.') + '</p>' +
+      '<p class="care-staff" hidden>' + L('동의하신 대로 운영진도 이 글을 살펴보고, 필요하면 연락드릴게요.', 'As you agreed, our team will also look at this and may reach out to you.') + '</p>' +
       '<div class="care-act"><a href="help.html">' + L('도움 받을 곳 더 보기', 'More places to get help') + '</a><button type="button" class="form-submit" data-close autofocus>' + L('닫기', 'Close') + '</button></div>');
+    // 안전 알림 동의를 한 회원만 기록을 남기고, 운영진 안내 문장을 보여요
+    window.HWA.ready.then(function (H) {
+      if (!H.myPrivate || !H.reportCrisis) return;
+      return H.myPrivate().then(function (p) {
+        if (!p || p.crisisConsent !== true) return;
+        var st = d.querySelector('.care-staff'); if (st) st.hidden = false;
+        return H.reportCrisis(kind, String(ref).slice(0, 200), w.slice(0, 10));
+      });
+    }).catch(function (e) { console.warn(e); });
     return true;
   };
   // 본인 확인을 안 한 회원이 글·댓글을 쓰려 할 때

@@ -5,6 +5,8 @@
  */
 const FB_VER = '11.10.0';
 const CATEGORIES = ['일상', '고민', '응원', '정보'];
+// 안전 알림 기록 보관 기간: 처리를 마친 뒤 1년 (개인정보 처리방침과 같아야 해요)
+const ALERT_KEEP_MS = 365 * 24 * 60 * 60 * 1000;
 
 const listeners = new Set();
 const HWA = {
@@ -71,8 +73,10 @@ function demoBackend() {
       const me = need(); const all = read('hwa-demo-private', {}); const phone = demoPhone || (all[me.uid] || {}).phone;
       if (!phone) throw err('permission-denied');
       all[me.uid] = { ...data, phone, consentAt: Date.now() }; write('hwa-demo-private', all); HWA.verified = true; HWA.verifiedUid = me.uid;
+      // 안전 알림 동의를 하지 않았거나 철회했으면 그동안의 기록을 지워요
+      if (!data.crisisConsent) write('hwa-demo-alerts', read('hwa-demo-alerts', []).filter(x => x.uid !== me.uid));
     },
-    async reportCrisis(kind, ref, words) { const me = need(); const a = read('hwa-demo-alerts', []); a.unshift({ id: uidGen(), uid: me.uid, kind, ref, words, status: 'new', createdAt: Date.now() }); write('hwa-demo-alerts', a); },
+    async reportCrisis(kind, ref, words) { const me = need(); if (!(read('hwa-demo-private', {})[me.uid] || {}).crisisConsent) return; const a = read('hwa-demo-alerts', []); a.unshift({ id: uidGen(), uid: me.uid, kind, ref, words, status: 'new', createdAt: Date.now() }); write('hwa-demo-alerts', a); },
     async listPosts() { need(); return posts().sort((a, b) => b.createdAt - a.createdAt); },
     async addPost({ category, title, body }) {
       const me = need(); const p = posts();
@@ -152,8 +156,13 @@ function demoBackend() {
       async commentsBy(uid) { return posts().flatMap(p => p.comments.filter(c => c.uid === uid).map(c => ({ ...c, postId: p.id }))); },
       async reports() { return read('hwa-demo-reports', []); },
       async privateOf(uid) { return read('hwa-demo-private', {})[uid] || null; },
-      async alerts() { return read('hwa-demo-alerts', []); },
-      async setAlertStatus(id, status) { const a = read('hwa-demo-alerts', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-alerts', a); },
+      async alerts() {
+        // 처리를 마친 뒤 보관 기간(1년)이 지난 기록은 지워요
+        const cut = Date.now() - ALERT_KEEP_MS, a = read('hwa-demo-alerts', []);
+        const keep = a.filter(x => !(x.status === 'done' && (x.doneAt || x.createdAt) < cut)); if (keep.length !== a.length) write('hwa-demo-alerts', keep);
+        return keep;
+      },
+      async setAlertStatus(id, status) { const a = read('hwa-demo-alerts', []); const x = a.find(x => x.id === id); if (x) { x.status = status; x.doneAt = status === 'done' ? Date.now() : null; } write('hwa-demo-alerts', a); },
       async deleteAlert(id) { write('hwa-demo-alerts', read('hwa-demo-alerts', []).filter(x => x.id !== id)); },
       async setReportStatus(id, status) { const a = read('hwa-demo-reports', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-reports', a); },
       async deleteReport(id) { write('hwa-demo-reports', read('hwa-demo-reports', []).filter(x => x.id !== id)); },
@@ -304,9 +313,18 @@ async function firebaseBackend(config) {
       const me = need(); await auth.currentUser.getIdToken(true);
       await F.setDoc(F.doc(db, 'private', me.uid), { ...data, phone: auth.currentUser.phoneNumber || '', consentAt: F.serverTimestamp() });
       HWA.verified = true; HWA.verifiedUid = me.uid;
+      // 안전 알림 동의를 하지 않았거나 철회했으면 그동안의 기록을 지워요
+      if (!data.crisisConsent) {
+        try {
+          const s = await F.getDocs(F.query(F.collection(db, 'alerts'), F.where('uid', '==', me.uid), F.limit(200)));
+          await Promise.all(s.docs.map(d => F.deleteDoc(d.ref)));
+        } catch (e) { console.warn('alerts cleanup', e); }
+      }
     },
     async reportCrisis(kind, ref, words) {
       const me = need();
+      // 안전 알림(민감정보) 별도 동의를 한 회원만 기록을 남겨요
+      const p = await F.getDoc(F.doc(db, 'private', me.uid)); if (!p.exists() || p.data().crisisConsent !== true) return;
       await F.addDoc(F.collection(db, 'alerts'), { uid: me.uid, kind, ref, words, status: 'new', createdAt: F.serverTimestamp() });
     },
     async resetPassword() { const u = auth.currentUser; if (!u || !u.email) throw Object.assign(new Error('auth/no-email'), { code: 'auth/no-email' }); await A.sendPasswordResetEmail(auth, u.email); },
@@ -532,9 +550,13 @@ async function firebaseBackend(config) {
       async privateOf(uid) { const d = await F.getDoc(F.doc(db, 'private', uid)); return d.exists() ? { ...d.data(), consentAt: toMs(d.data().consentAt) } : null; },
       async alerts() {
         const s = await F.getDocs(F.query(F.collection(db, 'alerts'), F.orderBy('createdAt', 'desc'), F.limit(300)));
-        return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
+        const all = s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt), doneAt: d.data().doneAt ? toMs(d.data().doneAt) : 0 }));
+        // 처리를 마친 뒤 보관 기간(1년)이 지난 기록은 지워요
+        const cut = Date.now() - ALERT_KEEP_MS, old = all.filter(x => x.status === 'done' && (x.doneAt || x.createdAt) < cut);
+        if (old.length) await Promise.all(old.map(x => F.deleteDoc(F.doc(db, 'alerts', x.id)).catch(e => console.warn(e))));
+        return all.filter(x => !old.includes(x));
       },
-      async setAlertStatus(id, status) { await F.updateDoc(F.doc(db, 'alerts', id), { status }); },
+      async setAlertStatus(id, status) { await F.updateDoc(F.doc(db, 'alerts', id), { status, doneAt: status === 'done' ? F.serverTimestamp() : null }); },
       async deleteAlert(id) { await F.deleteDoc(F.doc(db, 'alerts', id)); },
       async inquiries() {
         const s = await F.getDocs(F.query(F.collection(db, 'inquiries'), F.orderBy('createdAt', 'desc'), F.limit(300)));
