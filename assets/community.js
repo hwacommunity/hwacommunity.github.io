@@ -60,28 +60,70 @@ function renderCats() {
 $('cm-compose-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { composeCat = b.dataset.cat; renderCats(); } });
 $('cm-filter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; renderCats(); renderList(); } });
 
-/* ── 글쓰기 ── */
-const body = $('cm-body');
+/* ── 글쓰기 (몰입형 전체 화면) ── */
+const body = $('cm-body'), dlg = $('cm-write'), DRAFT = 'hwa-cm-draft';
+function saveDraft() {
+  try {
+    const d = { cat: composeCat, title: $('cm-title').value, body: body.value };
+    if (d.title.trim() || d.body.trim()) sessionStorage.setItem(DRAFT, JSON.stringify(d)); else sessionStorage.removeItem(DRAFT);
+  } catch (e) {}
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (!d) return;
+    if (!body.value && d.body) body.value = d.body;
+    if (!$('cm-title').value && d.title) $('cm-title').value = d.title;
+    if (d.cat && CATS.includes(d.cat)) { composeCat = d.cat; renderCats(); }
+  } catch (e) {}
+}
 function syncCompose() {
   $('cm-count').textContent = `${body.value.length} / 3000`;
   $('cm-submit').disabled = !body.value.trim();
-  body.style.height = 'auto'; body.style.height = Math.min(body.scrollHeight, 360) + 'px';
 }
-body.addEventListener('input', syncCompose);
+body.addEventListener('input', () => { syncCompose(); saveDraft(); });
+$('cm-title').addEventListener('input', saveDraft);
+$('cm-compose-cats').addEventListener('click', saveDraft);
+$('cm-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); body.focus(); } });
+body.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('cm-compose').requestSubmit(); } });
+
+let pushed = false;
+function openWrite() {
+  if (dlg.open) return;
+  loadDraft(); syncCompose();
+  dlg.showModal(); document.documentElement.classList.add('cm-writing');
+  try { history.pushState({ cmWrite: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+  requestAnimationFrame(() => { body.focus(); body.setSelectionRange(body.value.length, body.value.length); });
+}
+function closeWrite(fromPop) {
+  if (!dlg.open) return;
+  dlg.close(); document.documentElement.classList.remove('cm-writing');
+  if (pushed && !fromPop) { pushed = false; history.back(); } else pushed = false;
+  const n = body.value.trim() || $('cm-title').value.trim();
+  if (n) toast(L('쓰던 글은 이 창을 닫기 전까지 남아 있어요.', 'Your draft stays until you close this tab.'));
+  $('cm-write-open').focus();
+}
+$('cm-write-open').addEventListener('click', openWrite);
+$('cm-write-x').addEventListener('click', () => closeWrite());
+dlg.addEventListener('cancel', e => { e.preventDefault(); closeWrite(); });
+dlg.addEventListener('click', e => { if (e.target === dlg) closeWrite(); });
+window.addEventListener('popstate', () => { if (dlg.open) closeWrite(true); });
+
 $('cm-compose').addEventListener('submit', async e => {
   e.preventDefault();
   const text = body.value.trim(); if (!text) return;
-  const btn = $('cm-submit'); btn.disabled = true; btn.textContent = '올리는 중…';
+  const btn = $('cm-submit'); btn.disabled = true; btn.textContent = L('올리는 중…', 'Posting…');
   try {
     const title = $('cm-title').value.trim();
     const pid = await HWA.addPost({ category: composeCat, title, body: text });
     body.value = ''; $('cm-title').value = ''; syncCompose();
+    try { sessionStorage.removeItem(DRAFT); } catch (x) {}
+    closeWrite();
     window.hwaCare && window.hwaCare('post', pid, title + ' ' + text);
     if (filter !== '전체' && filter !== composeCat) { filter = '전체'; renderCats(); }
     await load();
-    toast('글을 올렸어요.');
+    toast(L('글을 올렸어요.', 'Posted.'));
   } catch (err) { fail(err); }
-  finally { btn.textContent = '올리기'; syncCompose(); }
+  finally { btn.textContent = L('올리기', 'Post'); syncCompose(); }
 });
 
 /* ── 목록 ── */
@@ -266,7 +308,7 @@ $('cm-list').addEventListener('keydown', e => {
 });
 
 function applyGate() {
-  const gate = $('cm-gate'), form = $('cm-compose');
+  const gate = $('cm-gate'), form = $('cm-write-open');
   const gn = g => window.hwaT ? window.hwaT(GRADES[g]) : GRADES[g];
   const needV = my.verified === false && !my.admin;
   const msg = my.suspended ? L('활동이 정지된 계정이에요. 글과 댓글을 쓸 수 없어요. 궁금한 점은 문의하기로 남겨 주세요.', 'Your account is suspended. You can’t write posts or comments. Please reach us via Contact if you have questions.')
@@ -287,7 +329,8 @@ function applyUser(u) {
   if (u) {
     $('cm-me-nick').textContent = u.nickname;
     $('cm-me-avatar').textContent = (u.nickname || '?').trim().split(' ').pop().charAt(0);
-    $('cm-compose').hidden = true; $('cm-gate').hidden = true;
+    $('cm-write-open').hidden = true; $('cm-gate').hidden = true;
+    const wa = $('cm-write-av'); if (wa) wa.innerHTML = av(u.uid, 'cm-av');
     renderCats(); syncCompose(); load();
     Promise.all([HWA.myMember(), HWA.loadBoard(), HWA.loadGrades(), HWA.isAdmin ? HWA.isAdmin().catch(() => false) : false, window.hwaIsVerified ? window.hwaIsVerified() : true]).then(([m, cats, g, admin, ok]) => {
       my = { ...m, admin: !!admin, verified: !!ok }; GRADES = g; grades[u.uid] = m.grade;

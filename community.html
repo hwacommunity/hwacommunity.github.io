@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=4bd43750">
+<link rel="stylesheet" href="assets/site.css?v=5f4b5cfa">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -120,15 +120,32 @@
             <b>우리의 약속</b>
             <span>판단하지 않아요</span><span>알아볼 수 있는 정보는 적지 않아요</span><span>조언보다 공감을 먼저 해요</span>
           </aside>
-          <form class="cm-compose" id="cm-compose" autocomplete="off">
-            <div class="cm-cats" role="radiogroup" aria-label="글 주제" id="cm-compose-cats"></div>
-            <input class="cm-title" id="cm-title" type="text" maxlength="80" placeholder="제목 (선택)">
-            <textarea class="cm-body" id="cm-body" maxlength="3000" rows="3" placeholder="오늘 어떤 하루였나요? 편하게 남겨 주세요."></textarea>
-            <div class="cm-compose-foot">
-              <span class="cm-count" id="cm-count">0 / 3000</span>
-              <button class="btn-primary" id="cm-submit" type="submit" disabled>올리기</button>
-            </div>
-          </form>
+          <button class="cm-write-open" id="cm-write-open" type="button" aria-haspopup="dialog">
+            <span class="cm-write-av" id="cm-write-av" aria-hidden="true"></span>
+            <span class="cm-write-ph">오늘 어떤 하루였나요? 편하게 남겨 주세요.</span>
+            <span class="cm-write-go">글쓰기</span>
+          </button>
+
+          <dialog class="cm-write" id="cm-write" aria-labelledby="cm-write-h">
+            <form class="cm-compose" id="cm-compose" autocomplete="off">
+              <header class="cm-write-bar">
+                <button class="cm-write-x" id="cm-write-x" type="button">닫기</button>
+                <h2 id="cm-write-h">글쓰기</h2>
+                <button class="cm-write-send" id="cm-submit" type="submit" disabled>올리기</button>
+              </header>
+              <div class="cm-write-scroll">
+                <div class="cm-write-col">
+                  <div class="cm-cats" role="radiogroup" aria-label="글 주제" id="cm-compose-cats"></div>
+                  <input class="cm-title" id="cm-title" type="text" maxlength="80" placeholder="제목 (선택)" aria-label="제목 (선택)">
+                  <textarea class="cm-body" id="cm-body" maxlength="3000" placeholder="오늘 어떤 하루였나요? 편하게 남겨 주세요." aria-label="내용"></textarea>
+                </div>
+              </div>
+              <footer class="cm-write-foot">
+                <p class="cm-write-tip">실명·학교·사는 곳처럼 나를 알아볼 수 있는 정보는 적지 않아요.</p>
+                <span class="cm-count" id="cm-count">0 / 3000</span>
+              </footer>
+            </form>
+          </dialog>
 
           <div class="cm-filter" role="tablist" aria-label="주제별 보기" id="cm-filter"></div>
           <ul class="cm-list" id="cm-list" aria-live="polite"></ul>
@@ -181,12 +198,12 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=363b5a75"></script>
+<script src="assets/i18n-en.js?v=5d978665"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=09cee4c3"></script>
 <script src="assets/motion.js?v=885e7744"></script>
 <script src="assets/site.js?v=9dc67742"></script>
-<script type="module" src="assets/community.js?v=1d7c7d51"></script>
+<script type="module" src="assets/community.js?v=903036a0"></script>
 </body>
 </html>

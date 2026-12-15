@@ -960,4 +960,8 @@ window.HWA_EN = {
 "판단하지 않아요": "We don't judge",
 "알아볼 수 있는 정보는 적지 않아요": "No identifying details",
 "조언보다 공감을 먼저 해요": "Empathy before advice",
+  '글쓰기': 'Write',
+  '닫기': 'Close',
+  '내용': 'Content',
+  '실명·학교·사는 곳처럼 나를 알아볼 수 있는 정보는 적지 않아요.': 'Leave out anything that could identify you, like your real name, school or where you live.',
 };
