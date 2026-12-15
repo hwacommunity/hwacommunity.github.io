@@ -1,8 +1,8 @@
-/* 커뮤니티 머리글 'Community' 앞의 점을 3D 말풍선 아이콘으로 바꿔요.
+/* 커뮤니티 제목 앞에 3D 말풍선 아이콘을 놓아요.
    은빛·흰색 바탕에 파란 반사가 흐르는 말풍선이 풍선처럼 부풀다가 톡 터지고, 다시 부풀기를 되풀이해요.
-   WebGL을 못 쓰면 원래 점이 그대로 보이고, '동작 줄이기'면 다 부푼 한 장만 그려요. */
+   WebGL을 못 쓰면 아이콘 없이 제목만 보이고, '동작 줄이기'면 다 부푼 한 장만 그려요. */
 (function () {
-  var label = document.querySelector('.cm-head .section-label');
+  var label = document.querySelector('.cm-head .section-title');
   if (!label || !window.hwaGL) return;
   var FRAG = `
 uniform vec3 uBlue, uSilver, uWhite;
@@ -72,5 +72,5 @@ void main(){
   label.insertBefore(c, label.firstChild);
   var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 2.0, maxDpr: 3,
     uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.84, 0.87, 0.92], uWhite: [1, 1, 1] } });
-  if (g) label.classList.add('has-3d'); else c.remove();
+  if (!g) c.remove();
 })();

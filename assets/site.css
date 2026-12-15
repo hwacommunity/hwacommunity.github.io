@@ -3639,6 +3639,5 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .page-art.is-daynight .art-gl.is-on { opacity: 1; }
 .page-art.is-daynight .ai-mark { z-index: 2; }
 
-/* 커뮤니티 머리글 점 → 3D 말풍선 아이콘 */
-.section-label .label-3d { flex: none; width: 30px; height: 30px; margin: -9px -9px -9px -6px; display: block; }
-.section-label.has-3d::before { display: none; }
+/* 커뮤니티 제목 앞 3D 말풍선 아이콘 */
+.section-title .label-3d { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -0.24em; margin: -0.2em 0.06em -0.2em -0.14em; }
