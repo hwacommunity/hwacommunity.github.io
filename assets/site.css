@@ -3666,3 +3666,23 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (prefers-reduced-motion: reduce) { .cm-ink.go { transition: none; } .cm-tab.pop, .cm-list.cm-swap > li { animation: none; } }
 .cm-list > .cm-empty { background: transparent; }
 .pg-cm .hwa-section.cm::before { -webkit-mask-image: linear-gradient(#000 45%, transparent 92%); mask-image: linear-gradient(#000 45%, transparent 92%); }
+
+/* 글 상세: 더 보기(세로 점 세 개) 메뉴, 아이콘만 남긴 공감·댓글 */
+.cm-post.is-view .cm-detail-who .cm-more { margin-left: auto; position: relative; flex: none; }
+.cm-more-btn { display: grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 10px; background: none; color: var(--mute); cursor: pointer; }
+.cm-more-btn:hover, .cm-more-btn[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+.cm-more-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.cm-more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 148px; padding: 6px; border: 1px solid var(--hair); border-radius: 14px; background: var(--page); box-shadow: 0 12px 32px rgba(0,0,0,.14); display: flex; flex-direction: column; transform-origin: 100% 0; animation: cmMoreIn .18s cubic-bezier(.2,.8,.2,1); }
+.cm-more-menu[hidden] { display: none; }
+.cm-more-menu button { border: none; background: none; font: inherit; font-size: .95rem; font-weight: 600; color: var(--ink); text-align: left; padding: .7rem .8rem; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.cm-more-menu button:hover { background: var(--soft); }
+.cm-more-menu button.is-del { color: var(--red); }
+:root[data-theme="dark"] .cm-more-menu { background: #262626; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+@keyframes cmMoreIn { from { opacity: 0; transform: translateY(-4px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cm-more-menu { animation: none; } }
+.cm-post.is-view .cm-actions { gap: .2rem; }
+.cm-post.is-view .cm-act { padding: .55rem .7rem; font-size: .95rem; min-width: 44px; min-height: 44px; justify-content: center; }
+.cm-post.is-view .cm-act svg { width: 22px; height: 22px; }
+.cm-post.is-view .cm-act b:empty { display: none; }
+.cm-post.is-view .cm-act.open { color: var(--ink); background: var(--soft); }
+.cm-comments[hidden] { display: none; }

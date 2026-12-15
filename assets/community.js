@@ -213,23 +213,18 @@ function viewHTML(p) {
     <a class="cm-back" href="community.html" data-act="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>${L('목록으로', 'Back to list')}</a>
     ${tagsHTML(p)}
     <h3 class="cm-view-t" tabindex="-1">${esc(t)}</h3>
-    <div class="cm-detail-who">${av(p.uid, 'cm-av')}<div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div></div>
+    <div class="cm-detail-who">${av(p.uid, 'cm-av')}<div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div>${moreHTML(p, me, mine)}</div>
     ${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
     <div class="cm-rt">${R.render(p, skip)}</div>
     <div class="cm-actions">
-      <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}">
+      <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}" aria-label="${L('공감', 'Like')}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.2 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
-        공감 <b>${nz(nl)}</b></button>
-      <button type="button" class="cm-act" data-act="comments">
+        <b>${nz(nl)}</b></button>
+      <button type="button" class="cm-act${openC ? ' open' : ''}" data-act="comments" aria-expanded="${openC}" aria-label="${L('댓글', 'Comments')}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>
-        댓글 <b>${nz(nc)}</b></button>
-      <span class="cm-tools">
-      ${staff() ? `<button type="button" class="cm-act cm-sm" data-act="hide">${p.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
-      ${me && (!mine || my.admin) && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
-      ${mine || my.admin ? '<button type="button" class="cm-act cm-sm cm-del" data-act="delete">삭제</button>' : ''}
-      </span>
+        <b>${nz(nc)}</b></button>
     </div>
-    <div class="cm-comments"></div>
+    <div class="cm-comments" hidden></div>
   </li>`;
 }
 const PER = 10;
@@ -246,7 +241,7 @@ function renderList() {
   nav.hidden = true;
   const vp = viewId && posts.find(p => p.id === viewId && !(p.hidden && !staff()));
   $('cm-board').classList.toggle('is-viewing', !!vp);
-  if (vp) { list.innerHTML = viewHTML(vp); loadComments(list.firstElementChild); syncFoot(); return; }
+  if (vp) { list.innerHTML = viewHTML(vp); if (openC) loadComments(list.firstElementChild); syncFoot(); return; }
   syncFoot();
   // 불러오는 동안: 틀(탭·검색)은 그대로 두고, 글 자리에만 로딩 모션을 보여요
   if (loading && !posts.length) {
@@ -325,6 +320,20 @@ function syncMeta(li, p) {
   m.textContent = `${ago(p.createdAt)}${nl ? ` · ${L('공감', 'Likes')} ${nl}` : ''}${nc ? ` · ${L('댓글', 'Comments')} ${nc}` : ''}`;
 }
 
+/* 글 상세의 '더 보기'(세로 점 세 개): 신고하기·가리기·삭제를 여기에 모아요 */
+let openC = false;   // 지금 보는 글의 댓글을 펼쳐 뒀는지
+function moreHTML(p, me, mine) {
+  const items = [];
+  if (me && (!mine || my.admin) && !my.suspended) items.push(`<button type="button" role="menuitem" data-act="report">${L('신고하기', 'Report')}</button>`);
+  if (staff()) items.push(`<button type="button" role="menuitem" data-act="hide">${p.hidden ? L('다시 보이기', 'Show again') : L('가리기', 'Hide')}</button>`);
+  if (mine || my.admin) items.push(`<button type="button" role="menuitem" class="is-del" data-act="delete">${L('삭제', 'Delete')}</button>`);
+  if (!items.length) return '';
+  return `<div class="cm-more"><button type="button" class="cm-more-btn" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="${L('더 보기', 'More')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button><div class="cm-more-menu" role="menu" hidden>${items.join('')}</div></div>`;
+}
+function closeMore() { document.querySelectorAll('.cm-more-menu:not([hidden])').forEach(m => { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); }); }
+document.addEventListener('click', e => { if (!e.target.closest('.cm-more')) closeMore(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMore(); });
+
 /* ── 댓글 ── */
 async function loadComments(li) {
   const id = li.dataset.id, box = li.querySelector('.cm-comments');
@@ -361,6 +370,7 @@ let listY = 0;
 function boardTop() { return $('cm-board').getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64) - 16; }
 function openPost(id, push) {
   if (!viewId) listY = scrollY;
+  if (viewId !== id) openC = false;
   viewId = id; renderList();
   if (push) history.pushState({ cmPost: id }, '', `?post=${encodeURIComponent(id)}`);
   scrollTo({ top: Math.max(0, boardTop()), behavior: 'auto' });
@@ -385,10 +395,15 @@ $('cm-list').addEventListener('click', async e => {
   const act = btn.dataset.act;
   if (act === 'open') { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openPost(id, true); return; }
   if (act === 'back') { e.preventDefault(); closePost(true); return; }
+  if (act === 'more') { const m = btn.nextElementSibling, was = !m.hidden; closeMore(); if (!was) { m.hidden = false; btn.setAttribute('aria-expanded', 'true'); } return; }
+  if (btn.closest('.cm-more-menu')) closeMore();
   if (act === 'comments') {
-    const inp = li.querySelector('.tc-text');
-    if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); }
-    else { const h = li.querySelector('.tc-head'); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    // 댓글 아이콘을 누르면 아래에 댓글과 입력칸이 펼쳐지고, 다시 누르면 접혀요
+    const box = li.querySelector('.cm-comments');
+    openC = box.hidden; btn.classList.toggle('open', openC); btn.setAttribute('aria-expanded', String(openC));
+    if (!openC) { box.hidden = true; return; }
+    await loadComments(li);
+    const h = box.querySelector('.tc-head'); if (h) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return;
   }
   if (act === 'like' && p) {
