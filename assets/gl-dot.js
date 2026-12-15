@@ -1,11 +1,11 @@
 /* 커뮤니티 머리글 'Community' 앞의 점을 3D 말풍선 아이콘으로 바꿔요.
-   윤기 나는 파란 말풍선이 좌우로 천천히 돌고, 안의 점 세 개가 차례로 톡톡 뛰어요.
+   은빛·흰색 바탕에 파란 반사가 흐르는 말풍선이 좌우로 천천히 돌고, 안의 점 세 개가 차례로 톡톡 뛰어요.
    WebGL을 못 쓰면 원래 점이 그대로 보이고, '동작 줄이기'면 멈춘 한 장만 그려요. */
 (function () {
   var label = document.querySelector('.cm-head .section-label');
   if (!label || !window.hwaGL) return;
   var FRAG = `
-uniform vec3 uBlue, uDeep, uSky;
+uniform vec3 uBlue, uSilver, uWhite;
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float smin(float a,float b,float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
 vec3 toLocal(vec3 p){
@@ -31,19 +31,24 @@ vec4 shade(vec2 uv){
   if(hit<0.5) return vec4(0.0);
   vec3 p=ro+rd*t, n=nrm(p), l=toLocal(p);
   vec3 L=normalize(vec3(-0.45,0.75,0.6));
-  float dif=0.5+0.5*dot(n,L), fre=pow(1.0-max(n.z,0.0),2.4);
+  float dif=0.5+0.5*dot(n,L), fre=pow(1.0-max(n.z,0.0),2.2);
   vec3 r=reflect(rd,n);
-  float band=smoothstep(0.55,1.0,sin(r.x*2.4+r.y*3.0+uTime*1.1));          // 표면을 타고 흐르는 반사
-  vec3 c=mix(uDeep,uBlue,dif);
-  c=mix(c,uSky,fre*0.75+band*0.22);
-  c+=vec3(1.0)*pow(max(dot(r,L),0.0),26.0)*0.85;
+  // 불러오는 중 모션과 같은 색: 은빛·흰색 바탕 위로 파란 빛띠가 흘러요
+  float tt=uTime*1.0;
+  float w=sin(r.x*2.6+r.y*1.7+tt+1.3*sin(r.z*2.1-tt*0.6+r.y*1.5));
+  float w2=sin(r.y*4.2-r.x*1.9-tt*0.8+2.0);
+  vec3 c=mix(uSilver*0.80,uWhite,smoothstep(0.15,0.85,dif));
+  c=mix(c,uBlue,smoothstep(0.05,0.85,w)*0.62);
+  c=mix(c,mix(uBlue,uWhite,0.45),smoothstep(0.55,0.98,w2)*0.40);
+  c=mix(c,uBlue*0.85,fre*0.55);
+  c+=vec3(1.0)*pow(max(dot(r,L),0.0),30.0)*0.9;
   // 말하는 중: 점 세 개가 차례로 톡톡
   float dots=0.0;
   for(int i=0;i<3;i++){
     float f=float(i)-1.0, hop=max(0.0,sin(uTime*3.2-float(i)*0.9));
     dots=max(dots, smoothstep(0.125,0.085,length(l.xy-vec2(f*0.30,0.10*hop*hop-0.02))));
   }
-  c=mix(c,vec3(1.0),dots*step(0.0,l.z)*smoothstep(0.2,0.6,n.z+0.3));
+  c=mix(c,uBlue*0.92,dots*step(0.0,l.z)*smoothstep(0.2,0.6,n.z+0.3));
   return vec4(c,1.0);
 }
 void main(){
@@ -57,6 +62,6 @@ void main(){
   var c = document.createElement('canvas'); c.className = 'label-3d'; c.setAttribute('aria-hidden', 'true');
   label.insertBefore(c, label.firstChild);
   var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 0.6, maxDpr: 3,
-    uniforms: { uBlue: [0.16, 0.42, 0.95], uDeep: [0.07, 0.22, 0.68], uSky: [0.80, 0.90, 1.0] } });
+    uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.84, 0.87, 0.92], uWhite: [1, 1, 1] } });
   if (g) label.classList.add('has-3d'); else c.remove();
 })();
