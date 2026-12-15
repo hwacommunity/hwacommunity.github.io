@@ -8,7 +8,7 @@
 <style>
   body { margin: 0; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; background: #FFFFFF; color: #222222; }
   .wrap { display: grid; grid-template-columns: 1fr 320px; min-height: 100vh; }
-  .stage { display: flex; align-items: center; justify-content: center; background: #F5F8EC; }
+  .stage { display: flex; align-items: center; justify-content: center; background: #FFFFFF; }
   .stage canvas { width: min(70vh, 90%); aspect-ratio: 1; display: block; }
   .side { padding: 24px; border-left: 1px solid #E4E4E4; }
   h1 { font-size: 1.1rem; margin: 0 0 4px; } p { font-size: .85rem; color: #6A6A6A; margin: 0 0 20px; line-height: 1.5; }
@@ -21,30 +21,30 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="stage"><canvas id="c" role="img" aria-label="3D 두더지"></canvas></div>
+  <div class="stage"><canvas id="c" role="img" aria-label="3D 로딩 고리"></canvas></div>
   <div class="side">
     <h1>3D 그래픽 작업실</h1>
-    <p>사이트 메뉴에는 없는 작업용 화면이에요. 슬라이더로 다듬고 '값 복사'로 값을 가져가요. 지금은 로딩 화면에 쓰는 두더지를 다듬는 중이에요.</p>
+    <p>사이트 메뉴에는 없는 작업용 화면이에요. 슬라이더로 다듬고 '값 복사'로 값을 가져가요. 지금은 로딩 화면에 쓰는 고리를 다듬는 중이에요.</p>
     <div id="panel"></div>
   </div>
 </div>
 <script src="assets/gl-kit.js"></script>
-<script src="assets/gl-mole.js"></script>
+<script src="assets/gl-ring.js"></script>
 <script>
-var M = window.hwaMole;
+var M = window.hwaRing;
 var g = hwaGL.mount(document.getElementById('c'), { frag: M.frag, stillTime: M.stillTime, uniforms: JSON.parse(JSON.stringify(M.uniforms)) });
 if (g) { window.g = g; hwaGL.panel(document.getElementById('panel'), g, [
-  { key: 'uBody', label: '몸 색', color: true },
-  { key: 'uDirt', label: '흙 색', color: true },
-  { key: 'uEye', label: '눈 색', color: true },
-  { key: 'uNose', label: '코 색', color: true },
-  { key: 'uPeriod', label: '한 바퀴(초)', min: 1.5, max: 6, step: 0.1 },
-  { key: 'uCamTilt', label: '내려다보기', min: 0, max: 0.8 },
+  { key: 'uBlue', label: '파랑', color: true },
+  { key: 'uSilver', label: '은빛', color: true },
+  { key: 'uWhite', label: '흰색', color: true },
+  { key: 'uPeriod', label: '한 바퀴(초)', min: 1.5, max: 8, step: 0.1 },
   { key: 'uZoom', label: '크기', min: 0.6, max: 1.6 },
-  { key: 'uFat', label: '통통함', min: 0.26, max: 0.46 },
-  { key: 'uLook', label: '두리번', min: 0, max: 1.2 },
-  { key: 'uLight', label: '빛', min: 0, max: 2 },
-  { key: 'uGloss', label: '윤기', min: 0, max: 1 },
+  { key: 'uWidth', label: '띠 너비', min: 0.05, max: 0.3 },
+  { key: 'uThin', label: '띠 두께', min: 0.02, max: 0.2 },
+  { key: 'uTwist', label: '꼬임', min: 0, max: 3 },
+  { key: 'uWave', label: '물결', min: 0, max: 0.7 },
+  { key: 'uSpin', label: '회전 수', min: 0, max: 2, step: 1 },
+  { key: 'uGloss', label: '윤기', min: 0, max: 1.4 },
   { key: 'uShadow', label: '그림자', min: 0, max: 2 }
 ]); } else document.getElementById('panel').textContent = '이 기기에선 WebGL을 쓸 수 없어요.';
 </script>

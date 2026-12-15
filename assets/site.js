@@ -27,38 +27,30 @@ function hwaLoad(get, ok) {
 }
 /* 불러오는 동안 보여 줄 회색 뼈대 */
 window.hwaSkel = function (el, n, cls) {
-  /* 불러오는 동안: 회색 상자 대신 두더지가 언덕에서 고개를 내밀었다 들어가요 (은둔·고립의 상징 → 조심스레 세상 밖으로) */
+  /* 불러오는 동안: 고리가 꼬이며 돌았다가 다시 원으로 돌아와요. 3D를 못 그리는 기기에선 평면 고리가 천천히 돌아요 */
   if (!el) return;
   var tag = /^(UL|OL)$/.test(el.tagName) ? 'li' : 'div';
   var t = (window.hwaL || function (k) { return k; })('불러오는 중이에요', 'Loading');
   el.innerHTML = '<' + tag + ' class="sk-wrap mole-load m-' + (cls || 'sk-row') + '" role="status" aria-label="' + t + '">' +
-    '<svg class="mole" viewBox="0 0 120 84" aria-hidden="true">' +
-      '<defs><clipPath id="mole-clip"><rect x="0" y="0" width="120" height="63"/></clipPath></defs>' +
-      '<g clip-path="url(#mole-clip)"><g class="mole-body">' +
-        '<path d="M40 92 V56 C40 43 49 35 60 35 C71 35 80 43 80 56 V92 Z"/>' +
-        '<ellipse cx="36" cy="60" rx="8" ry="4.6"/><ellipse cx="84" cy="60" rx="8" ry="4.6"/>' +
-        '<g class="mole-claw"><path d="M30 58.5v3M34 58v3.5M38 58.5v3M82 58.5v3M86 58v3.5M90 58.5v3"/></g>' +
-        '<g class="mole-eyes"><circle cx="52" cy="46" r="2.2"/><circle cx="68" cy="46" r="2.2"/></g>' +
-        '<ellipse class="mole-nose" cx="60" cy="53" rx="4.6" ry="3.4"/>' +
-      '</g></g>' +
-      '<path class="mole-ground" d="M14 66 Q60 58 106 66 Q106 70 102 70 L18 70 Q14 70 14 66 Z"/>' +
-      '<g class="mole-crumbs"><circle cx="36" cy="62" r="2"/><circle cx="84" cy="62" r="1.8"/><circle cx="43" cy="60" r="1.3"/><circle cx="77" cy="60" r="1.4"/></g>' +
+    '<svg class="ring-2d" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<defs><linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#CCD4E0"/><stop offset="1" stop-color="#2A6BF2"/></linearGradient></defs>' +
+      '<circle cx="32" cy="32" r="23" fill="none" stroke="url(#ring-g)" stroke-width="9"/>' +
     '</svg><span class="mole-t">' + t + '</span></' + tag + '>';
-  hwaMole3d(el);
+  hwaRing3d(el);
 };
-/* 두더지를 3D로: 도구(gl-kit, gl-mole)를 한 번만 받아 와서, 그릴 수 있는 기기면 평면 그림을 3D로 바꿔요. 안 되면 평면 그림 그대로예요 */
+/* 고리를 3D로: 도구(gl-kit, gl-ring)를 한 번만 받아 와서, 그릴 수 있는 기기면 평면 그림을 3D로 바꿔요. 안 되면 평면 그림 그대로예요 */
 var hwaGLBase = (document.currentScript && document.currentScript.src || '').replace(/site\.js.*$/, '');
 var hwaGLLoad = null;
-function hwaMole3d(el) {
+function hwaRing3d(el) {
   if (!hwaGLBase || !window.WebGLRenderingContext) return;
-  if (!hwaGLLoad) hwaGLLoad = Promise.all(['gl-kit.js', 'gl-mole.js'].map(function (f) {
+  if (!hwaGLLoad) hwaGLLoad = Promise.all(['gl-kit.js', 'gl-ring.js'].map(function (f) {
     return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = hwaGLBase + f; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   }));
   hwaGLLoad.then(function () {
-    var svg = el.querySelector('svg.mole'); if (!svg || !svg.isConnected) return;
-    var c = document.createElement('canvas'); c.className = 'mole-3d'; c.setAttribute('aria-hidden', 'true');
+    var svg = el.querySelector('svg.ring-2d'); if (!svg || !svg.isConnected) return;
+    var c = document.createElement('canvas'); c.className = 'ring-3d'; c.setAttribute('aria-hidden', 'true');
     svg.parentNode.insertBefore(c, svg);
-    var M = window.hwaMole, g = window.hwaGL.mount(c, { frag: M.frag, stillTime: M.stillTime, uniforms: Object.assign({}, M.uniforms, { uZoom: 1.45, uOffY: 0.30 }) });
+    var M = window.hwaRing, g = window.hwaGL.mount(c, { frag: M.frag, stillTime: M.stillTime, uniforms: Object.assign({}, M.uniforms, { uShadow: 0.7 }) });
     if (g) svg.remove(); else c.remove();
   }).catch(function () {});
 }

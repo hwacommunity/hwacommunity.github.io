@@ -2301,36 +2301,14 @@ a.btn-primary:hover::after { transform: translateX(3px); }
   .hw-call-txt { gap: 1.2rem; }
 }
 
-/* 로딩: 두더지가 언덕에서 고개를 내밀어요 (기존 회색 스켈레톤 상자 대신) */
+/* 로딩: 고리가 꼬이며 돌았다가 원으로 돌아와요 (클래스 이름 mole-*는 예전 두더지 때 것을 그대로 써요) */
 .mole-load { list-style: none; grid-column: 1 / -1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; min-height: 180px; padding: 1.2rem 0; }
 .mole-load.m-sk-card { min-height: 260px; } .mole-load.m-sk-cal { min-height: 380px; } .mole-load.m-sk-tile { min-height: 150px; } .mole-load.m-sk-off { min-height: 150px; }
-.mole { width: 84px; height: auto; overflow: visible; }
-.mole-3d { width: 150px; height: 110px; display: block; margin: -14px 0 -4px; }
-.mole-body, .mole-ground, .mole-crumbs { fill: #D9D9D9; }
-.mole-eyes { fill: #fff; }
-.mole-nose { fill: #BDBDBD; }
-.mole-claw path { stroke: #fff; stroke-width: 1.3; stroke-linecap: round; fill: none; }
-.mole-crumbs { opacity: 0; }
+.ring-2d { width: 56px; height: 56px; animation: ring-turn 2.4s linear infinite; }
+.ring-3d { width: 96px; height: 96px; display: block; margin: -10px 0 -12px; }
 .mole-t { font-size: .8rem; color: #A8A8A8; letter-spacing: -.01em; }
-.mole-body { transform-box: fill-box; transform-origin: 50% 100%; animation: mole-pop 2.8s cubic-bezier(.4,0,.2,1) infinite; }
-.mole-eyes { transform-box: fill-box; transform-origin: center; animation: mole-blink 2.8s infinite; }
-.mole-crumbs circle { animation: mole-crumb 2.8s ease-out infinite; }
-.mole-crumbs circle:nth-child(even) { animation-name: mole-crumb-r; }
-@keyframes mole-pop {
-  0%, 6% { transform: translateY(34px); }
-  20% { transform: translateY(-3px); }
-  26% { transform: translateY(0); }
-  36% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(0) rotate(6deg); }
-  60%, 66% { transform: translateY(0) rotate(0); }
-  84%, 100% { transform: translateY(34px); }
-}
-@keyframes mole-blink { 0%, 40%, 46%, 100% { transform: scaleY(1); } 43% { transform: scaleY(.1); } }
-@keyframes mole-crumb { 0%, 10% { opacity: 0; transform: translate(0, 0); } 16% { opacity: 1; } 30% { opacity: 0; transform: translate(-7px, -9px); } 100% { opacity: 0; } }
-@keyframes mole-crumb-r { 0%, 10% { opacity: 0; transform: translate(0, 0); } 16% { opacity: 1; } 30% { opacity: 0; transform: translate(7px, -9px); } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .mole-body, .mole-eyes, .mole-crumbs circle { animation: none; }
-}
+@keyframes ring-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ring-2d { animation: none; } }
 .cal-loading .mole-load { min-height: 120px; }
 
 /* 보도·영상 > 뉴스 기사: 신문 가판대 */
