@@ -3587,3 +3587,65 @@ a.cm-card { text-decoration: none; }
   .rt-photo span { display: none; }
   .rt-bar svg { width: 18px; height: 18px; }
 }
+
+/* ══ 어두운 화면 ══
+   색은 변수로 바꾸고, 변수를 안 쓰는 곳만 아래에서 따로 맞춰요. 사진은 그대로 두고 살짝만 어둡게 해요. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #F2F2F2; --body: #D2D2D2; --mute: #9C9C9C; --hair: #333333; --soft: #232323;
+  --accent: #A9C25A; --accent-dark: #C3D88A; --accent-fill: #5C792A;
+  --place: #1D2216; --place-line: #3A4728; --icon-bg: #273019;
+  --white: #161616; --page: #161616; --surface: #1D1D1D; --line-strong: #555555;
+  --nav-bg: rgba(22,22,22,0.94); --on-ink: #161616; --ink-hover: #FFFFFF; --footer-bg: #0E0E0E;
+}
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: none; border-radius: 10px; background: none; color: var(--ink); cursor: pointer; }
+.theme-btn:hover { background: var(--soft); }
+.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-btn svg { width: 20px; height: 20px; }
+.theme-btn .t-sun { display: none; }
+:root[data-theme="dark"] .theme-btn .t-sun { display: block; }
+:root[data-theme="dark"] .theme-btn .t-moon { display: none; }
+html.theme-anim body, html.theme-anim body * { transition: background-color .3s, border-color .3s, color .3s !important; }
+@media (prefers-reduced-motion: reduce) { html.theme-anim body, html.theme-anim body * { transition: none !important; } }
+@media (max-width: 760px) { .theme-btn { width: 36px; height: 36px; } }
+.theme-row { display: none; }
+@media (max-width: 480px) {
+  .theme-btn { display: none; }
+  #hwa-nav .nav-links.open .theme-row { display: block; border-bottom: 1px solid var(--hair); }
+  .theme-row-btn { display: block; width: 100%; padding: 0.85rem 0; border: none; background: none; text-align: left; font-family: inherit; font-size: 1.05rem; color: var(--mute); cursor: pointer; }
+}
+/* 어두운 화면: 변수를 안 쓰는 곳 */
+:root[data-theme="dark"] .logo-mark[src*="logo-ink"] { filter: invert(1); }
+:root[data-theme="dark"] .nav-cta, :root[data-theme="dark"] .nav-admin { --pill: #2A2A2A; --pill-h: #343434; }
+:root[data-theme="dark"] .partner-mark { filter: none; opacity: .72; }
+/* 브랜드 페이지 견본은 원래 바탕 그대로 보여 줘요 */
+:root[data-theme="dark"] :is(.tb-card:not(.is-dark):not(.tb-font), .tb-ok:not(.is-dark), .tb-no) { --ink: #222222; --body: #3F3F3F; --mute: #6A6A6A; --hair: #DDDDDD; --accent: #5C792A; background: #FFFFFF; color: #222222; }
+:root[data-theme="dark"] .page-art img, :root[data-theme="dark"] .cm-card-img img, :root[data-theme="dark"] .rt-img img { filter: brightness(.9); }
+:root[data-theme="dark"] .cm-fbtn { background: #2A2A2A; }
+:root[data-theme="dark"] .cm-fbtn:hover:not(:disabled) { background: #343434; }
+:root[data-theme="dark"] .cm-fbtn.is-write { background: var(--icon-bg); }
+:root[data-theme="dark"] .rt-img-x { background: rgba(0,0,0,.7); }
+:root[data-theme="dark"] .lang-menu, :root[data-theme="dark"] .yc-pop, :root[data-theme="dark"] .tel-dlg, :root[data-theme="dark"] .ns-nav { background: #262626; color: var(--ink); }
+:root[data-theme="dark"] .lang-menu { box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06); }
+:root[data-theme="dark"] :is(.pt-form textarea, .pt-rep textarea, .mp-nick-row input) { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+:root[data-theme="dark"] :is(.hero-art, .page-art) { background: #222; }
+:root[data-theme="dark"] :is(.mb-photo, .mb-dlg-photo) { background: #262626; }
+:root[data-theme="dark"] .ad-tag.warn { background: #3A1E1C; color: #FF9A90; }
+:root[data-theme="dark"] .yc-h strong.is-me { background: var(--icon-bg); }
+:root[data-theme="dark"] :is(.pt-desc, .pw-th, .cal-chips li.k-study, .cal-chips li.k-etc, .st-rb, .sp-dot, .wp-ad.is-off .wp-band) { background: var(--soft); }
+:root[data-theme="dark"] :is(.sp-track::before, .ps-bars i) { background: #333; }
+@media (hover: hover) { :root[data-theme="dark"] .cal-day:hover::before { background: var(--soft); } }
+:root[data-theme="dark"] .cal-day.is-pick::before { background: var(--icon-bg); }
+:root[data-theme="dark"] .acct-box:not(.is-open) .acct-head:hover { background: #333; }
+:root[data-theme="dark"] :is(.acct-item:hover, .acct-item:focus-visible) { background: var(--soft); }
+:root[data-theme="dark"] :is(.mp-sum a, .mp-nick-form, .au-msg, .wp-band, .vf-note, .care-lines a:hover) { background: var(--place); }
+:root[data-theme="dark"] .acct-box { background: color-mix(in srgb, #262626 calc(var(--p) * 100%), #2A2A2A); box-shadow: 0 0 0 1px rgba(255,255,255,calc(var(--p) * .08)), 0 22px 44px -22px rgba(0,0,0,calc(var(--p) * .7)); }
+:root[data-theme="dark"] :is(.ws-opt[aria-checked="true"] .ws-box, .vf-btn:hover:not(:disabled), .cm-tag.is-pin) { color: var(--on-ink); }
+/* 글쓴이가 고른 글자 색은 어두운 바탕에서도 읽히게 한 단계 밝게 보여 줘요 */
+:root[data-theme="dark"] .rt-c-green, :root[data-theme="dark"] .cm-editor font[color="#5c792a" i] { color: #A9C25A !important; }
+:root[data-theme="dark"] .rt-c-red, :root[data-theme="dark"] .cm-editor font[color="#c8372d" i] { color: #FF8478 !important; }
+:root[data-theme="dark"] .rt-c-blue, :root[data-theme="dark"] .cm-editor font[color="#2d6bc8" i] { color: #7FB2FF !important; }
+:root[data-theme="dark"] .rt-c-orange, :root[data-theme="dark"] .cm-editor font[color="#c76a16" i] { color: #F2A65A !important; }
+:root[data-theme="dark"] .rt-c-gray, :root[data-theme="dark"] .cm-editor font[color="#6a6a6a" i] { color: #A6A6A6 !important; }
+:root[data-theme="dark"] .rt-pop button[data-rt-color=""] i { background: var(--ink) !important; }
+:root[data-theme="dark"] .rt-pop { background: #262626; box-shadow: 0 8px 28px rgba(0,0,0,.5); }

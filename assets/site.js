@@ -1431,3 +1431,47 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!window.HWA || !window.HWA.ready) return;
   window.HWA.ready.then(function (h) { if (h.trackVisit) return h.trackVisit(day, page, fresh); }).catch(function (e) { console.warn('visit', e); });
 });
+
+/* 화면 밝기 바꾸기: 언어 버튼 옆 해/달 버튼. 고른 값은 이 기기에 저장하고, 고르기 전에는 기기 설정을 따라요 */
+(function () {
+  var root = document.documentElement, sel = document.getElementById('lang-sel');
+  if (!sel) return;
+  var L = function (ko, en) { return window.hwaLang === 'en' ? en : ko; };
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'theme-btn'; b.id = 'theme-btn';
+  b.innerHTML = '<svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/></svg>'
+    + '<svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  sel.parentNode.insertBefore(b, sel.nextSibling);
+  // 좁은 화면에선 윗줄에 자리가 없어서, 같은 버튼을 펼침 메뉴 맨 위에 글자로 둬요
+  var links = document.querySelector('#hwa-nav .nav-links'), row = null;
+  if (links) {
+    var li = document.createElement('li'); li.className = 'theme-row';
+    row = document.createElement('button'); row.type = 'button'; row.className = 'theme-row-btn';
+    li.appendChild(row); links.insertBefore(li, links.firstChild);
+  }
+  function sync() {
+    var dark = root.dataset.theme === 'dark';
+    b.setAttribute('aria-pressed', String(dark));
+    var t = dark ? L('밝은 화면으로 바꾸기', 'Switch to light mode') : L('어두운 화면으로 바꾸기', 'Switch to dark mode');
+    b.setAttribute('aria-label', t); b.title = t;
+    if (row) row.textContent = dark ? L('밝은 화면으로 보기', 'Light mode') : L('어두운 화면으로 보기', 'Dark mode');
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#161616' : '#ffffff';
+  }
+  function flip() {
+    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.classList.add('theme-anim'); root.dataset.theme = next;
+    try { localStorage.setItem('hwa-theme', next); } catch (e) {}
+    setTimeout(function () { root.classList.remove('theme-anim'); }, 350);
+    sync();
+  }
+  b.addEventListener('click', flip);
+  if (row) row.addEventListener('click', flip);
+  // 저장한 선택이 없을 때만 기기 설정이 바뀌는 걸 따라가요
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+    var saved = null; try { saved = localStorage.getItem('hwa-theme'); } catch (x) {}
+    if (saved !== 'light' && saved !== 'dark') { root.dataset.theme = e.matches ? 'dark' : 'light'; sync(); }
+  });
+  window.addEventListener('storage', function (e) { if (e.key === 'hwa-theme' && (e.newValue === 'dark' || e.newValue === 'light')) { root.dataset.theme = e.newValue; sync(); } });
+  sync();
+  setTimeout(sync, 0); // 언어가 정해진 뒤 라벨을 다시 맞춰요
+})();
