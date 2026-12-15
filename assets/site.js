@@ -1380,11 +1380,8 @@ document.addEventListener('click', e => {
       const q = [[T('가입은 어떻게 하나요?', 'How do I join?'), 0], [T('모임은 어디서 해요?', 'Where do we meet?'), 1], [T('처음인데 괜찮을까요?', "I'm new — is that okay?"), 2], [T('비용이 있나요?', 'Is there a fee?'), 1], [T('혼자 가도 되나요?', 'Can I come alone?'), 0]];
       return `<div class="hc-chat">${q.map(([t, s], i) => `<div class="hc-bub${i === 2 ? ' is-key' : ''}" style="--x:${s};--d:${i - 2}">${t}</div>`).join('')}</div>`;
     },
-    // 소통방: 오가는 인사들 사이에 한마디가 또렷해요
-    talk: () => {
-      const q = [[T('오늘 하루 어땠어요?', 'How was your day?'), 0], [T('저도 그랬어요', 'Same here'), 1], [T('같이 이야기해요', "Let's talk together"), 2], [T('반가워요!', 'Nice to meet you!'), 1], [T('천천히 와도 돼요', 'Take your time'), 0]];
-      return `<div class="hc-chat">${q.map(([t, s], i) => `<div class="hc-bub${i === 2 ? ' is-key' : ''}" style="--x:${s};--d:${i - 2}">${t}</div>`).join('')}</div>`;
-    },
+    // 소통방: 디스코드에서 할 수 있는 것들이 차례로 올라와요
+    talk: () => list([T('음성 소통', 'Voice chat'), T('오프라인 소식', 'Offline news'), T('온라인 챌린지', 'Online challenges'), T('편안한 대화', 'Easygoing chat'), T('글로 나누는 이야기', 'Text chat')], 2),
   };
   const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '문의': 'Contact' };
   function build() {
@@ -1491,20 +1488,27 @@ document.addEventListener('DOMContentLoaded', function () {
   setTimeout(sync, 0); // 언어가 정해진 뒤 라벨을 다시 맞춰요
 })();
 
-/* ── 안내 묶음(.hw-rot): 정해진 시간마다 옆으로 넘어가요. 손으로 밀거나 버튼으로도 넘길 수 있어요 ── */
+/* ── 안내 묶음(.hw-rot): 정해진 시간마다 옆으로 넘어가요. 손으로 밀거나 아래 점을 눌러도 넘어가요 ── */
 (function () {
   function setup(box) {
     var track = box.querySelector('.hw-rot-track'); if (!track) return;
-    var slides = [].slice.call(track.children), n = slides.length, ctl = box.querySelector('.hw-rot-ctl');
-    if (n < 2) { if (ctl) ctl.hidden = true; return; }
+    var slides = [].slice.call(track.children), n = slides.length, dots = box.querySelector('.hw-rot-dots');
+    if (n < 2) { if (dots) dots.hidden = true; return; }
+    var en = document.documentElement.lang === 'en';
     var still = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-    var every = Math.max(3000, +box.dataset.every || 5000), cur = 0, paused = false, held = false, seen = true;
-    var num = box.querySelector('.hw-rot-n b'), tot = box.querySelector('.hw-rot-n i'), pb = box.querySelector('[data-rot="pause"]');
-    if (tot) tot.textContent = n;
-    slides.forEach(function (s, i) { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); });
+    var every = Math.max(3000, +box.dataset.every || 5000), cur = 0, held = false, seen = true, btns = [];
+    slides.forEach(function (s, i) {
+      s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide');
+      if (!dots) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'hw-rot-dot';
+      b.setAttribute('aria-label', en ? 'Notice ' + (i + 1) + ' of ' + n : '안내 ' + (i + 1) + ' / ' + n);
+      b.addEventListener('click', function () { go(i); });
+      dots.appendChild(b); btns.push(b);
+    });
     function mark(i) {
-      cur = i; if (num) num.textContent = i + 1;
+      cur = i;
       slides.forEach(function (s, k) { if (k === i) s.removeAttribute('inert'); else s.setAttribute('inert', ''); });
+      btns.forEach(function (b, k) { b.classList.toggle('on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     }
     function go(i) {
       i = (i + n) % n;
@@ -1516,24 +1520,13 @@ document.addEventListener('DOMContentLoaded', function () {
       clearTimeout(st);
       st = setTimeout(function () { var w = track.clientWidth || 1, i = Math.round(track.scrollLeft / w); if (i !== cur && i >= 0 && i < n) mark(i); }, 120);
     }, { passive: true });
-    box.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-rot]'); if (!b) return;
-      if (b.dataset.rot === 'prev') go(cur - 1);
-      else if (b.dataset.rot === 'next') go(cur + 1);
-      else {
-        paused = !paused; box.classList.toggle('is-paused', paused);
-        b.setAttribute('aria-pressed', paused ? 'true' : 'false');
-        b.setAttribute('aria-label', paused ? '자동 넘김 다시 켜기' : '자동 넘김 멈추기');
-      }
-    });
     ['pointerenter', 'focusin', 'touchstart'].forEach(function (t) { box.addEventListener(t, function () { held = true; }, { passive: true }); });
     box.addEventListener('pointerleave', function () { held = false; });
     box.addEventListener('focusout', function () { if (!box.contains(document.activeElement)) held = false; });
     box.addEventListener('touchend', function () { setTimeout(function () { held = false; }, every); }, { passive: true });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(box);
-    if (still.matches && pb) pb.hidden = true;
     mark(0);
-    setInterval(function () { if (paused || held || !seen || document.hidden || still.matches) return; go(cur + 1); }, every);
+    setInterval(function () { if (held || !seen || document.hidden || still.matches) return; go(cur + 1); }, every);
   }
   function init() { [].forEach.call(document.querySelectorAll('.hw-rot'), setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

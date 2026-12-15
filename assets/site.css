@@ -3756,15 +3756,15 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hw-rot-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 40px; }
 .hw-rot-track::-webkit-scrollbar { display: none; }
 .hw-rot-track > .hw-call { flex: 0 0 100%; min-width: 0; margin-top: 0; scroll-snap-align: start; scroll-snap-stop: always; border-radius: 0; }
-.hw-rot-ctl { display: flex; align-items: center; justify-content: flex-end; gap: .15rem; margin-top: .7rem; color: var(--mute); }
-.hw-rot-n { min-width: 3.2em; text-align: center; font-size: .9rem; font-variant-numeric: tabular-nums; }
-.hw-rot-n b { font-weight: 700; color: var(--ink); }
-.hw-rot-n i { font-style: normal; }
-.hw-rot-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--body); cursor: pointer; transition: background .18s, color .18s; }
-.hw-rot-btn svg { width: 20px; height: 20px; }
-.hw-rot-btn:hover { background: var(--place); color: var(--ink); }
-.hw-rot-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.hw-rot-btn .i-play, .hw-rot.is-paused .hw-rot-btn .i-pause { display: none; }
-.hw-rot.is-paused .hw-rot-btn .i-play { display: block; }
-.hw-rot-btn[hidden] { display: none; }
+.hw-rot { position: relative; }
+.hw-rot-dots { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; }
+.hw-rot-dots[hidden] { display: none; }
+.hw-rot-track > .hw-call .hw-call-txt { padding-bottom: clamp(2.3rem, 3.6vw, 2.9rem); }
+.hw-rot-dot { display: grid; place-items: center; width: 20px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.hw-rot-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.3); transition: background .25s, transform .25s; }
+.hw-rot-dot:hover::before { background: rgba(255,255,255,.6); }
+.hw-rot-dot.on::before { background: #FFFFFF; transform: scale(1.15); }
+.hw-rot-dot:focus-visible { outline: 2px solid #7FA8FF; outline-offset: -2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .hw-rot-dot::before { transition: none; } }
 @media (max-width: 860px) { .hw-rot-track { border-radius: 28px; } }
+@media (max-width: 860px) { .hw-rot-dots { bottom: 8px; } .hw-rot-track > .hw-call .hw-call-txt { padding-bottom: 2.4rem; } }
