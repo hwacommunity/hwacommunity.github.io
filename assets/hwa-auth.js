@@ -70,9 +70,9 @@ function demoBackend() {
     async phoneStart(phone) { need(); if (!/^\+821[016789]\d{7,8}$/.test(phone)) throw err('auth/invalid-phone-number'); demoPhone = ''; demoPending = phone; return { demo: true }; },
     async phoneConfirm(code) { need(); if (!demoPending) throw err('auth/code-expired'); if (code !== '123456') throw err('auth/invalid-verification-code'); demoPhone = demoPending; demoPending = ''; return demoPhone; },
     async savePrivate(data) {
-      const me = need(); const all = read('hwa-demo-private', {}); const phone = demoPhone || (all[me.uid] || {}).phone;
-      if (!phone) throw err('permission-denied');
-      all[me.uid] = { ...data, phone, consentAt: Date.now() }; write('hwa-demo-private', all); HWA.verified = true; HWA.verifiedUid = me.uid;
+      const me = need(); const all = read('hwa-demo-private', {}); const phone = data.phone || demoPhone || (all[me.uid] || {}).phone;
+      if (!phone) throw err('auth/missing-phone-number');
+      all[me.uid] = { ...data, phone, phoneVerified: !!demoPhone && demoPhone === phone, consentAt: Date.now() }; write('hwa-demo-private', all); HWA.verified = true; HWA.verifiedUid = me.uid;
       // 안전 알림 동의를 하지 않았거나 철회했으면 그동안의 기록을 지워요
       if (!data.crisisConsent) write('hwa-demo-alerts', read('hwa-demo-alerts', []).filter(x => x.uid !== me.uid));
     },
@@ -292,7 +292,8 @@ async function firebaseBackend(config) {
       return rows.sort((a, b) => b.createdAt - a.createdAt);
     },
     async sendReset(email) { await A.sendPasswordResetEmail(auth, email); },
-    /* 본인 확인: 휴대폰은 Firebase 문자 인증으로 이 계정에 연결하고, 실명 등은 private/{uid}에 저장해요 */
+    /* 본인 확인: 실명·휴대폰번호 등은 private/{uid}에 저장해요.
+       문자 인증을 켜면 휴대폰을 이 계정에 연결하고, 그 번호와 같을 때만 phoneVerified가 참이에요. */
     async myPrivate() { const me = need(); const d = await F.getDoc(F.doc(db, 'private', me.uid)); return d.exists() ? { ...d.data(), consentAt: toMs(d.data().consentAt) } : null; },
     async phoneStart(phone, btnId) {
       const u = auth.currentUser; if (!u) throw Object.assign(new Error('auth/not-signed-in'), { code: 'auth/not-signed-in' });
@@ -312,7 +313,9 @@ async function firebaseBackend(config) {
     },
     async savePrivate(data) {
       const me = need(); await auth.currentUser.getIdToken(true);
-      await F.setDoc(F.doc(db, 'private', me.uid), { ...data, phone: auth.currentUser.phoneNumber || '', consentAt: F.serverTimestamp() });
+      const linked = auth.currentUser.phoneNumber || '', phone = data.phone || linked;
+      if (!phone) throw Object.assign(new Error('auth/missing-phone-number'), { code: 'auth/missing-phone-number' });
+      await F.setDoc(F.doc(db, 'private', me.uid), { ...data, phone, phoneVerified: !!linked && linked === phone, consentAt: F.serverTimestamp() });
       HWA.verified = true; HWA.verifiedUid = me.uid;
       // 안전 알림 동의를 하지 않았거나 철회했으면 그동안의 기록을 지워요
       if (!data.crisisConsent) {
@@ -615,6 +618,7 @@ HWA.message = function (e) {
     'auth/quota-exceeded': ['phone', '지금은 문자를 더 보낼 수 없어요. 나중에 다시 시도해 주세요.'],
     'auth/captcha-check-failed': ['phone', '자동 입력 방지 확인에 실패했어요. 새로고침 후 다시 해 주세요.'],
     'auth/operation-not-allowed': ['phone', '문자 인증이 아직 준비되지 않았어요. 운영진에게 알려 주세요.'],
+    'auth/billing-not-enabled': ['phone', '문자 인증이 아직 준비되지 않았어요. 운영진에게 알려 주세요.'],
     'permission-denied': ['', '권한이 없어요. 다시 로그인해 주세요.'],
   })[c] || ['', '문제가 생겼어요. 잠시 후 다시 시도해 주세요.'];
 };
