@@ -3666,3 +3666,12 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (prefers-reduced-motion: reduce) { .cm-ink.go { transition: none; } .cm-tab.pop, .cm-list.cm-swap > li { animation: none; } }
 .cm-list > .cm-empty { background: transparent; }
 .pg-cm .hwa-section.cm::before { -webkit-mask-image: linear-gradient(#000 45%, transparent 92%); mask-image: linear-gradient(#000 45%, transparent 92%); }
+
+/* 커뮤니티: 관리자에게만 보이는 안전 관리 줄 */
+.cm-safety { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; margin: 0 0 1.2rem; padding: .75rem 1rem; border: 1px solid var(--place-line); border-radius: 12px; background: var(--place); font-size: .9rem; color: var(--body); }
+.cm-safety[hidden] { display: none; }
+.cm-safety-t { font-weight: 800; color: var(--ink); }
+.cm-safety a { color: var(--body); text-decoration: underline; text-underline-offset: 3px; }
+.cm-safety a b { color: var(--ink); }
+.cm-safety a.has-new, .cm-safety a.has-new b { color: var(--red); }
+.cm-safety-n { margin-left: auto; font-size: .8rem; color: var(--mute); }
