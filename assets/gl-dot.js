@@ -1,18 +1,20 @@
 /* 커뮤니티 머리글 'Community' 앞의 점을 3D 말풍선 아이콘으로 바꿔요.
-   은빛·흰색 바탕에 파란 반사가 흐르는 말풍선이 좌우로 천천히 돌고, 안의 점 세 개가 차례로 톡톡 뛰어요.
-   WebGL을 못 쓰면 원래 점이 그대로 보이고, '동작 줄이기'면 멈춘 한 장만 그려요. */
+   은빛·흰색 바탕에 파란 반사가 흐르는 말풍선이 풍선처럼 부풀다가 톡 터지고, 다시 부풀기를 되풀이해요.
+   WebGL을 못 쓰면 원래 점이 그대로 보이고, '동작 줄이기'면 다 부푼 한 장만 그려요. */
 (function () {
   var label = document.querySelector('.cm-head .section-label');
   if (!label || !window.hwaGL) return;
   var FRAG = `
 uniform vec3 uBlue, uSilver, uWhite;
+float gS;
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float smin(float a,float b,float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
 vec3 toLocal(vec3 p){
   p.y-=0.05*sin(uTime*1.6)+0.06;
   p.xz*=rot(0.62*sin(uTime*0.9));
   p.yz*=rot(0.16*sin(uTime*0.7+1.0)-0.08);
-  return p;
+  vec3 tip=vec3(-0.62,-0.80,0.0);                                           // 꼬리 끝에서부터 불어 넣듯 커져요
+  return (p-tip)/gS+tip;
 }
 float map(vec3 q){
   vec3 p=toLocal(q);
@@ -21,10 +23,24 @@ float map(vec3 q){
   vec3 a=vec3(-0.30,-0.36,0.0), b=vec3(-0.62,-0.80,0.0), pa=p-a, ba=b-a;
   float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);
   float tail=length(pa-ba*h)-mix(0.20,0.03,h);                             // 꼬리
-  return smin(body,tail,0.10);
+  return smin(body,tail,0.10)*gS;
 }
 vec3 nrm(vec3 p){ vec2 e=vec2(0.003,0.0); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
+const float CYC=3.1, GROW=2.35;
 vec4 shade(vec2 uv){
+  float ph=mod(uTime,CYC);
+  if(ph>GROW){                                                              // 톡! 작은 방울이 사방으로 흩어져요
+    float k=(ph-GROW)/0.42; if(k>1.0) return vec4(0.0);
+    vec2 q=uv*1.12-vec2(0.0,0.06); float a=0.0, hue=0.0;
+    for(int i=0;i<9;i++){
+      float an=float(i)*0.698+0.3, rr=(0.50+0.42*(1.0-(1.0-k)*(1.0-k)))*(0.9+0.2*fract(float(i)*0.37));
+      float d=length(q-vec2(cos(an)*rr*1.15,sin(an)*rr*0.9))-0.085*(1.0-k);
+      float m=smoothstep(0.02,-0.02,d); if(m>a){ a=m; hue=fract(float(i)*0.5); }
+    }
+    return vec4(mix(uBlue,mix(uSilver,uWhite,0.5),hue*0.9),a*(1.0-k*k));
+  }
+  float g=ph/GROW; g=1.0-(1.0-g)*(1.0-g);
+  gS=mix(0.22,1.0,g)*(1.0+0.035*sin(uTime*9.0)*g)+0.10*smoothstep(0.93,1.0,ph/GROW);   // 터지기 직전에 한 번 더 부풀어요
   vec3 ro=vec3(uv*1.12,3.0), rd=vec3(0.0,0.0,-1.0);
   float t=1.6, md=1.0, hit=0.0;
   for(int i=0;i<44;i++){ float d=map(ro+rd*t); md=min(md,d); if(d<0.002){ hit=1.0; break; } t+=d; if(t>4.6) break; }
@@ -42,13 +58,6 @@ vec4 shade(vec2 uv){
   c=mix(c,mix(uBlue,uWhite,0.45),smoothstep(0.55,0.98,w2)*0.40);
   c=mix(c,uBlue*0.85,fre*0.55);
   c+=vec3(1.0)*pow(max(dot(r,L),0.0),30.0)*0.9;
-  // 말하는 중: 점 세 개가 차례로 톡톡
-  float dots=0.0;
-  for(int i=0;i<3;i++){
-    float f=float(i)-1.0, hop=max(0.0,sin(uTime*3.2-float(i)*0.9));
-    dots=max(dots, smoothstep(0.125,0.085,length(l.xy-vec2(f*0.30,0.10*hop*hop-0.02))));
-  }
-  c=mix(c,uBlue*0.92,dots*step(0.0,l.z)*smoothstep(0.2,0.6,n.z+0.3));
   return vec4(c,1.0);
 }
 void main(){
@@ -61,7 +70,7 @@ void main(){
 }`;
   var c = document.createElement('canvas'); c.className = 'label-3d'; c.setAttribute('aria-hidden', 'true');
   label.insertBefore(c, label.firstChild);
-  var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 0.6, maxDpr: 3,
+  var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 2.0, maxDpr: 3,
     uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.84, 0.87, 0.92], uWhite: [1, 1, 1] } });
   if (g) label.classList.add('has-3d'); else c.remove();
 })();
