@@ -3647,3 +3647,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .cm .cm-head .section-title { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; }
 .cm .cm-head .section-title .label-3d { width: 1.7em; height: 1.7em; margin: -0.25em 0 0; vertical-align: 0; flex: none; }
 .cm .cm-head .section-sub { margin-left: auto; margin-right: auto; }
+/* 커뮤니티: 파란 빛이 상단바 뒤까지 이어지게. 맨 위에 있을 때는 상단바 바탕을 비워요 */
+.pg-cm .hwa-section.cm { margin-top: calc(-1 * var(--nav-h)); padding-top: calc(var(--nav-h) + 4.5rem); }
+.pg-cm .hwa-section.cm::before { top: -40px; height: 600px; }
+.pg-cm #hwa-nav:not(.scrolled):not(.mega-on) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
