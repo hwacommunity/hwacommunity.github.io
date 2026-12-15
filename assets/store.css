@@ -4,10 +4,10 @@
 .st-closed { margin: 1.4rem 0 0; padding: 1rem 0 1rem 1rem; border-left: 2px solid var(--accent); color: var(--body); line-height: 1.6; }
 .st-closed b { color: var(--ink); }
 .st-sec { margin-top: clamp(2.2rem, 6vh, 3.4rem); }
-.st-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--hair); margin-bottom: 1.4rem; }
-.st-sec-head .mz-tabs { border: 0; margin: 0; }
+/* 매거진과 같은 탭바: 전체 · 엽서 · 포스터 · 스티커 · 굿즈 · 세트 · 기타 · 작가 */
+.st-tabs { margin-top: clamp(1.8rem, 5vh, 2.6rem); }
+#st-body > .st-sec:first-child { margin-top: 0; }
 .st-h { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); margin: 0 0 1rem; }
-.st-sec-head .st-h { margin-bottom: .95rem; }
 .st-empty { padding: 2.4rem 1.5rem; border-radius: 18px; background: var(--soft); color: var(--body); text-align: center; }
 .st-empty a, .st-back a, .st-by a, .st-policy a { color: var(--accent); }
 .st-note { font-size: .88rem; color: var(--mute); line-height: 1.6; margin: .8rem 0 0; }

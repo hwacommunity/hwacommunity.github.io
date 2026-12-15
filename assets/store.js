@@ -64,26 +64,47 @@
     listView(box, D);
   }
 
+  /* 목록: 매거진처럼 위쪽 탭바로 종류를 골라 봐요. 주소 끝 #postcard 같은 표시로 고른 탭을 기억해요.
+     종류 이름은 관리자 페이지 '작품 · 상품'의 종류 목록과 같아요. */
+  const KINDS = [['all', '전체'], ['postcard', '엽서'], ['poster', '포스터'], ['sticker', '스티커'], ['goods', '굿즈'], ['set', '세트'], ['etc', '기타'], ['artists', '작가']];
   function listView(box, D) {
-    const kinds = [...new Set(D.products.map(p => p.kind).filter(Boolean))];
-    let cur = '';
-    const grid = () => {
-      const list = D.products.filter(p => !cur || p.kind === cur);
-      return list.length ? `<ul class="st-grid">${list.map(p => card(p, D)).join('')}</ul>`
-        : '<p class="st-empty">첫 작품을 준비하고 있어요. 나오면 공지사항으로 알려 드릴게요.</p>';
+    const known = new Set(KINDS.map(k => k[1]));
+    const of = key => {
+      if (key === 'all') return D.products;
+      const name = (KINDS.find(k => k[0] === key) || [])[1];
+      return key === 'etc' ? D.products.filter(p => p.kind === '기타' || !known.has(p.kind)) : D.products.filter(p => p.kind === name);
     };
-    box.innerHTML = `
-      ${D.artists.length ? `<section class="st-sec"><h2 class="st-h">작가</h2>
-        <ul class="st-artists">${D.artists.map(a => `<li><a href="store.html?artist=${encodeURIComponent(a.id)}">
+    /* '기타'는 해당 작품이 있을 때만 보여요 */
+    const tabs = KINDS.filter(([k]) => k !== 'etc' || of('etc').length);
+    const count = k => k === 'artists' ? D.artists.length : of(k).length;
+    let cur = location.hash.slice(1); if (!tabs.some(t => t[0] === cur)) cur = 'all';
+    const artistsHTML = () => D.artists.length ? `<ul class="st-artists">${D.artists.map(a => `<li><a href="store.html?artist=${encodeURIComponent(a.id)}">
           <span class="st-art-img">${safeImg(a.image) ? `<img src="${esc(safeImg(a.image))}" alt="" loading="lazy">` : ''}</span>
-          <b>${esc(a.title)}</b>${a.line ? `<small>${esc(a.line)}</small>` : ''}</a></li>`).join('')}</ul></section>` : ''}
-      <section class="st-sec"><div class="st-sec-head"><h2 class="st-h">작품</h2>
-        ${kinds.length > 1 ? `<div class="mz-tabs" id="st-tabs" role="tablist" aria-label="종류">${['', ...kinds].map(k => `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" data-k="${esc(k)}">${esc(k || '전체')}</button>`).join('')}</div>` : ''}</div>
-        <div id="st-grid">${grid()}</div></section>`;
-    const tabs = $('st-tabs');
-    if (tabs) tabs.onclick = e => {
-      const b = e.target.closest('[data-k]'); if (!b) return;
-      cur = b.dataset.k; tabs.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); $('st-grid').innerHTML = grid();
+          <b>${esc(a.title)}</b>${a.line ? `<small>${esc(a.line)}</small>` : ''}</a></li>`).join('')}</ul>`
+      : '<p class="st-empty">작가 소개를 준비하고 있어요.</p>';
+    const gridHTML = list => list.length ? `<ul class="st-grid">${list.map(p => card(p, D)).join('')}</ul>`
+      : `<p class="st-empty">${D.products.length ? '이 종류의 작품은 아직 없어요. 다른 탭도 둘러보세요.' : '첫 작품을 준비하고 있어요. 나오면 공지사항으로 알려 드릴게요.'}</p>`;
+    const body = () => {
+      if (cur === 'artists') return `<section class="st-sec"><h2 class="st-h">작가</h2>${artistsHTML()}</section>`;
+      if (cur !== 'all') return `<section class="st-sec"><h2 class="st-h">${esc(tabs.find(t => t[0] === cur)[1])}</h2>${gridHTML(of(cur))}</section>`;
+      return `${D.artists.length ? `<section class="st-sec"><h2 class="st-h">작가</h2>${artistsHTML()}</section>` : ''}
+        <section class="st-sec"><h2 class="st-h">작품</h2>${gridHTML(D.products)}</section>`;
+    };
+    box.innerHTML = `<div class="mz-tabs st-tabs" id="st-tabs" role="tablist" aria-label="스토어 분류">${tabs.map(([k, t]) =>
+      `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" data-k="${k}" aria-selected="${k === cur}">${esc(t)}<span>${count(k) || ''}</span></button>`).join('')}</div>
+      <div id="st-body" role="tabpanel">${body()}</div>`;
+    const bar = $('st-tabs');
+    const go = (k, push) => {
+      cur = k;
+      bar.querySelectorAll('[data-k]').forEach(x => { const on = x.dataset.k === k; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); if (on) x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+      $('st-body').innerHTML = body();
+      if (push) history.replaceState(null, '', k === 'all' ? location.pathname + location.search : '#' + k);
+    };
+    bar.onclick = e => { const b = e.target.closest('[data-k]'); if (b && b.dataset.k !== cur) go(b.dataset.k, true); };
+    bar.onkeydown = e => {
+      if (!/^Arrow(Left|Right)$/.test(e.key)) return;
+      const bs = [...bar.querySelectorAll('[data-k]')], i = bs.findIndex(x => x.dataset.k === cur);
+      const n = bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]; n.focus(); go(n.dataset.k, true);
     };
   }
 
