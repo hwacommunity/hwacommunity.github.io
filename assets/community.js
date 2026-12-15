@@ -28,6 +28,19 @@ function ago(ms) {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
 const initial = nick => esc((nick || '?').trim().split(' ').pop().charAt(0));
+/* 프로필 동그라미: 마이페이지·계정 메뉴와 같은 모양 (사진이 있으면 사진, 없으면 회원마다 다른 색) */
+const av = (uid, cls) => window.hwaAvatar ? window.hwaAvatar({ uid, avatar: (HWA.user && HWA.user.uid === uid && HWA.user.avatar) || '' }, cls) : '';
+const CM_HELP = `<span class="tc-help">${L('댓글 관련 문의', 'Questions about comments')}: <a href="mailto:hwacommunity@gmail.com">hwacommunity@gmail.com</a></span>`;
+function tcForm() {
+  const me = HWA.user;
+  if (!me) return `<p class="tc-login">${L('로그인하면 댓글을 남길 수 있어요.', 'Log in to leave a comment.')} <a href="#" data-auth="login">${L('로그인하기', 'Log in')}</a></p>`;
+  return `<form class="tc-form">
+      <div class="tc-me">${av(me.uid)}<div class="tc-nick"><span>${esc(me.nickname)}</span><a href="mypage.html#profile">${L('닉네임 바꾸기', 'Change')}</a></div></div>
+      <label class="sr-only" for="tc-${Math.random().toString(36).slice(2, 8)}">${L('댓글', 'Comment')}</label>
+      <textarea class="tc-text" maxlength="1000" rows="3" placeholder="${L('따뜻한 한마디를 남겨 주세요. 욕설, 다른 사람을 판단하는 말, 알아볼 수 있는 개인정보가 담긴 댓글은 운영진이 가릴 수 있어요.', 'Leave a kind word. Comments with abuse, judgement of others or identifying personal details may be hidden by moderators.')}"></textarea>
+      <div class="tc-foot"><span class="tc-len"></span><button type="submit" class="tc-send" disabled>${L('댓글 남기기', 'Post comment')}</button></div>
+    </form>`;
+}
 
 function toast(msg) {
   let t = document.querySelector('.cm-toast');
@@ -81,7 +94,7 @@ function postHTML(p) {
   return `<li class="cm-post${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
     ${p.pinned ? '<span class="cm-pin">공지</span>' : ''}
     <div class="cm-post-top">
-      <span class="cm-avatar" aria-hidden="true">${initial(p.nickname)}</span>
+      ${av(p.uid, 'cm-av')}
       <div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div>
       <span class="cm-badge">${esc(p.category)}</span>
     </div>
@@ -163,18 +176,21 @@ async function loadComments(li) {
   let cs = [];
   try { cs = await HWA.listComments(id); await loadGrades(cs.map(c => c.uid)); } catch (e) { fail(e); return; }
   const me = HWA.user;
+  /* 토스 댓글처럼: 댓글 수와 문의처 → 내 프로필과 큰 입력칸, 오른쪽 아래 버튼 → 둥근 회색 카드 목록 */
+  const prevText = box.querySelector('.tc-text'), draft = prevText ? prevText.value : '';
   box.innerHTML = `
-    <ul class="cm-c-list">${cs.length ? cs.map(c => `
-      <li data-cid="${esc(c.id)}" data-uid="${esc(c.uid)}"${c.hidden ? ' class="is-hidden"' : ''}>
-        <span class="cm-avatar sm" aria-hidden="true">${initial(c.nickname)}</span>
-        <div><div class="cm-who"><strong>${esc(c.nickname)}</strong>${gradeTag(c.uid)}${post && c.uid === post.uid ? '<em>글쓴이</em>' : ''}<span>${ago(c.createdAt)}</span>
+    <div class="tc-head"><h4 class="tc-title">${L('댓글', 'Comments')} <b>${cs.length}</b></h4>${CM_HELP}</div>
+    ${my.suspended ? `<p class="tc-login">${L('활동이 정지된 계정이라 댓글을 쓸 수 없어요.', 'This account is suspended and can’t comment.')}</p>` : tcForm()}
+    <ul class="tc-list">${cs.length ? cs.map(c => `
+      <li class="tc-card${c.hidden ? ' is-hidden' : ''}" data-cid="${esc(c.id)}" data-uid="${esc(c.uid)}">
+        <div class="tc-card-h">${av(c.uid)}<div class="cm-who"><strong>${esc(c.nickname)}</strong>${gradeTag(c.uid)}${post && c.uid === post.uid ? '<em>글쓴이</em>' : ''}<span class="tc-time">${ago(c.createdAt)}</span></div>
           <span class="cm-c-tools">
           ${staff() ? `<button type="button" class="cm-c-del" data-act="chide">${c.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
           ${me && c.uid !== me.uid && !my.suspended ? '<button type="button" class="cm-c-del" data-act="creport">신고</button>' : ''}
           ${me && (c.uid === me.uid || (post && post.uid === me.uid)) ? '<button type="button" class="cm-c-del" data-act="cdel">삭제</button>' : ''}</span></div>
-        ${c.hidden && !staff() ? hiddenNote('c') : `<p>${esc(c.body)}</p>`}</div>
-      </li>`).join('') : '<li class="cm-c-empty">첫 댓글로 마음을 전해 보세요.</li>'}</ul>
-    ${my.suspended ? '<p class="cm-c-empty">활동이 정지된 계정이라 댓글을 쓸 수 없어요.</p>' : '<form class="cm-c-form"><input type="text" maxlength="1000" placeholder="따뜻한 한마디를 남겨 주세요" aria-label="댓글"><button type="submit">등록</button></form>'}`;
+        ${c.hidden && !staff() ? hiddenNote('c') : `<p class="tc-body">${esc(c.body)}</p>`}
+      </li>`).join('') : `<li class="tc-empty">${L('첫 댓글로 마음을 전해 보세요.', 'Be the first to leave a kind word.')}</li>`}</ul>`;
+  const ta = box.querySelector('.tc-text'); if (ta && draft) { ta.value = draft; box.querySelector('.tc-send').disabled = !draft.trim(); }
   if (post) {
     post.commentCount = cs.length;
     const b = li.querySelector('[data-act="comments"] b'); if (b) b.textContent = cs.length;
@@ -189,7 +205,7 @@ $('cm-list').addEventListener('click', async e => {
   if (act === 'comments') {
     const box = li.querySelector('.cm-comments');
     if (openComments.has(id)) { openComments.delete(id); box.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-    else { openComments.add(id); btn.setAttribute('aria-expanded', 'true'); await loadComments(li); const inp = box.querySelector('input'); if (inp) inp.focus(); }
+    else { openComments.add(id); btn.setAttribute('aria-expanded', 'true'); await loadComments(li); const inp = box.querySelector('.tc-text'); if (inp) inp.focus({ preventScroll: true }); }
     return;
   }
   if (act === 'like' && p) {
@@ -225,18 +241,28 @@ $('cm-list').addEventListener('click', async e => {
   }
 });
 $('cm-list').addEventListener('submit', async e => {
-  const form = e.target.closest('.cm-c-form'); if (!form) return;
+  const form = e.target.closest('.tc-form'); if (!form) return;
   e.preventDefault();
-  const inp = form.querySelector('input'); const text = inp.value.trim(); if (!text) return;
-  const li = form.closest('.cm-post'); const btn = form.querySelector('button');
+  const inp = form.querySelector('.tc-text'); const text = inp.value.trim(); if (!text) return;
+  const li = form.closest('.cm-post'); const btn = form.querySelector('.tc-send');
   if (my.verified === false && !my.admin) { window.hwaNeedVerify && window.hwaNeedVerify(); return; }
   btn.disabled = true;
   try {
-    const cid = await HWA.addComment(li.dataset.id, text); inp.value = ''; await loadComments(li); li.querySelector('.cm-c-form input').focus();
+    const cid = await HWA.addComment(li.dataset.id, text); inp.value = ''; await loadComments(li);
+    const first = li.querySelector('.tc-list > .tc-card:last-child'); if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     window.hwaCare && window.hwaCare('comment', li.dataset.id + '/' + cid, text);
   }
   catch (err) { fail(err); }
-  finally { btn.disabled = false; }
+  finally { const f = li.querySelector('.tc-send'); if (f) f.disabled = !(li.querySelector('.tc-text') || {}).value; }
+});
+/* 댓글 입력: 쓰면 버튼이 켜지고, 800자가 넘으면 글자 수를 보여요. Ctrl/⌘+Enter로도 남길 수 있어요 */
+$('cm-list').addEventListener('input', e => {
+  const ta = e.target.closest('.tc-text'); if (!ta) return;
+  const f = ta.closest('.tc-form'); f.querySelector('.tc-send').disabled = !ta.value.trim();
+  f.querySelector('.tc-len').textContent = ta.value.length > 800 ? `${ta.value.length} / 1000` : '';
+});
+$('cm-list').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.closest('.tc-text')) { e.preventDefault(); e.target.closest('.tc-form').requestSubmit(); }
 });
 
 function applyGate() {

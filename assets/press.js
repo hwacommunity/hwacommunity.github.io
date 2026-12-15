@@ -336,19 +336,28 @@
       T.title.textContent = x.title || '';
       T.meta.textContent = [TYPES[x.type], x.source, String(x.date || '').replace(/-/g, '.'), L(`조회 ${views['press_' + tid] || 0}`, `${views['press_' + tid] || 0} views`)].filter(Boolean).join(' · ');
       T.like.querySelector('b').textContent = t.likes || 0;
-      T.n.textContent = t.comments ? L(`${t.comments}개`, String(t.comments)) : '';
+      T.n.textContent = t.comments ? String(t.comments) : '';
     }
     function setLiked(on) { T.like.classList.toggle('on', on); T.like.setAttribute('aria-pressed', String(on)); }
     /* 유튜브와 비슷한 댓글: 동그란 프로필, 이름·시간, 긴 글 접기, 좋아요·답글, ⋮ 메뉴, 답글 펼치기, 인기순/최신순 */
     let sort = 'top', openReplies = new Set(), replyTo = '';
     const AV = ['#5C792A', '#7B6CF0', '#E8804F', '#3D7FF2', '#1FA493', '#C0587E', '#B08A2E'];
     const avColor = uid => { let h = 0; for (const c of String(uid)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV[h % AV.length]; };
-    const avatar = (uid, nick, sm) => `<span class="yc-av${sm ? ' sm' : ''}" style="--c:${avColor(uid)}" aria-hidden="true">${esc(String(nick || '?').trim().charAt(0) || '?')}</span>`;
+    /* 프로필 동그라미: 커뮤니티·마이페이지와 같은 모양 (내 사진이 있으면 사진) */
+    const avatar = (uid, nick, sm) => window.hwaAvatar ? window.hwaAvatar({ uid, avatar: me && me.uid === uid ? me.avatar || '' : '' }, 'yc-av' + (sm ? ' sm' : ''))
+      : `<span class="yc-av${sm ? ' sm' : ''}" style="--c:${avColor(uid)}" aria-hidden="true">${esc(String(nick || '?').trim().charAt(0) || '?')}</span>`;
     const THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5v9H4.2a.7.7 0 0 1-.7-.7v-7.6c0-.4.3-.7.7-.7zm0 0 3.6-6.4c.3-.5.9-.8 1.5-.6 1 .3 1.6 1.3 1.4 2.3l-.6 3.2h5.1c1.3 0 2.2 1.2 1.9 2.4l-1.6 6.2c-.2.9-1 1.5-1.9 1.5H7.5"/></svg>';
     const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg>';
     const CARET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
     const nLikes = o => (o.likes || []).length;
     function box(parent, at) {
+      /* 맨 위 댓글 쓰기: 토스 댓글처럼 내 프로필 + 닉네임 칸, 큰 입력칸, 오른쪽 아래 버튼 */
+      if (!parent) return `<form class="yc-box tc-form" data-parent="">
+        <div class="tc-me">${avatar(me.uid, me.nickname)}<div class="tc-nick"><span>${esc(me.nickname)}</span><a href="mypage.html#profile">${L('닉네임 바꾸기', 'Change')}</a></div></div>
+        <label class="sr-only" for="yc-in-top">${L('댓글', 'Comment')}</label>
+        <textarea id="yc-in-top" class="tc-text" rows="3" maxlength="1000" placeholder="${L('영상을 보고 든 생각을 나눠 주세요. 욕설, 다른 사람을 판단하는 말, 알아볼 수 있는 개인정보가 담긴 댓글은 운영진이 가릴 수 있어요.', 'Share what you thought. Comments with abuse, judgement of others or identifying personal details may be hidden by moderators.')}"></textarea>
+        <div class="yc-box-bar tc-foot"><span class="yc-len tc-len"></span><button type="submit" class="yc-send tc-send" disabled>${L('댓글 남기기', 'Post comment')}</button></div>
+      </form>`;
       return `<form class="yc-box${parent ? ' is-reply' : ''}" data-parent="${esc(parent)}">
         ${avatar(me.uid, me.nickname, !!parent)}
         <div class="yc-box-m">
@@ -382,7 +391,7 @@
     }
     function drawOps() {
       if (!me) {
-        T.write.innerHTML = `<p class="pt-login"><span class="yc-av" aria-hidden="true"></span><span>${L('댓글은 회원끼리만 보고 나눠요.', 'Comments are shared among members only.')} <button type="button" data-act="login">${L('로그인하고 댓글 보기', 'Log in to see comments')}</button></span></p>`;
+        T.write.innerHTML = `<p class="tc-login">${L('댓글은 회원끼리만 보고 나눠요.', 'Comments are shared among members only.')} <button type="button" data-act="login">${L('로그인하고 댓글 보기', 'Log in to see comments')}</button></p>`;
         T.list.innerHTML = '';
         T.sort.hidden = true;
         return;
@@ -391,9 +400,9 @@
       T.sort.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.sort === sort)));
       // 다시 그려도 쓰고 있던 댓글은 그대로 둬요
       const prev = T.write.querySelector('#yc-in-top'), draft = prev ? prev.value : '';
-      T.write.innerHTML = my.suspended ? `<p class="pt-login">${L('활동이 정지된 계정이라 댓글을 남길 수 없어요.', 'This account is suspended.')}</p>` : box('');
+      T.write.innerHTML = my.suspended ? `<p class="tc-login">${L('활동이 정지된 계정이라 댓글을 남길 수 없어요.', 'This account is suspended.')}</p>` : box('');
       const ta = T.write.querySelector('#yc-in-top');
-      if (ta && draft) { ta.value = draft; T.write.querySelector('.yc-box-bar').hidden = false; T.write.querySelector('.yc-send').disabled = !draft.trim(); requestAnimationFrame(() => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }); }
+      if (ta && draft) { ta.value = draft; T.write.querySelector('.yc-send').disabled = !draft.trim(); }
       const byId = new Map(ops.map(o => [o.id, o]));
       const tops = ops.filter(o => !o.parent), kids = {};
       ops.filter(o => o.parent).forEach(o => {
@@ -511,7 +520,7 @@
       });
       sec.addEventListener('input', e => {
         const f = e.target.closest('.yc-box'); if (!f) return;
-        grow(e.target);
+        if (f.dataset.parent) grow(e.target);
         const v = e.target.value; f.querySelector('.yc-send').disabled = !v.trim();
         f.querySelector('.yc-len').textContent = v.length > 800 ? `${v.length} / 1000` : '';
       });
@@ -522,8 +531,8 @@
       });
       function cancel(f) {
         if (f.dataset.parent) { f.remove(); replyTo = ''; return; }
-        const ta = f.querySelector('textarea'); ta.value = ''; grow(ta); ta.blur();
-        f.querySelector('.yc-box-bar').hidden = true; f.querySelector('.yc-send').disabled = true;
+        const ta = f.querySelector('textarea'); ta.value = ''; ta.blur();
+        f.querySelector('.yc-send').disabled = true; f.querySelector('.yc-len').textContent = '';
       }
       sec.addEventListener('submit', async e => {
         const f = e.target.closest('.yc-box'); if (!f) return;
