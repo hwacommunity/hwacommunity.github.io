@@ -3899,3 +3899,19 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hb-row.new > .hb { animation: hbIn .5s cubic-bezier(.22,1,.36,1) both; }
 @keyframes hbIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hb-rows { transition: none; } .hb-row.new > .hb { animation: none; } }
+
+/* 웨비나 & 스터디 상단: 커뮤니티처럼 사진 없이 파란 빛, 제목과 3D 재생 아이콘은 가운데로 */
+.hwa-section.ws { position: relative; overflow: hidden; }
+.hwa-section.ws > .section-inner { position: relative; }
+.pg-ws .hwa-section.ws { margin-top: calc(-1 * var(--nav-h)); padding-top: calc(var(--nav-h) + 4.5rem); }
+.pg-ws .hwa-section.ws::before { content: ''; position: absolute; left: -10%; right: -10%; top: -40px; height: 600px; pointer-events: none; will-change: transform; animation: cmGlowLite 16s ease-in-out infinite alternate;
+  background:
+    radial-gradient(46% 52% at 30% 40%, rgba(42,107,242,.20), rgba(42,107,242,.11) 34%, rgba(42,107,242,.035) 68%, transparent 100%),
+    radial-gradient(42% 50% at 68% 32%, rgba(127,168,255,.26), rgba(127,168,255,.14) 34%, rgba(127,168,255,.045) 68%, transparent 100%),
+    radial-gradient(38% 42% at 52% 52%, rgba(169,196,255,.22), rgba(169,196,255,.12) 34%, rgba(169,196,255,.04) 68%, transparent 100%); }
+:root[data-theme="dark"] .pg-ws .hwa-section.ws::before { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .pg-ws .hwa-section.ws::before { animation: none; } }
+.pg-ws #hwa-nav:not(.scrolled):not(.mega-on) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pg-ws .ws .section-header { text-align: center; }
+.pg-ws .ws .section-header .section-title { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; }
+.pg-ws .ws .section-header .section-title .label-3d { width: 1.7em; height: 1.7em; margin: -0.25em 0 0; vertical-align: 0; flex: none; }
