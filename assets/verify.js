@@ -1,8 +1,10 @@
-/* 본인 확인 입력 — 실명, 휴대폰 문자 인증(필수), 비상연락처·지역(선택), 안전 알림(선택, 민감정보 별도 동의), 동의
+/* 본인 확인 입력 — 실명, 휴대폰번호(필수, 문자 인증은 SMS_VERIFY로 켜요), 비상연락처·지역(선택), 안전 알림(선택, 민감정보 별도 동의), 동의
    회원가입 4단계와 verify.html(기존 회원)이 함께 써요.
    const vf = hwaVerify(box); await vf.load(); const ok = await vf.submit(); */
 (function () {
   var CONSENT_VER = '2026-12-15';
+  // 문자 인증: Firebase를 종량제(Blaze) 요금제로 바꾼 뒤 true로 켜요. 꺼져 있으면 번호를 적기만 하면 저장돼요.
+  var SMS_VERIFY = false;
   function L(ko, en) { return window.hwaL ? window.hwaL(ko, en) : ko; }
   function digits(v) { return String(v || '').replace(/\D/g, ''); }
   function fmt(d) { d = digits(d); if (d.indexOf('82') === 0) d = '0' + d.slice(2); return d.length === 11 ? d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7) : d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : d; }
@@ -10,7 +12,7 @@
 
   var HTML =
     '<div class="form-group"><label for="vf-name">실명</label><input type="text" id="vf-name" maxlength="20" autocomplete="name" placeholder="홍길동"><p class="form-hint">다른 회원에게는 보이지 않아요. 운영진만 안전을 위해 확인해요.</p><p class="error-msg" id="vf-name-err"></p></div>' +
-    '<div class="form-group"><label for="vf-phone">휴대폰번호</label><div class="vf-row"><input type="tel" id="vf-phone" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000"><button type="button" class="vf-btn" id="vf-send">인증번호 받기</button></div><p class="vf-ok" id="vf-ok" hidden></p><p class="error-msg" id="vf-phone-err"></p></div>' +
+    '<div class="form-group"><label for="vf-phone">휴대폰번호</label><div class="vf-row"><input type="tel" id="vf-phone" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000"><button type="button" class="vf-btn" id="vf-send">인증번호 받기</button></div><p class="vf-ok" id="vf-ok" hidden></p><p class="form-hint" id="vf-phone-hint" hidden>위급할 때나 모임 안내로 연락할 번호예요. 다른 회원에게는 보이지 않아요.</p><p class="error-msg" id="vf-phone-err"></p></div>' +
     '<div class="form-group vf-code" id="vf-code-g" hidden><label for="vf-code">인증번호</label><div class="vf-row"><input type="text" id="vf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6자리 숫자"><button type="button" class="vf-btn" id="vf-check">확인</button></div><p class="form-hint" id="vf-code-hint">문자로 받은 6자리를 입력해 주세요.</p><p class="error-msg" id="vf-code-err"></p></div>' +
     '<details class="vf-opt" id="vf-opt"><summary>비상연락처 · 사는 지역 <span>(선택)</span></summary>' +
       '<div class="vf-two"><div class="form-group"><label for="vf-em-name">비상연락처 이름</label><input type="text" id="vf-em-name" maxlength="20" placeholder="예: 김보호"></div>' +
@@ -23,7 +25,7 @@
       '<label class="vf-chk"><input type="checkbox" id="vf-a14"><span><b>[필수]</b> 만 14세 이상이에요</span></label>' +
       '<label class="vf-chk"><input type="checkbox" id="vf-a1"><span><b>[필수]</b> 본인 확인 정보 수집·이용에 동의해요</span></label>' +
       '<details class="vf-terms"><summary>자세히 보기</summary><dl>' +
-        '<div><dt>항목</dt><dd>실명, 휴대폰번호(문자 인증)</dd></div>' +
+        '<div><dt>항목</dt><dd>실명, 휴대폰번호</dd></div>' +
         '<div><dt>목적</dt><dd>회원 본인 확인과 악용 방지, 위기 상황이나 오프라인 모임에서 연락</dd></div>' +
         '<div><dt>보유 기간</dt><dd>탈퇴할 때까지</dd></div>' +
         '<div><dt>거부할 권리</dt><dd>동의하지 않을 수 있어요. 동의하지 않으면 가입할 수 없지만, 사이트의 다른 내용은 볼 수 있어요.</dd></div></dl>' +
@@ -56,6 +58,7 @@
     $('vf-em-ok').addEventListener('change', function () { err('vf-em-phone', ''); });
     $('vf-code').addEventListener('input', function (e) { e.target.value = digits(e.target.value).slice(0, 6); err('vf-code', ''); if (e.target.value.length === 6) $('vf-check').click(); });
     ['vf-name', 'vf-region'].forEach(function (id) { $(id).addEventListener('input', function () { err(id, ''); }); });
+    if (!SMS_VERIFY) { $('vf-send').hidden = true; $('vf-phone-hint').hidden = false; }
     ['vf-a14', 'vf-a1', 'vf-a2', 'vf-a3'].forEach(function (id) { $(id).addEventListener('change', function () { err('vf-agree', ''); }); });
 
     function verified(phone) {
@@ -99,7 +102,7 @@
         try { p = await H.myPrivate(); } catch (e) { console.warn(e); }
         st.prev = p;
         if (!p) return null;
-        $('vf-name').value = p.realName || ''; $('vf-phone').value = fmt(p.phone); verified(p.phone);
+        $('vf-name').value = p.realName || ''; $('vf-phone').value = fmt(p.phone); if (SMS_VERIFY && p.phoneVerified !== false) verified(p.phone);
         var em = p.emergency || {};
         $('vf-em-name').value = em.name || ''; $('vf-em-rel').value = em.relation || ''; $('vf-em-phone').value = em.phone ? fmt(em.phone) : '';
         $('vf-region').value = p.region || '';
@@ -112,19 +115,21 @@
       submit: async function () {
         var ok = true, name = $('vf-name').value.trim().replace(/\s+/g, ' ');
         if (name.length < 2) { err('vf-name', L('실명을 2자 이상 입력해 주세요.', 'Please enter your legal name.')); ok = false; }
-        if (!st.phone) { err('vf-phone', L('휴대폰 문자 인증을 마쳐 주세요.', 'Please verify your mobile number.')); ok = false; }
+        var myPhone = SMS_VERIFY ? st.phone : e164($('vf-phone').value);
+        if (!SMS_VERIFY && !myPhone) { err('vf-phone', L('휴대폰번호를 다시 확인해 주세요. (예: 010-1234-5678)', 'Please check the mobile number.')); ok = false; }
+        else if (!myPhone) { err('vf-phone', L('휴대폰 문자 인증을 마쳐 주세요.', 'Please verify your mobile number.')); ok = false; }
         var en = $('vf-em-name').value.trim(), er = $('vf-em-rel').value.trim(), ep = digits($('vf-em-phone').value), rg = $('vf-region').value.trim().replace(/\s+/g, ' ');
         var anyOpt = !!(en || er || ep || rg);
         if ((en || er) && !ep) { err('vf-em-phone', L('비상연락처 번호도 적어 주세요.', 'Please add the emergency contact number.')); $('vf-opt').open = true; ok = false; }
         else if (ep && !/^0\d{8,10}$/.test(ep)) { err('vf-em-phone', L('번호를 다시 확인해 주세요.', 'Please check the number.')); $('vf-opt').open = true; ok = false; }
-        else if (ep && e164(ep) && e164(ep) === st.phone) { err('vf-em-phone', L('본인 번호가 아닌 다른 분의 번호를 적어 주세요.', 'Use someone else\'s number.')); $('vf-opt').open = true; ok = false; }
+        else if (ep && e164(ep) && e164(ep) === myPhone) { err('vf-em-phone', L('본인 번호가 아닌 다른 분의 번호를 적어 주세요.', 'Use someone else\'s number.')); $('vf-opt').open = true; ok = false; }
         else if (ep && !$('vf-em-ok').checked) { err('vf-em-phone', L('비상연락처로 적는다는 걸 그분께 알리고 동의를 받았는지 확인해 주세요.', 'Please confirm that you told this person and they agreed to be your emergency contact.')); $('vf-opt').open = true; ok = false; }
         else err('vf-em-phone', '');
         if (rg && rg.length < 2) { err('vf-region', L('지역을 시·구까지 적어 주세요.', 'Please enter your city and district.')); $('vf-opt').open = true; ok = false; }
         if (!$('vf-a14').checked || !$('vf-a1').checked) { err('vf-agree', L('필수 항목에 동의해 주세요. 만 14세 미만은 가입할 수 없어요.', 'Please accept the required items. Under-14s cannot sign up.')); ok = false; }
         else if (anyOpt && !$('vf-a2').checked) { err('vf-agree', L('비상연락처·지역을 적었다면 선택 항목에도 동의해 주세요. 원하지 않으면 칸을 비워 주세요.', 'To save the optional details, please accept the optional item, or leave them blank.')); ok = false; }
         if (!ok) { var f = box.querySelector('input.input-error'); if (f && f.focus) f.focus(); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }
-        var data = { realName: name, consentVer: CONSENT_VER, crisisConsent: $('vf-a3').checked };
+        var data = { realName: name, phone: myPhone, consentVer: CONSENT_VER, crisisConsent: $('vf-a3').checked };
         if (anyOpt) {
           data.optConsent = true;
           if (ep) data.emergency = { name: en, relation: er, phone: ep };

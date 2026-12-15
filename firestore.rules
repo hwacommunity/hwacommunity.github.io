@@ -189,20 +189,22 @@ service cloud.firestore {
         && request.resource.data.status in ['new', 'done'];
     }
 
-    // 본인 확인 정보: 실명·문자 인증한 휴대폰번호(필수), 비상연락처·지역(선택)
-    //   본인과 관리자만 읽어요. 휴대폰번호는 Firebase 문자 인증으로 계정에 연결된 번호와 같아야 해요.
+    // 본인 확인 정보: 실명·휴대폰번호(필수), 비상연락처·지역(선택)
+    //   본인과 관리자만 읽어요. phoneVerified가 참이면 Firebase 문자 인증으로 계정에 연결된 번호와 같아야 해요.
     match /private/{uid} {
       function phoneDigits(x) { return x is string && x.matches('^0[0-9]{8,10}$'); }
       function emergencyOk(e) { return e is map && e.keys().hasOnly(['name', 'relation', 'phone'])
         && textOk(e.get('name', ''), 0, 20) && textOk(e.get('relation', ''), 0, 20) && phoneDigits(e.phone); }
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['realName', 'phone', 'emergency', 'region', 'consentAt', 'consentVer', 'optConsent', 'crisisConsent'])
+        && request.resource.data.keys().hasOnly(['realName', 'phone', 'phoneVerified', 'emergency', 'region', 'consentAt', 'consentVer', 'optConsent', 'crisisConsent'])
         // 안전 알림(민감정보) 별도 동의: 있으면 참·거짓 값이어야 해요
         && (!('crisisConsent' in request.resource.data) || request.resource.data.crisisConsent is bool)
         && textOk(request.resource.data.realName, 2, 20)
         && request.resource.data.phone is string
-        && request.resource.data.phone == request.auth.token.get('phone_number', '')
+        && request.resource.data.phone.matches('^[+]821[016789][0-9]{7,8}$')
+        && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false
+          || request.resource.data.phone == request.auth.token.get('phone_number', ''))
         && request.resource.data.consentAt == request.time
         && textOk(request.resource.data.consentVer, 1, 20)
         && (!('emergency' in request.resource.data) || emergencyOk(request.resource.data.emergency))

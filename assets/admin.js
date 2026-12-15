@@ -413,7 +413,7 @@
       const em = p.emergency;
       box.innerHTML = `<dl class="ad-cdl">
         <div><dt>실명</dt><dd>${esc(p.realName)}</dd></div>
-        <div><dt>휴대폰</dt><dd><a href="tel:${esc(tel(p.phone))}">${esc(phoneTxt(p.phone))}</a> <small>문자 인증</small></dd></div>
+        <div><dt>휴대폰</dt><dd><a href="tel:${esc(tel(p.phone))}">${esc(phoneTxt(p.phone))}</a> <small>${p.phoneVerified ? '문자 인증' : '인증 안 함'}</small></dd></div>
         <div><dt>비상연락처</dt><dd>${em ? `${esc(em.name || '')}${em.relation ? ` (${esc(em.relation)})` : ''} <a href="tel:${esc(tel(em.phone))}">${esc(phoneTxt(em.phone))}</a>` : '<span class="ad-mute">없음</span>'}</dd></div>
         <div><dt>사는 지역</dt><dd>${p.region ? esc(p.region) : '<span class="ad-mute">없음</span>'}</dd></div>
         <div><dt>안전 알림</dt><dd>${p.crisisConsent === true ? '동의' : '<span class="ad-mute">동의 안 함</span>'}</dd></div>
