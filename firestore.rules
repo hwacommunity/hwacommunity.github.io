@@ -285,6 +285,16 @@ service cloud.firestore {
         // 운영진: 글 가리기 / 관리자: 상단 고정·주제 옮기기
         (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']) && request.resource.data.hidden is bool)
         ||
+        // 신고 누적: 신고한 회원이 자기 uid 하나만 더해요. 세 명이 모이면 화면에서 임시로 가려요
+        (!suspended() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['flags'])
+          && request.resource.data.flags is list && request.resource.data.flags.size() <= 30
+          && request.resource.data.flags.toSet().difference(resource.data.get('flags', []).toSet()).hasOnly([request.auth.uid])
+          && resource.data.get('flags', []).toSet().difference(request.resource.data.flags.toSet()).size() == 0)
+        ||
+        // 운영진: 신고로 가려진 글을 확인한 뒤 다시 보이게 하면서 신고 누적을 비워요
+        (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden', 'flags'])
+          && request.resource.data.hidden is bool && request.resource.data.flags == [])
+        ||
         (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned']) && request.resource.data.pinned is bool)
         ||
         // 관리자: 글을 다른 주제로 옮기기

@@ -106,8 +106,8 @@ function demoBackend() {
     async loadGrades() { return { sprout: '새싹', member: '멤버', staff: '운영진', ...read('hwa-demo-grades', {}) }; },
     async myMember() { const me = need(); return { grade: 'member', suspended: false, ...(read('hwa-demo-members', {})[me.uid] || {}) }; },
     async membersOf() { return read('hwa-demo-members', {}); },
-    async report(r) { const me = need(); const a = read('hwa-demo-reports', []); a.unshift({ id: uidGen(), ...r, reporter: me.uid, status: 'new', createdAt: Date.now() }); write('hwa-demo-reports', a); },
-    async setHidden(postId, commentId, hidden) { const p = posts(); const x = p.find(x => x.id === postId); if (!x) return; const t = commentId ? x.comments.find(c => c.id === commentId) : x; if (t) t.hidden = !!hidden; savePosts(p); },
+    async report(r) { const me = need(); const a = read('hwa-demo-reports', []); a.unshift({ id: uidGen(), ...r, reporter: me.uid, status: 'new', createdAt: Date.now() }); write('hwa-demo-reports', a);  if (r.type === 'post') { const p = posts(); const t = p.find(x => x.id === r.postId); if (t) { t.flags = [...new Set([...(t.flags || []), me.uid])]; savePosts(p); } } },
+    async setHidden(postId, commentId, hidden) { const p = posts(); const x = p.find(x => x.id === postId); if (!x) return; const t = commentId ? x.comments.find(c => c.id === commentId) : x; if (t) { t.hidden = !!hidden; if (!hidden && !commentId) t.flags = []; } savePosts(p); },
     async loadStats() { return read('hwa-demo-stats', null); },
     /* 조회수: 보도 자료를 누른 횟수 (데모는 이 브라우저에만 저장) */
     async loadViews(prefix) { const v = read('hwa-demo-views', {}); return Object.fromEntries(Object.entries(v).filter(([k]) => k.startsWith(prefix))); },
@@ -402,9 +402,12 @@ async function firebaseBackend(config) {
     async report(r) {
       const me = need();
       await F.addDoc(F.collection(db, 'reports'), { type: r.type, postId: r.postId, commentId: r.commentId || '', targetUid: r.targetUid || '', excerpt: String(r.excerpt || '').slice(0, 200), reason: r.reason, reporter: me.uid, status: 'new', createdAt: F.serverTimestamp() });
+      // 신고 누적: 글에 내 uid를 남겨요. 세 명이 모이면 운영진이 확인할 때까지 화면에서 가려져요 (규칙이 아직 없으면 신고만 접수돼요)
+      if (r.type === 'post') { try { await F.updateDoc(postRef(r.postId), { flags: F.arrayUnion(me.uid) }); } catch (e) { console.warn(e); } }
     },
     async setHidden(postId, commentId, hidden) {
       need();
+      if (!commentId && !hidden) { try { await F.updateDoc(postRef(postId), { hidden: false, flags: [] }); return; } catch (e) { console.warn(e); } }   // 다시 보이게 할 때 신고 누적도 비워요
       await F.updateDoc(commentId ? F.doc(db, 'posts', postId, 'comments', commentId) : postRef(postId), { hidden: !!hidden });
     },
 

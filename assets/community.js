@@ -11,6 +11,9 @@ const staff = () => my.grade === 'staff' || my.admin;
 const canPost = () => !my.suspended && (my.grade === 'member' || staff());
 
 let posts = [];
+/* 신고 누적: 서로 다른 회원 3명이 신고하면 운영진이 확인할 때까지 임시로 가려요 */
+const FLAG_HIDE = 3;
+function markFlagged(p) { p.flagged = !p.hidden && (p.flags || []).length >= FLAG_HIDE; if (p.flagged) p.hidden = true; return p; }
 let filter = '전체';
 let composeCat = CATS[0];
 let loading = false;
@@ -193,7 +196,7 @@ const tagsHTML = p => `<span class="cm-tags">${p.pinned ? `<span class="cm-tag i
 const metaText = p => { const nl = (p.likes || []).length, nc = p.commentCount || 0; return `${ago(p.createdAt)}${nl ? ` · ${L('공감', 'Likes')} ${nl}` : ''}${nc ? ` · ${L('댓글', 'Comments')} ${nc}` : ''}`; };
 function postHTML(p) {
   const hide = p.hidden && !staff();
-  const [t, ex] = hide ? [L('운영진이 가린 글이에요.', 'Hidden by moderators.'), ''] : cardText(p);
+  const [t, ex] = hide ? [p.flagged ? L('신고가 접수되어 운영진이 확인하는 동안 잠시 가려 둔 글이에요.', 'Hidden for now while our team reviews reports.') : L('운영진이 가린 글이에요.', 'Hidden by moderators.'), ''] : cardText(p);
   const im = hide ? '' : R.firstImage(p);
   const img = im ? `<span class="cm-card-img"><img src="${im}" alt="" loading="lazy" decoding="async"></span>` : '';
   const inner = `<span class="cm-card-txt">${tagsHTML(p)}<span class="cm-card-t">${esc(t)}</span>${ex ? `<span class="cm-card-ex">${esc(ex)}</span>` : ''}<span class="cm-card-meta">${metaText(p)}</span></span>${img}`;
@@ -215,7 +218,7 @@ function viewHTML(p) {
     ${tagsHTML(p)}
     <h3 class="cm-view-t" tabindex="-1">${esc(t)}</h3>
     <div class="cm-detail-who">${av(p.uid, 'cm-av')}<div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div>${moreHTML(p, me, mine)}</div>
-    ${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
+    ${p.hidden ? `<p class="cm-hidden-note">${p.flagged ? L(`신고 ${(p.flags || []).length}건으로 임시로 가려진 글 · 운영진에게만 보여요`, `Hidden after ${(p.flags || []).length} reports · visible to staff only`) : L('가려진 글 · 운영진에게만 보여요', 'Hidden · visible to staff only')}</p>` : ''}
     <div class="cm-rt">${R.render(p, skip)}</div>
     <div class="cm-actions">
       <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}" aria-label="${L('공감', 'Like')}">
@@ -281,7 +284,7 @@ $('cm-search').addEventListener('submit', e => { e.preventDefault(); clearTimeou
 async function load() {
   loading = true; renderList();
   try {
-    posts = await HWA.listPosts();
+    posts = (await HWA.listPosts()).map(markFlagged);
     posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     await loadGrades(posts.map(p => p.uid));
   } catch (e) { fail(e); }
@@ -379,10 +382,16 @@ function askReport() {
     d.returnValue = ''; d.showModal();
   });
 }
+function flagLocal(id) {
+  const p = posts.find(x => x.id === id), me = HWA.user; if (!p || !me) return;
+  if (!(p.flags || []).includes(me.uid)) p.flags = [...(p.flags || []), me.uid];
+  const was = p.hidden; markFlagged(p);
+  if (!was && p.hidden) { if (viewId === id && !staff()) closePost(true); else renderList(); }
+}
 async function report(type, postId, commentId, targetUid, excerpt) {
   const reason = await askReport();
   if (!reason) return;
-  try { await HWA.report({ type, postId, commentId, targetUid, excerpt, reason }); toast(L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received. We’ll review it.')); }
+  try { await HWA.report({ type, postId, commentId, targetUid, excerpt, reason }); if (type === 'post') flagLocal(postId); toast(L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received. We’ll review it.')); }
   catch (e) { fail(e); }
 }
 
@@ -496,7 +505,7 @@ $('cm-list').addEventListener('click', async e => {
   }
   if (act === 'report' && p) { report('post', id, '', p.uid, (p.title ? p.title + ' · ' : '') + p.body); return; }
   if (act === 'hide' && p) {
-    try { await HWA.setHidden(id, '', !p.hidden); p.hidden = !p.hidden; renderList(); toast(p.hidden ? '글을 가렸어요.' : '글을 다시 보이게 했어요.'); } catch (err) { fail(err); }
+    try { await HWA.setHidden(id, '', !p.hidden); p.hidden = !p.hidden; if (!p.hidden) { p.flags = []; p.flagged = false; } renderList(); toast(p.hidden ? '글을 가렸어요.' : '글을 다시 보이게 했어요.'); } catch (err) { fail(err); }
     return;
   }
   if (act === 'creport' || act === 'chide') {
@@ -565,7 +574,7 @@ $('cm-sel-report').addEventListener('click', async () => {
   if (!ts.length) { toast(L('내가 쓴 글은 신고할 수 없어요.', 'You can’t report your own posts.')); return; }
   const reason = await askReport(); if (!reason) return;
   try {
-    for (const p of ts) await HWA.report({ type: 'post', postId: p.id, commentId: '', targetUid: p.uid, excerpt: (p.title ? p.title + ' · ' : '') + p.body, reason });
+    for (const p of ts) { await HWA.report({ type: 'post', postId: p.id, commentId: '', targetUid: p.uid, excerpt: (p.title ? p.title + ' · ' : '') + p.body, reason }); const u = p.flags || []; if (!u.includes(me.uid)) p.flags = [...u, me.uid]; markFlagged(p); }
     toast(ts.length > 1 ? L(`글 ${ts.length}개를 신고했어요. 확인 후 처리할게요.`, `Reported ${ts.length} posts. We’ll review them.`) : L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received. We’ll review it.'));
     pick.clear(); renderList();
   } catch (err) { fail(err); }
