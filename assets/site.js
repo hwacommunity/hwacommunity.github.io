@@ -44,7 +44,24 @@ window.hwaSkel = function (el, n, cls) {
       '<path class="mole-ground" d="M14 66 Q60 58 106 66 Q106 70 102 70 L18 70 Q14 70 14 66 Z"/>' +
       '<g class="mole-crumbs"><circle cx="36" cy="62" r="2"/><circle cx="84" cy="62" r="1.8"/><circle cx="43" cy="60" r="1.3"/><circle cx="77" cy="60" r="1.4"/></g>' +
     '</svg><span class="mole-t">' + t + '</span></' + tag + '>';
+  hwaMole3d(el);
 };
+/* 두더지를 3D로: 도구(gl-kit, gl-mole)를 한 번만 받아 와서, 그릴 수 있는 기기면 평면 그림을 3D로 바꿔요. 안 되면 평면 그림 그대로예요 */
+var hwaGLBase = (document.currentScript && document.currentScript.src || '').replace(/site\.js.*$/, '');
+var hwaGLLoad = null;
+function hwaMole3d(el) {
+  if (!hwaGLBase || !window.WebGLRenderingContext) return;
+  if (!hwaGLLoad) hwaGLLoad = Promise.all(['gl-kit.js', 'gl-mole.js'].map(function (f) {
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = hwaGLBase + f; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }));
+  hwaGLLoad.then(function () {
+    var svg = el.querySelector('svg.mole'); if (!svg || !svg.isConnected) return;
+    var c = document.createElement('canvas'); c.className = 'mole-3d'; c.setAttribute('aria-hidden', 'true');
+    svg.parentNode.insertBefore(c, svg);
+    var M = window.hwaMole, g = window.hwaGL.mount(c, { frag: M.frag, stillTime: M.stillTime, uniforms: Object.assign({}, M.uniforms, { uZoom: 1.45, uOffY: 0.30 }) });
+    if (g) svg.remove(); else c.remove();
+  }).catch(function () {});
+}
 /* 문의·신청 보내기 (관리자 페이지 접수함으로 가요) */
 window.hwaSubmit = function (data) {
   var H = window.HWA; if (!H || !H.ready) return Promise.reject(new Error('not-ready'));

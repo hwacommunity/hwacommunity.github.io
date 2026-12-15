@@ -31,7 +31,8 @@
     var U = Object.assign({}, opt.uniforms || {}), locs = {};
     function L(n) { return n in locs ? locs[n] : (locs[n] = gl.getUniformLocation(prog, n)); }
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var maxDpr = opt.maxDpr || 2, pointer = [0, 0], seen = true, raf = 0, dead = false, t0 = performance.now();
+    var maxDpr = opt.maxDpr || 2, pointer = [0, 0], seen = true, raf = 0, dead = false, started = false, t0 = performance.now();
+    function stop() { dead = true; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
 
     function size() {
       var d = Math.min(window.devicePixelRatio || 1, maxDpr), r = canvas.getBoundingClientRect();
@@ -40,6 +41,8 @@
     }
     function draw(now) {
       raf = 0; if (dead) return;
+      if (started && !canvas.isConnected) { stop(); return; }   // 화면에서 빠지면 그리기를 끝내고 자리를 돌려줘요
+      started = true;
       size();
       var t = opt.time != null ? opt.time : (still ? (opt.stillTime || 0) : (now - t0) / 1000);
       gl.uniform2f(L('uRes'), canvas.width, canvas.height);
@@ -70,7 +73,7 @@
       uniforms: U,
       set: function (k, v) { U[k] = v; kick(); },
       time: function (t) { opt.time = t; kick(); },   // 특정 시점 한 장(확인·캡처용). null이면 다시 흘러가요
-      stop: function () { dead = true; }
+      stop: stop
     };
   }
 

@@ -21,63 +21,28 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="stage"><canvas id="c" role="img" aria-label="시험용 3D 그래픽"></canvas></div>
+  <div class="stage"><canvas id="c" role="img" aria-label="3D 두더지"></canvas></div>
   <div class="side">
     <h1>3D 그래픽 작업실</h1>
-    <p>사이트 메뉴에는 없는 작업용 화면이에요. 슬라이더로 다듬고 '값 복사'로 값을 가져가요. 지금 보이는 건 도구가 잘 도는지 보는 시험용 도형이에요.</p>
+    <p>사이트 메뉴에는 없는 작업용 화면이에요. 슬라이더로 다듬고 '값 복사'로 값을 가져가요. 지금은 로딩 화면에 쓰는 두더지를 다듬는 중이에요.</p>
     <div id="panel"></div>
   </div>
 </div>
 <script src="../assets/gl-kit.js"></script>
+<script src="../assets/gl-mole.js"></script>
 <script>
-// 시험용: 모서리가 둥근 판 하나. 빛·그림자·기울기·살랑임을 조절해요.
-var FRAG = `
-uniform vec3 uColor; uniform float uTiltX, uTiltY, uRound, uThick, uSway, uLight, uShadow, uGloss;
-mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
-float box(vec3 p, vec3 b, float r){ vec3 q=abs(p)-b+r; return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0)-r; }
-vec3 tf(vec3 p){
-  p.yz *= rot(uTiltX + sin(uTime*0.9)*0.06*uSway - uPointer.y*0.15);
-  p.xz *= rot(uTiltY + sin(uTime*0.7+1.0)*0.10*uSway + uPointer.x*0.20);
-  return p;
-}
-float map(vec3 p){ return box(tf(p), vec3(0.62,0.86,uThick), uRound); }
-vec3 nrm(vec3 p){ vec2 e=vec2(0.001,0.0); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
-float march(vec3 ro, vec3 rd){ float t=0.0; for(int i=0;i<72;i++){ float d=map(ro+rd*t); if(d<0.0008) return t; t+=d; if(t>8.0) break; } return -1.0; }
-vec4 shade(vec2 uv){
-  vec3 ro=vec3(0.0,0.0,3.2), rd=normalize(vec3(uv,-2.2));
-  vec3 ld=normalize(vec3(-0.5,0.8,0.7));
-  float t=march(ro,rd);
-  if(t>0.0){
-    vec3 p=ro+rd*t, n=nrm(p);
-    float dif=max(dot(n,ld),0.0), amb=0.5+0.5*n.y;
-    float spec=pow(max(dot(reflect(-ld,n),-rd),0.0),40.0)*uGloss;
-    float rim=pow(1.0-max(dot(n,-rd),0.0),3.0)*0.25;
-    vec3 col=uColor*(0.42+0.22*amb+dif*0.62*uLight)+spec+rim;
-    return vec4(pow(col,vec3(0.92)),1.0);
-  }
-  // 바닥에 떨어지는 부드러운 그림자(옅게)
-  vec2 q=uv-vec2(0.10,-1.02); q.y*=4.2;
-  float sh=smoothstep(0.95,0.0,length(q))*0.20*uShadow;
-  return vec4(vec3(0.0),sh);
-}
-void main(){
-  vec4 acc=vec4(0.0);
-  for(int i=0;i<4;i++){ // 가장자리가 계단지지 않게 네 번 찍어 평균
-    vec2 o=vec2(mod(float(i),2.0),floor(float(i)/2.0))*0.5-0.25;
-    vec2 uv=((gl_FragCoord.xy+o)*2.0-uRes)/min(uRes.x,uRes.y)*1.25;
-    vec4 c=shade(uv); acc+=vec4(c.rgb*c.a,c.a);
-  }
-  gl_FragColor=acc/4.0;
-}`;
-var g = hwaGL.mount(document.getElementById('c'), { frag: FRAG, stillTime: 0.6, uniforms: {
-  uColor: [0.361, 0.475, 0.165], uTiltX: -0.28, uTiltY: 0.48, uRound: 0.08, uThick: 0.05, uSway: 1, uLight: 1, uShadow: 1, uGloss: 0.25 } });
+var M = window.hwaMole;
+var g = hwaGL.mount(document.getElementById('c'), { frag: M.frag, stillTime: M.stillTime, uniforms: JSON.parse(JSON.stringify(M.uniforms)) });
 if (g) { window.g = g; hwaGL.panel(document.getElementById('panel'), g, [
-  { key: 'uColor', label: '색', color: true },
-  { key: 'uTiltX', label: '위아래 기울기', min: -1.2, max: 1.2 },
-  { key: 'uTiltY', label: '좌우 기울기', min: -1.6, max: 1.6 },
-  { key: 'uRound', label: '모서리', min: 0.005, max: 0.3, step: 0.005 },
-  { key: 'uThick', label: '두께', min: 0.01, max: 0.4 },
-  { key: 'uSway', label: '살랑임', min: 0, max: 3 },
+  { key: 'uBody', label: '몸 색', color: true },
+  { key: 'uDirt', label: '흙 색', color: true },
+  { key: 'uEye', label: '눈 색', color: true },
+  { key: 'uNose', label: '코 색', color: true },
+  { key: 'uPeriod', label: '한 바퀴(초)', min: 1.5, max: 6, step: 0.1 },
+  { key: 'uCamTilt', label: '내려다보기', min: 0, max: 0.8 },
+  { key: 'uZoom', label: '크기', min: 0.6, max: 1.6 },
+  { key: 'uFat', label: '통통함', min: 0.26, max: 0.46 },
+  { key: 'uLook', label: '두리번', min: 0, max: 1.2 },
   { key: 'uLight', label: '빛', min: 0, max: 2 },
   { key: 'uGloss', label: '윤기', min: 0, max: 1 },
   { key: 'uShadow', label: '그림자', min: 0, max: 2 }
