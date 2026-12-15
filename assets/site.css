@@ -3472,6 +3472,7 @@ html.cm-writing { overflow: hidden; }
   .cm-pg { min-width: 40px; height: 40px; }
 }
 .cm-list > .cm-empty { margin-top: 1.4rem; }
+.cm-list > .cm-loading { min-height: 0; padding: 1.7rem 1rem; gap: .3rem; }
 
 /* 커뮤니티: 목록 아래 버튼 줄 (이동·삭제는 관리자만) */
 .cm-foot { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin-top: 1.4rem; }

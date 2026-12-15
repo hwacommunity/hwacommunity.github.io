@@ -232,7 +232,14 @@ function renderList() {
   $('cm-board').classList.toggle('is-viewing', !!vp);
   if (vp) { list.innerHTML = viewHTML(vp); loadComments(list.firstElementChild); syncFoot(); return; }
   syncFoot();
-  if (loading && !posts.length) { list.innerHTML = '<li class="cm-empty">불러오는 중…</li>'; return; }
+  // 불러오는 동안: 틀(탭·검색)은 그대로 두고, 글 자리에만 로딩 모션을 보여요
+  if (loading && !posts.length) {
+    if (!list.querySelector('.cm-loading')) {
+      if (window.hwaSkel) { window.hwaSkel(list); list.firstElementChild.classList.add('cm-empty', 'cm-loading'); }
+      else list.innerHTML = '<li class="cm-empty cm-loading">불러오는 중…</li>';
+    }
+    return;
+  }
   if (!shown.length) {
     list.innerHTML = q.trim()
       ? `<li class="cm-empty"><strong>${esc(L(`'${q.trim()}'에 맞는 글이 없어요.`, `No posts match '${q.trim()}'.`))}</strong><span>${L('다른 낱말로 찾아보세요.', 'Try another word.')}</span></li>`
@@ -482,16 +489,30 @@ function applyGate() {
 function applyUser(u) {
   $('cm-locked').hidden = !!u;
   $('cm-board').hidden = !u;
+  try { if (u) localStorage.setItem(SEEN, '1'); else localStorage.removeItem(SEEN); } catch (e) {}
   if (u) {
     $('cm-write-open2').hidden = true; $('cm-gate').hidden = true; syncFoot();
     renderCats(); syncCompose(); load();
     Promise.all([HWA.myMember(), HWA.loadBoard(), HWA.loadGrades(), HWA.isAdmin ? HWA.isAdmin().catch(() => false) : false, window.hwaIsVerified ? window.hwaIsVerified() : true]).then(([m, cats, g, admin, ok]) => {
       my = { ...m, admin: !!admin, verified: !!ok }; GRADES = g; grades[u.uid] = m.grade;
+      try { localStorage.setItem(SEEN_CATS, JSON.stringify(cats)); } catch (e) {}
       if (cats.join() !== CATS.join()) { CATS = cats; if (!CATS.includes(composeCat)) composeCat = CATS[0]; if (filter !== '전체' && !CATS.includes(filter)) filter = '전체'; renderCats(); }
       applyGate(); renderList();
     }).catch(e => console.warn(e));
   } else { posts = []; viewId = ''; pick.clear(); my = { grade: 'sprout', suspended: false }; syncFoot(); }
 }
+
+/* 새로고침해도 틀이 깜빡이지 않게: 지난번에 로그인해 있었으면 로그인 확인을 기다리지 않고 게시판 틀(탭·검색)부터 보여 주고,
+   글 자리에는 로딩 모션을 둬요. 아니었으면 로그인 전 화면을 바로 보여요. 확인이 끝나면 applyUser가 바로잡아요. */
+const SEEN = 'hwa-cm-in', SEEN_CATS = 'hwa-cm-cats';
+(function () {
+  let seen = false, cats = null;
+  try { seen = localStorage.getItem(SEEN) === '1'; cats = JSON.parse(localStorage.getItem(SEEN_CATS) || 'null'); } catch (e) {}
+  if (!seen) { $('cm-locked').hidden = false; return; }
+  if (Array.isArray(cats) && cats.length && cats.every(c => typeof c === 'string' && c.length <= 20 && !/[<>"'&]/.test(c))) { CATS = cats; if (!CATS.includes(composeCat)) composeCat = CATS[0]; }
+  $('cm-board').hidden = false;
+  loading = true; renderCats(); renderList();
+})();
 
 HWA.ready.then(() => {
   $('cm-demo').hidden = HWA.mode !== 'demo';
