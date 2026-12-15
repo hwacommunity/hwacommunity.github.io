@@ -78,10 +78,10 @@ function demoBackend() {
     },
     async reportCrisis(kind, ref, words) { const me = need(); if (!(read('hwa-demo-private', {})[me.uid] || {}).crisisConsent) return; const a = read('hwa-demo-alerts', []); a.unshift({ id: uidGen(), uid: me.uid, kind, ref, words, status: 'new', createdAt: Date.now() }); write('hwa-demo-alerts', a); },
     async listPosts() { need(); return posts().sort((a, b) => b.createdAt - a.createdAt); },
-    async addPost({ category, title, body, image }) {
+    async addPost({ category, title, body, image, rich, images }) {
       const me = need(); const p = posts();
       const id = uidGen();
-      p.push({ id, uid: me.uid, nickname: me.nickname, category, title, body, ...(image ? { image } : {}), createdAt: Date.now(), likes: [], commentCount: 0, comments: [] });
+      p.push({ id, uid: me.uid, nickname: me.nickname, category, title, body, ...(image ? { image } : {}), ...(rich ? { rich, images: images || [] } : {}), createdAt: Date.now(), likes: [], commentCount: 0, comments: [] });
       savePosts(p); return id;
     },
     async deletePost(id) { const me = need(); savePosts(posts().filter(x => !(x.id === id && x.uid === me.uid))); },
@@ -338,9 +338,9 @@ async function firebaseBackend(config) {
       const snap = await F.getDocs(F.query(F.collection(db, 'posts'), F.orderBy('createdAt', 'desc'), F.limit(100)));
       return snap.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
     },
-    async addPost({ category, title, body, image }) {
+    async addPost({ category, title, body, image, rich, images }) {
       const me = need();
-      const r = await F.addDoc(F.collection(db, 'posts'), { uid: me.uid, nickname: me.nickname, category, title, body, ...(image ? { image } : {}), createdAt: F.serverTimestamp(), likes: [], commentCount: 0 });
+      const r = await F.addDoc(F.collection(db, 'posts'), { uid: me.uid, nickname: me.nickname, category, title, body, ...(image ? { image } : {}), ...(rich ? { rich, images: images || [] } : {}), createdAt: F.serverTimestamp(), likes: [], commentCount: 0 });
       return r.id;
     },
     async deletePost(id) {

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=32339e22">
+<link rel="stylesheet" href="assets/site.css?v=74308f00">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -119,16 +119,23 @@
                 <h2 id="cm-write-h">글쓰기</h2>
                 <button class="cm-write-send" id="cm-submit" type="submit" disabled>올리기</button>
               </header>
+              <div class="rt-bar" id="cm-rt-bar" role="toolbar" aria-label="글 꾸미기">
+                <div class="rt-in">
+                  <span class="rt-grp"><button type="button" data-rt-block="p" title="본문">본문</button><button type="button" data-rt-block="h1" title="제목 1">H1</button><button type="button" data-rt-block="h2" title="제목 2">H2</button><button type="button" data-rt-block="h3" title="제목 3">H3</button></span>
+                  <span class="rt-grp"><button type="button" class="rt-ic" data-rt-cmd="bold" title="굵게 (Ctrl+B)" aria-label="굵게"><b>B</b></button><button type="button" class="rt-ic" data-rt-cmd="italic" title="기울임 (Ctrl+I)" aria-label="기울임"><i>I</i></button><button type="button" class="rt-ic" data-rt-cmd="underline" title="밑줄 (Ctrl+U)" aria-label="밑줄"><u>U</u></button><button type="button" class="rt-ic" data-rt-cmd="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button></span>
+                  <span class="rt-grp rt-color"><button type="button" class="rt-ic" data-rt-colors aria-haspopup="true" aria-expanded="false" title="글자 색" aria-label="글자 색"><span class="rt-a">A<i></i></span></button><span class="rt-pop" hidden></span></span>
+                  <span class="rt-grp"><button type="button" class="rt-ic" data-rt-cmd="insertOrderedList" title="번호 목록 (1. 다음 띄어쓰기)" aria-label="번호 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5h1.5v4M4 9h3" stroke-width="1.6"/><path d="M4 14.5c.4-.5 1-.8 1.6-.6.8.3.9 1.2.3 1.8L4 18h3" stroke-width="1.6"/></svg></button><button type="button" class="rt-ic" data-rt-cmd="insertUnorderedList" title="점 목록 (- 다음 띄어쓰기)" aria-label="점 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="18" r="1.2" fill="currentColor"/></svg></button></span>
+                  <span class="rt-grp"><label class="rt-photo" title="사진 넣기 (최대 4장)"><input type="file" id="cm-file" accept="image/png,image/jpeg,image/webp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.8-4.8L6 19"/></svg><span>사진</span></label></span>
+                </div>
+              </div>
               <div class="cm-write-scroll">
                 <div class="cm-write-col">
                   <div class="cm-cats" role="radiogroup" aria-label="글 주제" id="cm-compose-cats"></div>
                   <input class="cm-title" id="cm-title" type="text" maxlength="80" placeholder="제목 (선택)" aria-label="제목 (선택)">
-                  <textarea class="cm-body" id="cm-body" maxlength="3000" placeholder="오늘 어떤 하루였나요? 편하게 남겨 주세요." aria-label="내용"></textarea>
-                  <figure class="cm-write-img" id="cm-write-img" hidden><img id="cm-write-img-el" alt="첨부한 사진 미리보기"><button class="cm-write-img-x" id="cm-write-img-x" type="button">사진 빼기</button></figure>
+                  <div class="cm-editor" id="cm-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" data-ph="오늘 어떤 하루였나요? 편하게 남겨 주세요."></div>
                 </div>
               </div>
               <footer class="cm-write-foot">
-                <label class="cm-write-add"><input type="file" id="cm-file" accept="image/png,image/jpeg,image/webp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.8-4.8L6 19"/></svg><span>사진 추가</span></label>
                 <p class="cm-write-tip">얼굴·학교·사는 곳처럼 나를 알아볼 수 있는 내용은 글에도 사진에도 담지 않아요.</p>
                 <span class="cm-count" id="cm-count">0 / 3000</span>
               </footer>
@@ -145,7 +152,6 @@
             <div class="cm-foot-btns">
               <span class="cm-admin" id="cm-admin" hidden>
                 <select class="cm-move-cat" id="cm-move-cat" aria-label="옮길 주제" hidden></select>
-                <button class="cm-fbtn" type="button" id="cm-sel-cancel" hidden>취소</button>
                 <button class="cm-fbtn" type="button" id="cm-sel-move" data-mode="move">이동</button>
                 <button class="cm-fbtn" type="button" id="cm-sel-del" data-mode="delete">삭제</button>
               </span>
@@ -202,12 +208,13 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=0550dde3"></script>
+<script src="assets/i18n-en.js?v=fce0a57b"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
-<script type="module" src="assets/hwa-auth.js?v=bd9406d7"></script>
+<script type="module" src="assets/hwa-auth.js?v=d90cf277"></script>
 <script src="assets/motion.js?v=885e7744"></script>
 <script src="assets/site.js?v=9dc67742"></script>
-<script type="module" src="assets/community.js?v=3504fea9"></script>
+<script src="assets/cm-rich.js?v=c8e795eb"></script>
+<script type="module" src="assets/community.js?v=b1f8bc95"></script>
 </body>
 </html>

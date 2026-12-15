@@ -13,7 +13,6 @@ const canPost = () => !my.suspended && (my.grade === 'member' || staff());
 let posts = [];
 let filter = '전체';
 let composeCat = CATS[0];
-const openComments = new Set();
 let loading = false;
 let focusId = '';
 let deepPost = new URLSearchParams(location.search).get('post') || '';
@@ -60,34 +59,42 @@ function renderCats() {
 $('cm-compose-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { composeCat = b.dataset.cat; renderCats(); } });
 $('cm-filter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; page = 1; renderCats(); renderList(); } });
 
-/* ── 글쓰기 (몰입형 전체 화면) ── */
-const body = $('cm-body'), dlg = $('cm-write'), DRAFT = 'hwa-cm-draft';
+/* ── 글쓰기 (몰입형 전체 화면, 글 꾸미기) ── */
+const R = window.hwaRich, dlg = $('cm-write'), DRAFT = 'hwa-cm-draft';
+/* 글자 색 고르는 칸 */
+$('cm-rt-bar').querySelector('.rt-pop').innerHTML = R.COLORS.map(c =>
+  `<button type="button" data-rt-color="${c[0]}" title="${esc(L(c[1], c[2]))}" aria-label="${esc(L(c[1], c[2]))}"><i style="background:${c[3]}"></i></button>`).join('');
+let draftT;
+const ed = R.Editor({ el: $('cm-editor'), toolbar: $('cm-rt-bar'), onChange: () => { syncCompose(); clearTimeout(draftT); draftT = setTimeout(saveDraft, 400); } });
 function saveDraft() {
   try {
-    const d = { cat: composeCat, title: $('cm-title').value, body: body.value };
-    if (d.title.trim() || d.body.trim()) sessionStorage.setItem(DRAFT, JSON.stringify(d)); else sessionStorage.removeItem(DRAFT);
+    const v = ed.value(), d = { cat: composeCat, title: $('cm-title').value, doc: v.doc, images: v.images };
+    if (d.title.trim() || v.text || v.images.length) {
+      try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); }
+      catch (x) { sessionStorage.setItem(DRAFT, JSON.stringify({ ...d, doc: d.doc.filter(b => b.t !== 'img'), images: [] })); } // 사진이 커서 못 담으면 글만
+    } else sessionStorage.removeItem(DRAFT);
   } catch (e) {}
 }
 function loadDraft() {
   try {
     const d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (!d) return;
-    if (!body.value && d.body) body.value = d.body;
+    if (!ed.value().text && !ed.imageCount() && Array.isArray(d.doc)) ed.set(d.doc, d.images);
     if (!$('cm-title').value && d.title) $('cm-title').value = d.title;
     if (d.cat && CATS.includes(d.cat)) { composeCat = d.cat; renderCats(); }
   } catch (e) {}
 }
 function syncCompose() {
-  $('cm-count').textContent = `${body.value.length} / 3000`;
-  $('cm-submit').disabled = !body.value.trim();
+  const n = ed.value().text.length;
+  $('cm-count').textContent = `${n} / 3000`;
+  $('cm-count').classList.toggle('is-over', n > 3000);
+  $('cm-submit').disabled = !n || n > 3000;
 }
-body.addEventListener('input', () => { syncCompose(); saveDraft(); });
 $('cm-title').addEventListener('input', saveDraft);
 $('cm-compose-cats').addEventListener('click', saveDraft);
-$('cm-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); body.focus(); } });
-body.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('cm-compose').requestSubmit(); } });
+$('cm-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed.focusEnd(); } });
+$('cm-editor').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('cm-compose').requestSubmit(); } });
 
-/* 사진 한 장: 긴 변 1280px 이하로 다시 그려 줄여요 (위치정보 같은 메타데이터도 함께 지워져요) */
-let photo = '';
+/* 사진: 긴 변 1280px 이하로 다시 그려 줄여요 (위치정보 같은 메타데이터도 함께 지워져요). 지금 커서가 있는 문단 아래에 들어가요 */
 async function shrinkPhoto(file) {
   const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
   const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -96,26 +103,22 @@ async function shrinkPhoto(file) {
       const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
       c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
-      for (const q of [0.82, 0.7, 0.58]) {
-        let d = c.toDataURL('image/webp', q);
-        if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', q);
-        if (d.length <= 190000) return d;
+      for (const qq of [0.8, 0.68, 0.56]) {
+        let d = c.toDataURL('image/webp', qq);
+        if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', qq);
+        if (d.length <= 180000) return d;
       }
     }
   } finally { URL.revokeObjectURL(img.src); }
   throw new Error('too-big');
 }
-function showPhoto() {
-  $('cm-write-img').hidden = !photo; $('cm-write-img-el').src = photo || '';
-  $('cm-write').querySelector('.cm-write-add span').textContent = photo ? L('사진 바꾸기', 'Change photo') : L('사진 추가', 'Add photo');
-}
+$('cm-file').addEventListener('click', e => { if (ed.imageCount() >= R.MAX_IMG) { e.preventDefault(); toast(L(`사진은 한 글에 ${R.MAX_IMG}장까지 넣을 수 있어요.`, `Up to ${R.MAX_IMG} photos per post.`)); } });
 $('cm-file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return toast(L('PNG·JPG·WEBP 사진만 올릴 수 있어요.', 'Please choose a PNG, JPG or WEBP image.'));
-  try { photo = await shrinkPhoto(f); showPhoto(); }
+  try { const d = await shrinkPhoto(f); if (!ed.insertImage(d)) toast(L(`사진은 한 글에 ${R.MAX_IMG}장까지 넣을 수 있어요.`, `Up to ${R.MAX_IMG} photos per post.`)); }
   catch (x) { toast(L('사진을 줄이지 못했어요. 다른 사진으로 해 주세요.', 'Couldn’t shrink that photo. Please try another.')); }
 });
-$('cm-write-img-x').addEventListener('click', () => { photo = ''; showPhoto(); });
 
 let pushed = false;
 function openWrite() {
@@ -123,13 +126,13 @@ function openWrite() {
   loadDraft(); syncCompose();
   dlg.showModal(); document.documentElement.classList.add('cm-writing');
   try { history.pushState({ cmWrite: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
-  requestAnimationFrame(() => { body.focus(); body.setSelectionRange(body.value.length, body.value.length); });
+  requestAnimationFrame(() => ed.focusEnd());
 }
 function closeWrite(fromPop) {
   if (!dlg.open) return;
   dlg.close(); document.documentElement.classList.remove('cm-writing');
   if (pushed && !fromPop) { pushed = false; history.back(); } else pushed = false;
-  const n = body.value.trim() || $('cm-title').value.trim() || photo;
+  const n = ed.value().text || $('cm-title').value.trim() || ed.imageCount();
   if (n) toast(L('쓰던 글은 이 창을 닫기 전까지 남아 있어요.', 'Your draft stays until you close this tab.'));
   $('cm-write-open2').focus({ preventScroll: true });
 }
@@ -141,12 +144,13 @@ window.addEventListener('popstate', () => { if (dlg.open) closeWrite(true); });
 
 $('cm-compose').addEventListener('submit', async e => {
   e.preventDefault();
-  const text = body.value.trim(); if (!text) return;
+  const v = ed.value(), text = v.text; if (!text || text.length > 3000) return;
   const btn = $('cm-submit'); btn.disabled = true; btn.textContent = L('올리는 중…', 'Posting…');
   try {
     const title = $('cm-title').value.trim();
-    const pid = await HWA.addPost({ category: composeCat, title, body: text, image: photo || undefined });
-    body.value = ''; $('cm-title').value = ''; photo = ''; showPhoto(); syncCompose();
+    const plainOnly = !v.images.length && v.doc.every(b => b.t === 'p' && b.r.every(r => !r.b && !r.i && !r.u && !r.s && !r.c));
+    const pid = await HWA.addPost({ category: composeCat, title, body: text, ...(plainOnly ? {} : { rich: JSON.stringify(v.doc), images: v.images }) });
+    ed.clear(); $('cm-title').value = ''; syncCompose();
     try { sessionStorage.removeItem(DRAFT); } catch (x) {}
     closeWrite();
     window.hwaCare && window.hwaCare('post', pid, title + ' ' + text);
@@ -159,7 +163,7 @@ $('cm-compose').addEventListener('submit', async e => {
 });
 
 /* ── 목록 ── */
-/* 글 목록: 토스 블로그 카드처럼 — 주제·작성자 태그, 제목, 두 줄 요약, 사진(있을 때만). 누르면 그 자리에서 펼쳐져요 */
+/* 글 목록: 토스 블로그 카드처럼 — 주제·작성자 태그, 제목, 두 줄 요약, 사진(있을 때만). 누르면 그 글만 보는 화면으로 가요 */
 const nz = n => n ? String(n) : '';
 function cardText(p) {
   const body = (p.body || '').trim();
@@ -168,43 +172,48 @@ function cardText(p) {
   if (first.length <= 60) return [first, nl < 0 ? '' : body.slice(nl + 1).trim()];
   return [first.slice(0, 58).trim() + '…', body];
 }
+const tagsHTML = p => `<span class="cm-tags">${p.pinned ? `<span class="cm-tag is-pin">${L('공지', 'Notice')}</span>` : ''}<span class="cm-tag is-cat">${esc(p.category)}</span><span class="cm-tag">${esc(p.nickname)}</span>${p.hidden ? `<span class="cm-tag is-off">${L('가려진 글', 'Hidden')}</span>` : ''}</span>`;
+const metaText = p => { const nl = (p.likes || []).length, nc = p.commentCount || 0; return `${ago(p.createdAt)}${nl ? ` · ${L('공감', 'Likes')} ${nl}` : ''}${nc ? ` · ${L('댓글', 'Comments')} ${nc}` : ''}`; };
 function postHTML(p) {
+  const hide = p.hidden && !staff();
+  const [t, ex] = hide ? [L('운영진이 가린 글이에요.', 'Hidden by moderators.'), ''] : cardText(p);
+  const im = hide ? '' : R.firstImage(p);
+  const img = im ? `<span class="cm-card-img"><img src="${im}" alt="" loading="lazy" decoding="async"></span>` : '';
+  const inner = `<span class="cm-card-txt">${tagsHTML(p)}<span class="cm-card-t">${esc(t)}</span>${ex ? `<span class="cm-card-ex">${esc(ex)}</span>` : ''}<span class="cm-card-meta">${metaText(p)}</span></span>${img}`;
+  const pickable = !!my.admin;
+  const pk = pickable ? `<label class="cm-pick"><input type="checkbox" data-pick="${esc(p.id)}"${pick.has(p.id) ? ' checked' : ''} aria-label="${esc(L('이 글 고르기', 'Select this post'))}"></label>` : '';
+  return `<li class="cm-post${pickable ? ' is-picking' : ''}${pick.has(p.id) ? ' is-picked' : ''}${p.pinned ? ' pinned' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+    ${pk}${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<a class="cm-card${img ? ' has-img' : ''}" href="?post=${encodeURIComponent(p.id)}" data-act="open">${inner}</a>`}
+  </li>`;
+}
+/* 글 하나만 보는 화면 */
+function viewHTML(p) {
   const me = HWA.user;
   const liked = me && (p.likes || []).includes(me.uid);
   const mine = me && p.uid === me.uid;
-  const hide = p.hidden && !staff();
-  const open = openComments.has(p.id) && !hide;
-  const [t, ex] = hide ? [L('운영진이 가린 글이에요.', 'Hidden by moderators.'), ''] : cardText(p);
   const nl = (p.likes || []).length, nc = p.commentCount || 0;
-  // 제목 없이 첫 줄을 제목으로 쓴 글은 펼칠 때 그 줄을 다시 보여 주지 않아요
-  const full = p.title || t.endsWith('…') ? p.body : ex;
-  const tags = `<span class="cm-tags">${p.pinned ? `<span class="cm-tag is-pin">${L('공지', 'Notice')}</span>` : ''}<span class="cm-tag is-cat">${esc(p.category)}</span><span class="cm-tag">${esc(p.nickname)}</span>${p.hidden ? `<span class="cm-tag is-off">${L('가려진 글', 'Hidden')}</span>` : ''}</span>`;
-  const meta = `<span class="cm-card-meta">${ago(p.createdAt)}${nl ? ` · ${L('공감', 'Likes')} ${nl}` : ''}${nc ? ` · ${L('댓글', 'Comments')} ${nc}` : ''}</span>`;
-  const img = p.image && !hide ? `<span class="cm-card-img"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"></span>` : '';
-  const inner = `<span class="cm-card-txt">${tags}<span class="cm-card-t">${esc(t)}</span>${ex ? `<span class="cm-card-ex">${esc(ex)}</span>` : ''}${meta}</span>${img}`;
-  const pk = pick ? `<label class="cm-pick"><input type="checkbox" data-pick="${esc(p.id)}"${pick.has(p.id) ? ' checked' : ''} aria-label="${esc(L('이 글 선택', 'Select this post'))}"></label>` : '';
-  return `<li class="cm-post${pick ? ' is-picking' : ''}${pick && pick.has(p.id) ? ' is-picked' : ''}${p.pinned ? ' pinned' : ''}${open ? ' is-open' : ''}${p.id === focusId ? ' is-focus' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
-    ${pk}${hide ? `<div class="cm-card is-locked">${inner}</div>` : `<button type="button" class="cm-card${img ? ' has-img' : ''}" data-act="open" aria-expanded="${open}">${inner}</button>`}
-    ${hide ? '' : `<div class="cm-detail"${open ? '' : ' hidden'}>
-      <div class="cm-detail-who">${av(p.uid, 'cm-av')}<div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div></div>
-      ${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
-      ${full ? `<p class="cm-post-body">${esc(full)}</p>` : ''}
-      ${p.image ? `<figure class="cm-post-img"><img src="${esc(p.image)}" alt="${esc(L('글쓴이가 올린 사진', 'Photo shared by the writer'))}" loading="lazy" decoding="async"></figure>` : ''}
-      <div class="cm-actions">
-        <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.2 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
-          공감 <b>${nz(nl)}</b></button>
-        <button type="button" class="cm-act" data-act="comments">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>
-          댓글 <b>${nz(nc)}</b></button>
-        <span class="cm-tools">
-        ${staff() ? `<button type="button" class="cm-act cm-sm" data-act="hide">${p.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
-        ${me && !mine && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
-        ${mine ? '<button type="button" class="cm-act cm-sm cm-del" data-act="delete">삭제</button>' : ''}
-        </span>
-      </div>
-      <div class="cm-comments"></div>
-    </div>`}
+  const [t] = cardText(p), skip = !p.title && !t.endsWith('…');
+  return `<li class="cm-post is-view${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+    <a class="cm-back" href="community.html" data-act="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>${L('목록으로', 'Back to list')}</a>
+    ${tagsHTML(p)}
+    <h3 class="cm-view-t" tabindex="-1">${esc(t)}</h3>
+    <div class="cm-detail-who">${av(p.uid, 'cm-av')}<div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div></div>
+    ${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
+    <div class="cm-rt">${R.render(p, skip)}</div>
+    <div class="cm-actions">
+      <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.2 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
+        공감 <b>${nz(nl)}</b></button>
+      <button type="button" class="cm-act" data-act="comments">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>
+        댓글 <b>${nz(nc)}</b></button>
+      <span class="cm-tools">
+      ${staff() ? `<button type="button" class="cm-act cm-sm" data-act="hide">${p.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
+      ${me && !mine && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
+      ${mine || my.admin ? '<button type="button" class="cm-act cm-sm cm-del" data-act="delete">삭제</button>' : ''}
+      </span>
+    </div>
+    <div class="cm-comments"></div>
   </li>`;
 }
 const PER = 10;
@@ -214,10 +223,15 @@ function visible() {
   return posts.filter(p => (filter === '전체' || p.category === filter)
     && (!k || [p.title, p.body, p.nickname].some(v => (v || '').toLowerCase().includes(k)) && !(p.hidden && !staff())));
 }
+let viewId = '';
 function renderList() {
   const list = $('cm-list'), nav = $('cm-pages');
   const shown = visible();
   nav.hidden = true;
+  const vp = viewId && posts.find(p => p.id === viewId && !(p.hidden && !staff()));
+  $('cm-board').classList.toggle('is-viewing', !!vp);
+  if (vp) { list.innerHTML = viewHTML(vp); loadComments(list.firstElementChild); syncFoot(); return; }
+  syncFoot();
   if (loading && !posts.length) { list.innerHTML = '<li class="cm-empty">불러오는 중…</li>'; return; }
   if (!shown.length) {
     list.innerHTML = q.trim()
@@ -227,7 +241,6 @@ function renderList() {
   }
   const last = Math.max(1, Math.ceil(shown.length / PER)); page = Math.min(Math.max(1, page), last);
   list.innerHTML = shown.slice((page - 1) * PER, page * PER).map(postHTML).join('');
-  openComments.forEach(id => { const li = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if (li && li.querySelector('.cm-comments')) loadComments(li); });
   if (last > 1) {
     const from = Math.max(1, Math.min(page - 2, last - 4)), to = Math.min(last, from + 4);
     const arrow = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -254,15 +267,13 @@ async function load() {
     await loadGrades(posts.map(p => p.uid));
   } catch (e) { fail(e); }
   loading = false; renderList();
-  // 마이페이지에서 넘어온 글: 그 글로 내려가 댓글을 펼쳐요
+  // 마이페이지·주소로 들어온 글: 그 글만 보는 화면으로 열어요
   if (deepPost) {
     const id = deepPost; deepPost = '';
     if (posts.some(p => p.id === id)) {
-      filter = '전체'; q = ''; $('cm-q').value = ''; page = Math.floor(posts.findIndex(p => p.id === id) / PER) + 1; renderCats(); openComments.add(id); renderList();
-      focusId = id; renderList();
-      const el = $('cm-list').querySelector(`[data-id="${CSS.escape(id)}"]`);
-      if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      setTimeout(() => { focusId = ''; const x = $('cm-list').querySelector('.cm-post.is-focus'); if (x) x.classList.remove('is-focus'); }, 2600);
+      page = Math.floor(visible().findIndex(p => p.id === id) / PER) + 1 || 1;
+      history.replaceState({ cmPost: id }, '', `?post=${encodeURIComponent(id)}`);
+      openPost(id, false);
     }
   }
 }
@@ -322,18 +333,35 @@ async function loadComments(li) {
   }
 }
 
+/* 글 하나 보기 ↔ 목록: 주소(?post=)와 뒤로 가기를 맞춰요 */
+let listY = 0;
+function boardTop() { return $('cm-board').getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64) - 16; }
+function openPost(id, push) {
+  if (!viewId) listY = scrollY;
+  viewId = id; renderList();
+  if (push) history.pushState({ cmPost: id }, '', `?post=${encodeURIComponent(id)}`);
+  scrollTo({ top: Math.max(0, boardTop()), behavior: 'auto' });
+  const h = $('cm-list').querySelector('.cm-view-t'); if (h) h.focus({ preventScroll: true });
+}
+function closePost(fromUser) {
+  if (fromUser && history.state && history.state.cmPost) { history.back(); return; }
+  const was = viewId; viewId = '';
+  if (fromUser) history.replaceState(null, '', location.pathname);
+  renderList(); scrollTo({ top: listY || boardTop(), behavior: 'auto' });
+  const c = was && $('cm-list').querySelector(`[data-id="${CSS.escape(was)}"] .cm-card`); if (c) c.focus({ preventScroll: true });
+}
+window.addEventListener('popstate', e => {
+  if (dlg.open) return;
+  const id = new URLSearchParams(location.search).get('post') || '';
+  if (id && posts.some(p => p.id === id)) openPost(id, false); else if (viewId) closePost(false);
+});
+
 $('cm-list').addEventListener('click', async e => {
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   const li = btn.closest('.cm-post'); const id = li.dataset.id; const p = posts.find(x => x.id === id);
   const act = btn.dataset.act;
-  if (act === 'open' && pick) { const c = li.querySelector('[data-pick]'); c.checked = !c.checked; togglePick(id, c.checked, li); return; }
-  if (act === 'open') {
-    const d = li.querySelector('.cm-detail'), on = !openComments.has(id);
-    on ? openComments.add(id) : openComments.delete(id);
-    li.classList.toggle('is-open', on); d.hidden = !on; btn.setAttribute('aria-expanded', String(on));
-    if (on) loadComments(li);
-    return;
-  }
+  if (act === 'open') { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openPost(id, true); return; }
+  if (act === 'back') { e.preventDefault(); closePost(true); return; }
   if (act === 'comments') {
     const inp = li.querySelector('.tc-text');
     if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); }
@@ -352,7 +380,7 @@ $('cm-list').addEventListener('click', async e => {
   }
   if (act === 'delete') {
     if (!confirm('이 글을 삭제할까요? 달린 댓글도 함께 지워져요.')) return;
-    try { await HWA.deletePost(id); posts = posts.filter(x => x.id !== id); openComments.delete(id); renderList(); toast('글을 삭제했어요.'); } catch (err) { fail(err); }
+    try { await (p && p.uid !== (HWA.user || {}).uid && my.admin ? HWA.admin.deletePost(id) : HWA.deletePost(id)); posts = posts.filter(x => x.id !== id); if (viewId === id) closePost(true); else renderList(); toast('글을 삭제했어요.'); } catch (err) { fail(err); }
     return;
   }
   if (act === 'report' && p) { report('post', id, '', p.uid, (p.title ? p.title + ' · ' : '') + p.body); return; }
@@ -397,58 +425,43 @@ $('cm-list').addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.closest('.tc-text')) { e.preventDefault(); e.target.closest('.tc-form').requestSubmit(); }
 });
 
-/* ── 목록 아래: 글쓰기 · (관리자) 이동·삭제 ── */
-let pick = null, pickMode = '';
-function togglePick(id, on, li) {
-  on ? pick.add(id) : pick.delete(id);
-  if (li) li.classList.toggle('is-picked', on);
-  syncFoot();
-}
+/* ── 목록 아래: 글쓰기 · (관리자) 고른 글 이동·삭제. 관리자에게만 글 앞 체크박스가 보여요 ── */
+const pick = new Set();
+function togglePick(id, on, li) { on ? pick.add(id) : pick.delete(id); if (li) li.classList.toggle('is-picked', on); syncFoot(); }
 function syncFoot() {
   const adm = !!my.admin, w2 = $('cm-write-open2'), info = $('cm-sel-info');
-  $('cm-admin').hidden = !adm;
-  $('cm-foot').hidden = !HWA.user || (!adm && w2.hidden);
-  const on = !!pick;
-  $('cm-sel-cancel').hidden = !on;
-  $('cm-move-cat').hidden = !(on && pickMode === 'move');
-  $('cm-sel-move').hidden = on && pickMode !== 'move';
-  $('cm-sel-del').hidden = on && pickMode !== 'delete';
-  $('cm-sel-move').textContent = on ? L('이동하기', 'Move') : L('이동', 'Move');
-  $('cm-sel-del').textContent = on ? L('삭제하기', 'Delete') : L('삭제', 'Delete');
-  $('cm-sel-move').classList.toggle('is-go', on); $('cm-sel-del').classList.toggle('is-go', on);
-  $('cm-sel-move').disabled = on && !pick.size; $('cm-sel-del').disabled = on && !pick.size;
-  info.hidden = !on;
-  if (on) info.textContent = pick.size ? L(`${pick.size}개 골랐어요`, `${pick.size} selected`) : L(pickMode === 'move' ? '옮길 글을 골라 주세요' : '지울 글을 골라 주세요', pickMode === 'move' ? 'Choose posts to move' : 'Choose posts to delete');
-  $('cm-foot').classList.toggle('is-picking', on);
+  const viewing = $('cm-board').classList.contains('is-viewing');
+  [...pick].forEach(id => { if (!posts.some(p => p.id === id)) pick.delete(id); });
+  $('cm-admin').hidden = !adm || viewing;
+  $('cm-foot').hidden = !HWA.user || viewing || (!adm && w2.hidden);
+  const n = pick.size;
+  $('cm-move-cat').hidden = !adm || !n;
+  if ($('cm-move-cat').dataset.cats !== CATS.join()) { $('cm-move-cat').innerHTML = `<option value="">${esc(L('옮길 주제', 'Move to'))}</option>` + CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(''); $('cm-move-cat').dataset.cats = CATS.join(); }
+  $('cm-sel-move').disabled = !n || !$('cm-move-cat').value; $('cm-sel-del').disabled = !n;
+  info.hidden = !adm || !n || viewing;
+  info.innerHTML = n ? `${esc(L(`${n}개 골랐어요`, `${n} selected`))} <button type="button" class="cm-sel-clear" id="cm-sel-clear">${esc(L('선택 풀기', 'Clear'))}</button>` : '';
 }
-function endPick() { pick = null; pickMode = ''; renderList(); syncFoot(); }
+$('cm-move-cat').addEventListener('change', syncFoot);
+$('cm-sel-info').addEventListener('click', e => { if (e.target.closest('#cm-sel-clear')) { pick.clear(); renderList(); } });
 $('cm-list').addEventListener('change', e => { const c = e.target.closest('[data-pick]'); if (c) togglePick(c.dataset.pick, c.checked, c.closest('.cm-post')); });
-$('cm-sel-cancel').addEventListener('click', endPick);
 $('cm-admin').addEventListener('click', async e => {
-  const b = e.target.closest('[data-mode]'); if (!b || !my.admin) return;
-  const mode = b.dataset.mode;
-  if (!pick) {
-    pick = new Set(); pickMode = mode;
-    if (mode === 'move') $('cm-move-cat').innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    renderList(); syncFoot(); return;
-  }
-  if (!pick.size) return;
+  const b = e.target.closest('[data-mode]'); if (!b || !my.admin || !pick.size) return;
   const ids = [...pick];
   try {
-    if (mode === 'delete') {
+    if (b.dataset.mode === 'delete') {
       if (!confirm(L(`고른 글 ${ids.length}개를 지울까요? 달린 댓글도 함께 지워지고 되돌릴 수 없어요.`, `Delete ${ids.length} posts? Their comments will be deleted too. This can’t be undone.`))) return;
       b.disabled = true;
       for (const id of ids) await HWA.admin.deletePost(id);
-      posts = posts.filter(p => !pick.has(p.id)); ids.forEach(id => openComments.delete(id));
+      posts = posts.filter(p => !pick.has(p.id));
       toast(L(`글 ${ids.length}개를 지웠어요.`, `Deleted ${ids.length} posts.`));
     } else {
-      const cat = $('cm-move-cat').value; b.disabled = true;
+      const cat = $('cm-move-cat').value; if (!cat) return; b.disabled = true;
       for (const id of ids) await HWA.admin.movePost(id, cat);
       posts.forEach(p => { if (pick.has(p.id)) p.category = cat; });
       toast(L(`글 ${ids.length}개를 '${cat}'(으)로 옮겼어요.`, `Moved ${ids.length} posts to '${cat}'.`));
     }
-    endPick();
-  } catch (err) { b.disabled = false; fail(err); }
+    pick.clear(); $('cm-move-cat').value = ''; renderList();
+  } catch (err) { fail(err); syncFoot(); }
 });
 
 function applyGate() {
@@ -477,7 +490,7 @@ function applyUser(u) {
       if (cats.join() !== CATS.join()) { CATS = cats; if (!CATS.includes(composeCat)) composeCat = CATS[0]; if (filter !== '전체' && !CATS.includes(filter)) filter = '전체'; renderCats(); }
       applyGate(); renderList();
     }).catch(e => console.warn(e));
-  } else { posts = []; openComments.clear(); pick = null; pickMode = ''; my = { grade: 'sprout', suspended: false }; syncFoot(); }
+  } else { posts = []; viewId = ''; pick.clear(); my = { grade: 'sprout', suspended: false }; syncFoot(); }
 }
 
 HWA.ready.then(() => {

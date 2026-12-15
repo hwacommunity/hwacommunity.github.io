@@ -12,6 +12,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function myNick() { return get(/databases/$(db)/documents/profiles/$(request.auth.uid)).data.nickname; }
     function textOk(s, min, max) { return s is string && s.size() >= min && s.size() <= max; }
+    function imgOk(v) { return v is string && v.size() <= 200000 && v.matches('data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+'); }
     function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
     // 회원 등급: members/{uid} 문서가 없으면 새싹(sprout)이에요. 관리자만 바꿀 수 있어요.
     function memberPath() { return /databases/$(db)/documents/members/$(request.auth.uid); }
@@ -248,7 +249,7 @@ service cloud.firestore {
 
       // 글쓰기: 멤버·운영진·관리자만, 활동 정지가 아닐 때
       allow create: if verified() && (isAdmin() || myGrade() in ['member', 'staff']) && !suspended()
-        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'category', 'title', 'body', 'image', 'createdAt', 'likes', 'commentCount'])
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'category', 'title', 'body', 'image', 'rich', 'images', 'createdAt', 'likes', 'commentCount'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.nickname == myNick()
         && catOk(request.resource.data.category)
@@ -258,6 +259,14 @@ service cloud.firestore {
         && (!('image' in request.resource.data)
           || (request.resource.data.image is string && request.resource.data.image.size() <= 200000
             && request.resource.data.image.matches('data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+')))
+        // 글 꾸미기: 정해진 모양의 JSON 문자열(보여 줄 때 다시 검사해요) + 문단 사이 사진 최대 4장
+        && (!('rich' in request.resource.data) || textOk(request.resource.data.rich, 2, 60000))
+        && (!('images' in request.resource.data)
+          || (request.resource.data.images is list && request.resource.data.images.size() <= 4
+            && (request.resource.data.images.size() < 1 || imgOk(request.resource.data.images[0]))
+            && (request.resource.data.images.size() < 2 || imgOk(request.resource.data.images[1]))
+            && (request.resource.data.images.size() < 3 || imgOk(request.resource.data.images[2]))
+            && (request.resource.data.images.size() < 4 || imgOk(request.resource.data.images[3]))))
         && request.resource.data.createdAt == request.time
         && request.resource.data.likes == []
         && request.resource.data.commentCount == 0;
