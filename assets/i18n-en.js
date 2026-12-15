@@ -970,4 +970,6 @@ window.HWA_EN = {
   '얼굴·학교·사는 곳처럼 나를 알아볼 수 있는 내용은 글에도 사진에도 담지 않아요.': 'Leave out anything that could identify you—your face, school or where you live—in both text and photos.',
   '글 검색': 'Search posts',
   '페이지': 'Pages',
+"오늘의 마음을": "Today's feelings,",
+"조용히 내려놓는 곳": "set down quietly here",
 };
