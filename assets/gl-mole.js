@@ -1,5 +1,5 @@
 /* 3D 두더지 로딩: 언덕에서 고개를 내밀고, 좌우를 살피고, 눈을 깜빡인 뒤 다시 들어가요.
-   gl-kit.js의 hwaGL.mount에 그대로 넣어 써요. 값은 lab/mole.html에서 슬라이더로 다듬어요. */
+   gl-kit.js의 hwaGL.mount에 그대로 넣어 써요. 값은 lab.html에서 슬라이더로 다듬어요. */
 window.hwaMole = {
   uniforms: {
     uBody: [0.80, 0.80, 0.80], uDirt: [0.70, 0.70, 0.70], uEye: [0.20, 0.20, 0.20], uNose: [0.62, 0.62, 0.62],
