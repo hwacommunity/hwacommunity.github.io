@@ -3750,3 +3750,21 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
   mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(90deg, transparent, #000 56px);
   -webkit-mask-composite: source-in; mask-composite: intersect; }
 :root[data-theme="dark"] .cm-post.is-picking::before { background: radial-gradient(64% 260% at -6% 50%, rgba(140,178,255,.30), rgba(127,168,255,.19) 16%, rgba(127,168,255,.09) 38%, rgba(127,168,255,.035) 60%, rgba(127,168,255,.012) 76%, transparent 96%); }
+
+/* ── 안내 묶음: 콜아웃 여러 개가 옆으로 넘어가요 ── */
+.hw-rot { margin-top: clamp(3rem, 8vh, 4.5rem); }
+.hw-rot-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 40px; }
+.hw-rot-track::-webkit-scrollbar { display: none; }
+.hw-rot-track > .hw-call { flex: 0 0 100%; min-width: 0; margin-top: 0; scroll-snap-align: start; scroll-snap-stop: always; border-radius: 0; }
+.hw-rot-ctl { display: flex; align-items: center; justify-content: flex-end; gap: .15rem; margin-top: .7rem; color: var(--mute); }
+.hw-rot-n { min-width: 3.2em; text-align: center; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.hw-rot-n b { font-weight: 700; color: var(--ink); }
+.hw-rot-n i { font-style: normal; }
+.hw-rot-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--body); cursor: pointer; transition: background .18s, color .18s; }
+.hw-rot-btn svg { width: 20px; height: 20px; }
+.hw-rot-btn:hover { background: var(--place); color: var(--ink); }
+.hw-rot-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hw-rot-btn .i-play, .hw-rot.is-paused .hw-rot-btn .i-pause { display: none; }
+.hw-rot.is-paused .hw-rot-btn .i-play { display: block; }
+.hw-rot-btn[hidden] { display: none; }
+@media (max-width: 860px) { .hw-rot-track { border-radius: 28px; } }

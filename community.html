@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=799ce028">
+<link rel="stylesheet" href="assets/site.css?v=464bf000">
 <script>
   // 화면 밝기: 저장한 선택이 없으면 기기 설정(밝게/어둡게)을 따라요. 깜빡임이 없도록 그리기 전에 정해요.
   (function () { var t = null; try { t = localStorage.getItem('hwa-theme'); } catch (e) {}
@@ -169,16 +169,37 @@
 
     </div>
 
-    <aside class="hw-call fade-in" aria-label="도움이 필요할 때">
-      <div class="hw-call-art" aria-hidden="true" data-icon="heart"></div>
-      <div class="hw-call-txt">
-        <h3 class="hw-call-t" data-en="If you're having&lt;br&gt;a hard time now">지금 많이<br>힘들다면</h3>
-        <div class="hw-call-foot">
-          <p>혼자 견디지 않아도 돼요. 아래 번호로 전화하면 24시간 언제든 이야기를 들어 줘요.</p>
-          <div class="hw-call-go"><a class="tb-go" href="tel:109">자살예방상담 109<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="tb-go" href="tel:15770199">정신건강위기상담 1577-0199<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <!-- 안내 묶음: 5초마다 다음 안내로 넘어가요. 안내를 더하려면 aside.hw-call을 하나 더 넣으면 돼요 -->
+    <div class="hw-rot fade-in" id="cm-rot" role="region" aria-roledescription="carousel" aria-label="안내" data-every="5000">
+      <div class="hw-rot-track">
+      <aside class="hw-call" aria-label="도움이 필요할 때">
+        <div class="hw-call-art" aria-hidden="true" data-icon="heart"></div>
+        <div class="hw-call-txt">
+          <h3 class="hw-call-t" data-en="If you're having&lt;br&gt;a hard time now">지금 많이<br>힘들다면</h3>
+          <div class="hw-call-foot">
+            <p>혼자 견디지 않아도 돼요. 아래 번호로 전화하면 24시간 언제든 이야기를 들어 줘요.</p>
+            <div class="hw-call-go"><a class="tb-go" href="tel:109">자살예방상담 109<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="tb-go" href="tel:15770199">정신건강위기상담 1577-0199<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          </div>
         </div>
+      </aside>
+        <aside class="hw-call" aria-label="디스코드 소통방">
+          <div class="hw-call-art" aria-hidden="true" data-icon="talk"></div>
+          <div class="hw-call-txt">
+            <h3 class="hw-call-t" data-en="Our Discord room&lt;br&gt;is open too">디스코드 소통방도<br>열려 있어요</h3>
+            <div class="hw-call-foot">
+              <p>글로 남기기보다 바로 이야기 나누고 싶을 때 들러 주세요.</p>
+              <div class="hw-call-go"><a class="tb-go" href="https://discord.gg/PDA45PzjB4" target="_blank" rel="noopener">디스코드 소통방 가기<span class="sr-only"> (새 창)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+            </div>
+          </div>
+        </aside>
       </div>
-    </aside>
+      <div class="hw-rot-ctl">
+        <button type="button" class="hw-rot-btn" data-rot="prev" aria-label="이전 안내"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span class="hw-rot-n" aria-live="off"><b>1</b> / <i>2</i></span>
+        <button type="button" class="hw-rot-btn" data-rot="next" aria-label="다음 안내"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="hw-rot-btn" data-rot="pause" aria-label="자동 넘김 멈추기" aria-pressed="false"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="6" width="3.2" height="12" rx="1"/><rect x="13.8" y="6" width="3.2" height="12" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L9.7 5.5a.8.8 0 0 0-1.2.7z"/></svg></button>
+      </div>
+    </div>
   </div>
 </section>
 </main>
@@ -213,12 +234,12 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=e42e4518"></script>
+<script src="assets/i18n-en.js?v=5a4466e6"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=23ae5724"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=c87ba88e"></script>
+<script src="assets/site.js?v=7fab8ccd"></script>
 <script src="assets/gl-kit.js?v=6c01f328"></script>
 <script src="assets/gl-dot.js?v=2390e48b"></script>
 <script src="assets/cm-rich.js?v=c8e795eb"></script>
