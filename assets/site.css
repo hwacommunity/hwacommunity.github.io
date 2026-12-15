@@ -3879,3 +3879,6 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hb-feed { height: 100%; }
 @media (max-width: 860px) { .hw-call-art > .hc-buzz { top: 60%; } }
 .hb-feed { -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 14%, #000 40%); mask-image: linear-gradient(180deg, transparent 0, transparent 14%, #000 40%); }
+/* 대화 흐름을 조금 위로: 맨 아래 말풍선이 콜아웃 아래 가장자리에 붙어 보이지 않게 */
+.hw-call-art > .hc-buzz { top: 51%; }
+@media (max-width: 860px) { .hw-call-art > .hc-buzz { top: 57%; } }

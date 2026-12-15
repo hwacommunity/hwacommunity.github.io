@@ -1394,25 +1394,34 @@ document.addEventListener('click', e => {
       return `<div class="hc-buzz"><div class="hb-feed" data-msgs="${encodeURIComponent(JSON.stringify(msgs))}" data-typing="${encodeURIComponent(typing)}"></div></div>`;
     },
   };
-  // 대화 흐름: 상대가 말하기 전에는 맨 아래에 '입력 중' 점이 뜨고, 새 말은 그 바로 위에 생기며 앞선 말들을 밀어 올려요
+  // 대화 흐름: 새 말은 맨 아래에 생기며 앞선 말들을 밀어 올려요.
+  // 상대가 말할 때는 '입력 중' 점이 먼저 뜨고 그 자리에서 말로 바뀌어요. 내 말(파란 말풍선) 앞에는 입력 중이 없어요
   function feed(box) {
-    const msgs = JSON.parse(decodeURIComponent(box.dataset.msgs)), typing = decodeURIComponent(box.dataset.typing), KEEP = 3;
+    const msgs = JSON.parse(decodeURIComponent(box.dataset.msgs)), typing = decodeURIComponent(box.dataset.typing), MAX = 4;
     const row = (m, html) => { const r = document.createElement('div'); r.className = 'hb-row' + (m.r ? ' r' : ''); r.innerHTML = html; return r; };
-    const tp = row(msgs[0], typing); tp.classList.add('in', 'is-typing'); box.appendChild(tp);
-    if (still.matches) { msgs.slice(0, KEEP).forEach(m => { const r = row(m, m.h); r.classList.add('in'); box.insertBefore(r, tp); }); tp.classList.toggle('in', !msgs[KEEP % msgs.length].r); return; }
-    let i = 0, seen = false;
+    if (still.matches) {
+      msgs.slice(0, 3).forEach(m => { const r = row(m, m.h); r.classList.add('in'); box.appendChild(r); });
+      if (!msgs[3 % msgs.length].r) { const t = row({}, typing); t.classList.add('in'); box.appendChild(t); }
+      return;
+    }
+    let i = 0, seen = false, tp = null;
+    const push = (m, html) => {
+      const r = row(m, html); box.appendChild(r);
+      requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('in')));
+      while (box.children.length > MAX + 1) box.firstElementChild.remove();
+      if (box.children.length > MAX) box.firstElementChild.classList.add('out');
+      return r;
+    };
+    const type = () => { tp = push({}, typing); };
     function step() {
       if (!seen || document.hidden) return;
-      const m = msgs[i % msgs.length], r = row(m, m.h); i++;
-      box.insertBefore(r, tp);
-      requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('in')));
-      tp.classList.toggle('in', !msgs[i % msgs.length].r);                    // 상대가 말할 차례에만 입력 중이 보여요. 내 말(파란 말풍선) 앞에는 없어요
-      const rows = [...box.children].filter(x => x !== tp);
-      while (rows.length > KEEP + 1) rows.shift().remove();
-      if (rows.length > KEEP) rows[0].classList.add('out');
+      const m = msgs[i % msgs.length]; i++;
+      if (!m.r && tp) { tp.innerHTML = m.h; tp.firstElementChild.classList.add('swap'); tp = null; }   // 입력 중이던 자리에서 그대로 말이 돼요
+      else push(m, m.h);
+      if (!msgs[i % msgs.length].r) setTimeout(type, 800);                   // 다음이 상대 차례면 조금 뒤에 입력 중이 떠요
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .2 }).observe(box); else seen = true;
-    setInterval(step, 1900);
+    type(); setInterval(step, 1900);
   }
   const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '문의': 'Contact' };
   function build() {
