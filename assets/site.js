@@ -74,7 +74,7 @@ var HWA_ORG = {
   phone: ''             // 전화번호 (넣지 않으려면 비워 두세요)
 };
 /* ── 아바타: 사진이 있으면 사진, 없으면 전화번호 앞 원처럼 색이 번지는 원 ── */
-const AV_HUE = ['#E8804F', '#7B6CF0', '#6A9A2C', '#3D7FF2', '#1FA493'];
+const AV_HUE = ['#E8804F', '#7B6CF0', '#3D7DF5', '#3D7FF2', '#1FA493'];
 window.hwaAvColor = key => { let h = 0; for (const c of String(key || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_HUE[h % AV_HUE.length]; };
 window.hwaAvatar = (u, cls = '') => {
   const safe = u && typeof u.avatar === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u.avatar) ? u.avatar : '';
@@ -84,7 +84,7 @@ window.hwaAvatar = (u, cls = '') => {
 /* ── 좋아요 버튼: 하트가 눌렸다 튀어 오르며 작은 점들이 터지고, 숫자가 굴러 올라가요 ── */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var COLORS = ['#5C792A', '#E8804F', '#A9C25A', '#7B6CF0', '#1FA493', '#3D7FF2', '#A9C25A', '#5C792A'];
+  var COLORS = ['#2A6BF2', '#E8804F', '#7FA8FF', '#7B6CF0', '#1FA493', '#3D7FF2', '#7FA8FF', '#2A6BF2'];
   var live = [], raf = 0, last = 0;
   function step(s, dt) { for (var k = 0; k < 4; k++) { var a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt / 4; s.x += s.v * dt / 4; } }
   function frame(now) {
@@ -560,7 +560,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fills = [...document.querySelectorAll('.ps-bars i')].map(i => { const b = document.createElement('b'); i.appendChild(b); return { b, x: 0, v: 0, t: 0, at: 0 }; });
     const word = document.getElementById('ps-word'), eye = document.getElementById('pw-eye'), slash = eye.querySelector('.pw-slash'), pupil = eye.querySelector('.pw-pupil');
-    const COLORS = ['#C0392B', '#E8804F', '#C9A227', '#5C792A'];
+    const COLORS = ['#C0392B', '#E8804F', '#C9A227', '#2A6BF2'];
     const WORDS = () => [L('너무 짧아요', 'Too short'), L('약해요', 'Weak'), L('보통이에요', 'Fair'), L('좋아요', 'Good'), L('튼튼해요', 'Strong')];
     const E = { x: 1, v: 0, t: 1 }, WD = { x: 1, v: 0, t: 1 };
     let score = -1, raf = 0, last = 0, clock = 0, shown = false;
@@ -637,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function () {
       bar.style.width = (Math.max(0, Math.min(1, Lsp.x)) * 100).toFixed(3) + '%';
       dots.forEach(s => {
         const f = Math.max(0, Math.min(1, s.f.x)), o = Math.max(0, Math.min(1, s.on.x));
-        s.d.style.background = f > .01 ? `color-mix(in srgb, #5C792A ${(f * 100).toFixed(1)}%, #F2F3F5)` : o > .01 ? `color-mix(in srgb, #222222 ${(o * 100).toFixed(1)}%, #F2F3F5)` : '';
+        s.d.style.background = f > .01 ? `color-mix(in srgb, #2A6BF2 ${(f * 100).toFixed(1)}%, #F2F3F5)` : o > .01 ? `color-mix(in srgb, #222222 ${(o * 100).toFixed(1)}%, #F2F3F5)` : '';
         s.d.style.color = o > .5 ? '#FFFFFF' : '';
         s.num.style.opacity = (1 - f).toFixed(3);
         s.path.style.strokeDashoffset = (22 * (1 - Math.max(0, Math.min(1, s.c.x)))).toFixed(2);
@@ -1316,7 +1316,7 @@ document.addEventListener('click', e => {
   });
 })();
 
-/* 페이지 맨 아래 콜아웃: 왼쪽 그림이 내용에 맞게 그려져요 (흐린 것들 사이에서 하나만 브랜드 초록으로) */
+/* 페이지 맨 아래 콜아웃: 왼쪽 그림이 내용에 맞게 그려져요 (흐린 것들 사이에서 하나만 브랜드 파랑으로) */
 (function () {
   const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const I = {
@@ -1326,10 +1326,10 @@ document.addEventListener('click', e => {
   const T = (ko, en) => window.hwaL ? window.hwaL(ko, en) : ko;
   // 세로로 늘어선 항목 중 가운데 하나가 또렷해요
   // 7줄을 그려 두고 천천히 한 줄씩 위로 올라가요. 줄마다 가운데에서 떨어진 거리(--k)에 따라
-  // 카드 밝기·크기·초록 원이 매 프레임 이어서 바뀌어서, 바꿔치기나 깜빡임 없이 카드 자체가 올라와요.
+  // 카드 밝기·크기·파란 원이 매 프레임 이어서 바뀌어서, 바꿔치기나 깜빡임 없이 카드 자체가 올라와요.
   const N = 7, K = 3;
   // 번호마다 다른 색 (위는 진하고 아래로 갈수록 흰색으로 — 톤은 맞추고 색만 달리)
-  const HUE = ['#E8804F', '#7B6CF0', '#6A9A2C', '#3D7FF2', '#1FA493'];
+  const HUE = ['#E8804F', '#7B6CF0', '#3D7DF5', '#3D7FF2', '#1FA493'];
   const list = (rows, key) => {
     const start = (key - K + rows.length * 3) % rows.length;
     const html = Array.from({ length: N }, (_, i) => `<div class="hc-row" style="--c:${HUE[(start + i) % rows.length % HUE.length]}"><span class="hc-dot"></span><span class="hc-txt">${rows[(start + i) % rows.length]}</span></div>`).join('');
@@ -1367,7 +1367,7 @@ document.addEventListener('click', e => {
   const S = {
     heart: () => list([T('생명의전화 1588-9191', 'Lifeline 1588-9191'), T('정신건강위기상담 1577-0199', 'Mental health crisis 1577-0199'), T('자살예방상담 109', 'Suicide prevention 109'), T('청소년상담 1388', 'Youth counseling 1388'), T('여성긴급전화 1366', "Women's hotline 1366")], 2),
     books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2),
-    // 달력: 흐린 날짜들 사이에 새 일정 하루만 초록
+    // 달력: 흐린 날짜들 사이에 새 일정 하루만 파랑
     calendar: () => {
       const wd = T('일 월 화 수 목 금 토', 'S M T W T F S').split(' ');
       let cells = wd.map(w => `<span class="hc-wd">${w}</span>`).join('');

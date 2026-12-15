@@ -341,7 +341,7 @@
     function setLiked(on) { T.like.classList.toggle('on', on); T.like.setAttribute('aria-pressed', String(on)); }
     /* 유튜브와 비슷한 댓글: 동그란 프로필, 이름·시간, 긴 글 접기, 좋아요·답글, ⋮ 메뉴, 답글 펼치기, 인기순/최신순 */
     let sort = 'top', openReplies = new Set(), replyTo = '';
-    const AV = ['#5C792A', '#7B6CF0', '#E8804F', '#3D7FF2', '#1FA493', '#C0587E', '#B08A2E'];
+    const AV = ['#2A6BF2', '#7B6CF0', '#E8804F', '#3D7FF2', '#1FA493', '#C0587E', '#B08A2E'];
     const avColor = uid => { let h = 0; for (const c of String(uid)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV[h % AV.length]; };
     /* 프로필 동그라미: 커뮤니티·마이페이지와 같은 모양 (내 사진이 있으면 사진) */
     const avatar = (uid, nick, sm) => window.hwaAvatar ? window.hwaAvatar({ uid, avatar: me && me.uid === uid ? me.avatar || '' : '' }, 'yc-av' + (sm ? ' sm' : ''))
