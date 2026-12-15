@@ -449,17 +449,6 @@ $('cm-list').addEventListener('keydown', e => {
 });
 
 /* ── 목록 아래: 글쓰기 · (관리자) 고른 글 이동·삭제. 관리자에게만 글 앞 체크박스가 보여요 ── */
-/* 관리자에게만: 처리 안 한 신고와 안전 알림이 몇 건인지 보여 주고, 관리자 페이지로 바로 가요 */
-async function loadSafety() {
-  const box = $('cm-safety');
-  if (!my.admin || !HWA.admin) { box.hidden = true; return; }
-  const open = l => (l || []).filter(x => x.status !== 'done').length;
-  let r = null, a = null;
-  try { [r, a] = await Promise.all([HWA.admin.reports().then(open).catch(() => null), HWA.admin.alerts().then(open).catch(() => null)]); } catch (e) {}
-  const item = (href, label, n) => `<a href="${href}"${n ? ' class="has-new"' : ''}>${esc(label)} <b>${n == null ? '-' : n}</b></a>`;
-  box.innerHTML = `<span class="cm-safety-t">${esc(L('안전 관리', 'Safety'))}</span>${item('admin.html#reports', L('새 신고', 'New reports'), r)}${item('admin.html#alerts', L('안전 알림', 'Safety alerts'), a)}<span class="cm-safety-n">${esc(L('관리자에게만 보여요', 'Admins only'))}</span>`;
-  box.hidden = false;
-}
 const pick = new Set();
 function togglePick(id, on, li) { on ? pick.add(id) : pick.delete(id); if (li) li.classList.toggle('is-picked', on); syncFoot(); }
 function syncFoot() {
@@ -524,9 +513,9 @@ function applyUser(u) {
       my = { ...m, admin: !!admin, verified: !!ok }; GRADES = g; grades[u.uid] = m.grade;
       try { localStorage.setItem(SEEN_CATS, JSON.stringify(cats)); } catch (e) {}
       if (cats.join() !== CATS.join()) { CATS = cats; if (!CATS.includes(composeCat)) composeCat = CATS[0]; if (filter !== '전체' && !CATS.includes(filter)) filter = '전체'; renderCats(); }
-      applyGate(); renderList(); loadSafety();
+      applyGate(); renderList();
     }).catch(e => console.warn(e));
-  } else { posts = []; viewId = ''; pick.clear(); my = { grade: 'sprout', suspended: false }; syncFoot(); $('cm-safety').hidden = true; }
+  } else { posts = []; viewId = ''; pick.clear(); my = { grade: 'sprout', suspended: false }; syncFoot(); }
 }
 
 /* 새로고침해도 틀이 깜빡이지 않게: 지난번에 로그인해 있었으면 로그인 확인을 기다리지 않고 게시판 틀(탭·검색)부터 보여 주고,
