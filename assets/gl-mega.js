@@ -144,12 +144,12 @@ void main(){
   float cx=(floor(uv.x*n)+0.5)/n, fx=abs(fract(uv.x*n)-0.5);
   float A=amp(cx,t);
   float k=y/A;                                              // 0=가운데, 1=선의 끝
-  float line=smoothstep(0.30,0.16,fx)*step(k,1.0);
-  float body=pow(1.0-clamp(k,0.0,1.0),0.7);                 // 끝으로 갈수록 옅어져요
-  vec3 col=mix(mix(uBlue,vec3(0.55,0.42,1.0),smoothstep(0.55,1.0,k)*0.6), mix(uBlue,uWhite,0.62), smoothstep(0.75,0.0,k));
-  float glow=exp(-y*y/(A*A*0.5+0.001))*0.10;                // 선 사이로 번지는 옅은 빛
-  float al=(line*body*0.85+glow)*smoothstep(0.0,0.06,uv.x)*smoothstep(1.0,0.94,uv.x);
-  gl_FragColor=vec4(col*al,al)*0.6;
+  // 색은 한 가지 톤만 써요. 밝기와 투명도로만 깊이를 내서 차분하게
+  float line=smoothstep(0.24,0.10,fx)*step(k,1.0);
+  float body=pow(1.0-clamp(k,0.0,1.0),1.5);                 // 끝으로 갈수록 가늘게 사라져요
+  vec3 col=mix(uBlue,uWhite,0.42+0.30*body);
+  float al=line*(0.10+0.90*body)*smoothstep(0.0,0.10,uv.x)*smoothstep(1.0,0.90,uv.x);
+  gl_FragColor=vec4(col*al,al)*0.42;
 }`;
   var KINDS = {
     '.hb-mega': { name: 'hwaMega', frag: BASE.replace('/*MAP*/', MEGA_MAP).replace('/*INSIDE*/', '1.0').replace('/*GRILLE*/', '0.0'), still: 0.4 },
