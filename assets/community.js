@@ -225,7 +225,7 @@ function viewHTML(p) {
         댓글 <b>${nz(nc)}</b></button>
       <span class="cm-tools">
       ${staff() ? `<button type="button" class="cm-act cm-sm" data-act="hide">${p.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
-      ${me && !mine && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
+      ${me && (!mine || my.admin) && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
       ${mine || my.admin ? '<button type="button" class="cm-act cm-sm cm-del" data-act="delete">삭제</button>' : ''}
       </span>
     </div>
@@ -344,7 +344,7 @@ async function loadComments(li) {
         <div class="tc-card-h">${av(c.uid)}<div class="cm-who"><strong>${esc(c.nickname)}</strong>${gradeTag(c.uid)}${post && c.uid === post.uid ? '<em>글쓴이</em>' : ''}<span class="tc-time">${ago(c.createdAt)}</span></div>
           <span class="cm-c-tools">
           ${staff() ? `<button type="button" class="cm-c-del" data-act="chide">${c.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
-          ${me && c.uid !== me.uid && !my.suspended ? '<button type="button" class="cm-c-del" data-act="creport">신고</button>' : ''}
+          ${me && (c.uid !== me.uid || my.admin) && !my.suspended ? '<button type="button" class="cm-c-del" data-act="creport">신고</button>' : ''}
           ${me && (c.uid === me.uid || (post && post.uid === me.uid)) ? '<button type="button" class="cm-c-del" data-act="cdel">삭제</button>' : ''}</span></div>
         ${c.hidden && !staff() ? hiddenNote('c') : `<p class="tc-body">${esc(c.body)}</p>`}
       </li>`).join('') : `<li class="tc-empty">${L('첫 댓글로 마음을 전해 보세요.', 'Be the first to leave a kind word.')}</li>`}</ul>`;
