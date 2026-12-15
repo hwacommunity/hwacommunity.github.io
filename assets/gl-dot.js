@@ -41,29 +41,34 @@ float map(vec3 q){
 vec3 nrm(vec3 p){ vec2 e=vec2(0.003,0.0); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }
 vec3 env(vec3 r){
   float y=r.y*0.5+0.5, t=uTime;
-  vec3 sky=mix(uBlue,uWhite,0.62);
-  vec3 c=mix(uSilver,uWhite,smoothstep(0.0,0.55,y));                          // 비치는 풍경도 거의 흰색
+  vec3 c=mix(uSilver*0.94,uWhite,smoothstep(0.0,0.6,y));
   float w=sin(r.x*2.6+r.y*1.7+t+1.3*sin(r.z*2.1-t*0.6+r.y*1.5));
-  c=mix(c,sky,smoothstep(0.05,0.9,w)*0.55);                                  // 옅은 하늘빛이 살짝 흘러요
-  c+=uWhite*smoothstep(0.86,0.985,dot(r,normalize(vec3(-0.4,0.8,0.45))))*0.6;
+  float w2=sin(r.y*4.2-r.x*1.9-t*0.8+2.0);
+  vec3 deep=mix(uBlue,uWhite,0.12), sky=mix(uBlue,uWhite,0.55);
+  c=mix(c,mix(deep,sky,smoothstep(-0.6,0.9,w2)),smoothstep(-0.15,0.75,w)*0.85);
+  c+=uWhite*smoothstep(0.86,0.985,dot(r,normalize(vec3(-0.4,0.8,0.45))))*1.25;
+  c+=mix(uWhite,sky,0.4)*smoothstep(0.975,1.0,dot(r,normalize(vec3(0.6,0.3,0.74))))*1.1;
+  c+=sky*smoothstep(0.93,1.0,dot(r,normalize(vec3(0.2,-0.75,0.63))))*0.55;
   return c;
 }
 vec4 shade(vec2 uv){
   vec3 ro=vec3(uv*1.12,3.0), rd=vec3(0.0,0.0,-1.0);
   float t=1.6, hit=0.0, md=1.0;
   for(int i=0;i<72;i++){ float d=map(ro+rd*t); md=min(md,d); if(d<0.002){ hit=1.0; break; } t+=d; if(t>4.6) break; }
-  float lit=exp(-pow((gPh-3.95)/0.30,2.0));                                   // 다 모이면 한 번 더 환해져요
-  if(hit<0.5) return vec4(mix(uBlue,uWhite,0.78), exp(-md*7.5)*(0.42+0.30*lit));   // 둘레로 번지는 빛
+  if(hit<0.5) return vec4(mix(uBlue,uWhite,0.7), exp(-md*9.0)*0.28);   // 둘레로 은은하게 번지는 빛
   vec3 p=ro+rd*t, n=nrm(p), l=turn(p)/gS;
   vec3 L=normalize(vec3(-0.4,0.8,0.5));
-  // 흰색이 주인공이고 스스로 빛나는 느낌. 은색은 그늘진 곳에만 아주 밝게 조금, 가장자리엔 옅은 하늘빛
-  float sh=1.0-clamp(dot(n,L)*0.6+0.55,0.0,1.0);
-  vec3 base=mix(uWhite,uSilver,smoothstep(0.15,0.9,sh));
-  float fr=pow(1.0-max(n.z,0.0),2.6);
-  vec3 c=mix(base,env(reflect(rd,n)),0.42+0.30*fr);
-  c=mix(c,mix(uBlue,uWhite,0.42),fr*0.72);
-  c+=uWhite*lit*0.08;
-  return vec4(min(c,vec3(1.0)),1.0);
+  // 불러오는 중 모션과 같은 재질: 흰색·밝은 은빛 면에 파란 반사광이 또렷하게 비쳐요
+  float f=clamp(dot(l.xy,vec2(cos(uTime*0.8+2.2),sin(uTime*0.8+2.2)))*0.7+0.5,0.0,1.0);
+  vec3 base=mix(mix(uSilver,uBlue,0.22),uSilver,smoothstep(0.0,0.45,f));
+  base=mix(base,uWhite,smoothstep(0.35,0.9,f));
+  float fr=pow(1.0-max(n.z,0.0),3.0);
+  float dif=0.94+0.10*max(dot(n,L),0.0);
+  vec3 c=mix(base*dif,env(reflect(rd,n)),clamp(0.62+0.38*fr,0.0,1.0));
+  c+=mix(uBlue,uWhite,0.3)*fr*0.35;
+  float glow=exp(-pow((gPh-3.95)/0.30,2.0));                                  // 다 모이면 은은하게 한 번 빛나요
+  c+=mix(uBlue,uWhite,0.55)*glow*0.22;
+  return vec4(c,1.0);
 }
 float bump(float t){ return t>0.0? exp(-t*4.5)*sin(t*17.0) : 0.0; }
 void main(){
@@ -83,6 +88,6 @@ void main(){
   var c = document.createElement('canvas'); c.className = 'label-3d'; c.setAttribute('aria-hidden', 'true');
   label.insertBefore(c, label.firstChild);
   var g = window.hwaGL.mount(c, { frag: FRAG, stillTime: 4.3, maxDpr: 3,
-    uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.86, 0.90, 0.97], uWhite: [1, 1, 1] } });
+    uniforms: { uBlue: [0.16, 0.42, 0.95], uSilver: [0.93, 0.955, 1.0], uWhite: [1, 1, 1] } });
   if (!g) c.remove();
 })();
