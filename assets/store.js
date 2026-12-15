@@ -27,6 +27,20 @@
     count() { return Object.values(cart.get()).reduce((a, b) => a + (Number(b) || 0), 0); }
   };
   window.hwaCart = cart;
+
+  /* 상단 사진의 화분 가지가 흔들리는 축(화병 입구)을 화면에 보이는 사진 위치에 맞춰요 (사진이 cover로 잘려 보이기 때문) */
+  (function () {
+    const pl = document.querySelector('.st-art .st-plant'); if (!pl) return;
+    const PX = 0.5379, PY = 0.4509;
+    const fit = () => {
+      const W = pl.naturalWidth, H = pl.naturalHeight, w = pl.clientWidth, h = pl.clientHeight; if (!W || !w) return;
+      const s = Math.max(w / W, h / H), op = getComputedStyle(pl).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+      pl.style.setProperty('--px', ((w - W * s) * op[0] + PX * W * s) + 'px');
+      pl.style.setProperty('--py', ((h - H * s) * op[1] + PY * H * s) + 'px');
+    };
+    pl.complete ? fit() : pl.addEventListener('load', fit);
+    addEventListener('resize', fit, { passive: true });
+  })();
   function badge() { document.querySelectorAll('[data-cart-n]').forEach(el => { const n = cart.count(); el.textContent = n || ''; el.hidden = !n; }); }
 
   /* ── 데이터 ── */
