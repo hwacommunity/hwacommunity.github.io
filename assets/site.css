@@ -3414,7 +3414,7 @@ dialog.care .care-staff { color: var(--mute); font-size: .86rem; }
 .yc-tog, .yc-rep { border-radius: 8px; }
 
 /* 커뮤니티: 오른쪽 칸 없이 한 줄로. '지금 많이 힘들다면'은 맨 아래 콜아웃 */
-.cm-layout { grid-template-columns: minmax(0, 1fr); max-width: 820px; }
+.cm-layout { grid-template-columns: minmax(0, 1fr); }
 .cm-layout + .hw-call { margin-top: clamp(3rem, 8vh, 4.5rem); }
 
 /* ── 커뮤니티 글쓰기: 버튼 → 몰입형 전체 화면 ── */
@@ -3520,3 +3520,4 @@ html.cm-writing { overflow: hidden; }
 @media (max-width: 640px) {
   .cm-pg { min-width: 40px; height: 40px; }
 }
+.cm-list > .cm-empty { margin-top: 1.4rem; }
