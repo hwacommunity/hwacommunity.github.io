@@ -591,7 +591,7 @@
 
   /* ── 방문 · 활동 통계 ── */
   const PAGE_NAMES = { index: '홈', about: '화커뮤니티 소개', activity: '활동', brand: '로고', space: '공간', notice: '공지사항', schedule: '일정안내', magazine: '매거진', press: '보도·영상',
-    community: '커뮤니티', webinar: '배움터', counsel: '상담지원', partner: '협업 안내', contact: '문의', faq: '자주 묻는 질문', help: '도움이 필요할 때', start: '커뮤니티 가입하기',
+    community: '커뮤니티', webinar: '배움터', counsel: '상담실', partner: '협업 안내', contact: '문의', faq: '자주 묻는 질문', help: '도움이 필요할 때', start: '커뮤니티 가입하기',
     privacy: '개인정보처리방침', terms: '이용약관', login: '로그인', signup: '회원가입', verify: '본인 확인', mypage: '마이페이지', history: '연혁', members: '구성원', offline: '오프라인 모임', education: '교육' };
   const DAY = 864e5;
   const dkey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
