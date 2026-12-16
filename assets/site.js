@@ -1382,10 +1382,8 @@ document.addEventListener('click', e => {
       <span class="hk-btn">${T('주문하기', 'Order')}</span></div>`,
     // 팻말: 문에 걸린 '곧 열어요' 팻말이 천천히 흔들려요
     sign: () => `<div class="hc-sign"><div class="hgs-swing">
-      <div class="hgs-board"><i class="hgs-eye"></i><i class="hgs-eye"></i>
-        <svg class="hgs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <b>${T('곧 열어요', 'Opening soon')}</b><span>${T('작품 구경은 지금도 돼요', 'Browse the works anytime')}</span><em class="hgs-sheen"></em></div>
-      <svg class="hgs-cord" viewBox="0 0 260 104" aria-hidden="true"><path d="M50 97 Q84 52 130 16 Q176 52 210 97" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg class="hgs-cord" viewBox="0 0 260 110" aria-hidden="true"><path d="M59 104 L130 16 L201 104" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <div class="hgs-board"><b>${T('곧 열어요', 'Opening soon')}</b><span>${T('작품 구경은 지금도 돼요', 'Browse the works anytime')}</span></div>
     </div><i class="hgs-nail"></i></div>`,
     store: () => list([T('엽서', 'Postcards'), T('포스터', 'Posters'), T('스티커', 'Stickers'), T('굿즈', 'Goods'), T('세트', 'Sets')], 2),
     books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2),

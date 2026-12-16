@@ -4335,29 +4335,19 @@ a.cn-card:focus-visible { outline-offset: -3px; }
   .hw-call-art > .hc-shop { top: 58%; transform: translate(-50%, -50%) scale(.74); }
 }
 
-/* 곧 열어요 팻말: 벽의 못, 고리 구멍에 꿴 끈, 두께 있는 판. 못은 고정, 끈과 판이 한 몸으로 못을 축 삼아 흔들려요 */
-.hw-call-art > .hc-sign { position: absolute; left: 56%; top: 50%; width: 260px; height: 236px; transform: translate(-50%, -50%); }
-.hgs-swing { position: absolute; inset: 0; transform-origin: 130px 16px; animation: hgs-swing 5.4s ease-in-out infinite; }
-.hgs-cord { position: absolute; left: 0; top: 0; width: 260px; height: 104px; color: #B4B4BA; filter: drop-shadow(3px 5px 2px rgba(0,0,0,.45)); }
-.hgs-nail { position: absolute; left: 123px; top: 9px; width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #C7C7CC 30%, #7A7A80 70%, #4A4A4E 100%); box-shadow: 3px 4px 5px rgba(0,0,0,.55); }
-.hgs-board { position: absolute; left: 10px; top: 76px; width: 240px; height: 148px; box-sizing: border-box; padding: 34px 16px 0; border-radius: 18px; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; text-align: center;
-  background: linear-gradient(180deg, #3D7CFF 0%, #2A6BF2 48%, #2460E3 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -6px 0 #1D4FC4, 16px 26px 34px -14px rgba(0,0,0,.6); }
-.hgs-board::before { content: ""; position: absolute; inset: 8px 8px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.26); pointer-events: none; }
-.hgs-eye { position: absolute; top: 16px; left: 35px; width: 10px; height: 10px; border-radius: 50%; background: #16367F;
-  box-shadow: inset 0 2px 2px rgba(0,0,0,.55), 0 0 0 2.5px #D8D8DE, 0 1px 0 3px rgba(0,0,0,.18); }
-.hgs-eye + .hgs-eye { left: auto; right: 35px; }
-.hgs-icon { width: 22px; height: 22px; color: #CFDDFF; }
-.hgs-board b { font-size: 1.6rem; line-height: 1.2; letter-spacing: -.03em; }
-.hgs-board span { font-size: .8rem; color: rgba(255,255,255,.78); }
-.hgs-sheen { position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-18deg);
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); animation: hgs-sheen 7s ease-in-out infinite; pointer-events: none; }
+/* 곧 열어요 팻말: 다른 콜아웃 그림처럼 납작하게. 회색 못과 끈에 파랑 팻말 하나만 걸려 천천히 흔들려요 */
+.hw-call-art > .hc-sign { position: absolute; left: 56%; top: 50%; width: 300px; height: 230px; transform: translate(-50%, -50%); }
+.hgs-swing { position: absolute; left: 20px; top: 20px; width: 260px; height: 220px; transform-origin: 130px 16px; animation: hgs-swing 5.4s ease-in-out infinite; }
+.hgs-cord { position: absolute; left: 0; top: 0; width: 260px; height: 110px; color: rgba(255,255,255,.22); }
+.hgs-nail { position: absolute; left: 145px; top: 31px; width: 10px; height: 10px; border-radius: 50%; background: #55555A; }
+.hgs-board { position: absolute; left: 30px; top: 92px; width: 200px; box-sizing: border-box; padding: 22px 14px 20px; border-radius: 20px; background: #2A6BF2; color: #fff; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.hgs-board::before, .hgs-board::after { content: ""; position: absolute; top: 9px; left: 26px; width: 6px; height: 6px; border-radius: 50%; background: #1D4FC4; }
+.hgs-board::after { left: auto; right: 26px; }
+.hgs-board b { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.03em; }
+.hgs-board span { font-size: .78rem; color: rgba(255,255,255,.78); }
 @keyframes hgs-swing { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-3deg); } }
-@keyframes hgs-sheen { 0%, 70% { left: -60%; } 90%, 100% { left: 130%; } }
-.hw-call-art.is-paused .hgs-swing, .hw-call-art.is-paused .hgs-sheen { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .hgs-swing, .hgs-sheen { animation: none; } .hgs-sheen { display: none; } }
+.hw-call-art.is-paused .hgs-swing { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .hgs-swing { animation: none; } }
 @media (max-width: 860px) {
-  .hw-call-art > .hc-sign { left: 50%; top: 54%; transform: translate(-50%, -50%) scale(.86); }
+  .hw-call-art > .hc-sign { left: 50%; top: 56%; transform: translate(-50%, -50%) scale(.86); }
 }
