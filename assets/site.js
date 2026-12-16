@@ -1427,7 +1427,7 @@ document.addEventListener('click', e => {
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .2 }).observe(box); else seen = true;
     type(); setInterval(step, 1900);
   }
-  const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '문의': 'Contact' };
+  const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '일정안내': 'Schedule', '문의': 'Contact' };
   function build() {
     document.querySelectorAll('.hw-call-art[data-icon]:not(.is-built)').forEach(art => {
       const make = S[art.dataset.icon] || S.heart, call = art.closest('.hw-call'), lab = call && call.getAttribute('aria-label');

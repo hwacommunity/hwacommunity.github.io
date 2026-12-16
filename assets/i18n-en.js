@@ -13,6 +13,8 @@ window.HWA_EN = {
 "뉴스": "News",
 "공지사항": "Notices",
 "일정안내": "Schedule",
+"열리는 날짜와 시간을 일정안내 달력에서 한눈에 확인해 보세요.": "See dates and times at a glance on the schedule calendar.",
+"일정안내 보기": "View schedule",
 "매거진": "Magazine",
 "보도·영상": "Press & Videos",
 "서비스": "Services",
