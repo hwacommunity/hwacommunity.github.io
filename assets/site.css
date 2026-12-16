@@ -4280,3 +4280,6 @@ a.cn-card:focus-visible { outline-offset: -3px; }
   .cn-card .cn-line, .cn-card .cn-tags { flex: none; flex-basis: auto; }
   .cn-card .cn-tags { margin-top: auto; align-items: flex-start; }
 }
+/* 상담사 카드 묶음: 바깥 모서리도 각지게 */
+.cn-grid, .cn-grid .cn-card { border-radius: 0; }
+@media (max-width: 860px) { .cn-grid, .cn-grid .cn-card { border-radius: 0; } }
