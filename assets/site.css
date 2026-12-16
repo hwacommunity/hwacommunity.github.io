@@ -4214,3 +4214,18 @@ a.cn-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px;
 /* 03 배경 사진(어두운 원본): 밝기는 그대로 두고 손과 휴대폰이 보이는 쪽으로 맞춰요 */
 .sq-art img { object-position: 60% 78%; filter: none; }
 @media (max-width: 860px) { .sq-art img { object-position: 50% 72%; filter: none; } }
+/* 03 배경 사진을 더 크게: 질문 칸 뒤까지 넘어오고 위아래로도 번지게, 가장자리는 길게 풀어요 */
+@media (min-width: 861px) {
+  .sq-art { width: 74%; top: clamp(-5rem, -6vw, -2.5rem); bottom: clamp(-5rem, -6vw, -2.5rem); }
+  .sq-art img { object-position: 62% 74%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.35) 30%, #000 58%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.35) 30%, #000 58%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent 100%); }
+  .sq-art .ai-mark { bottom: clamp(2.7rem, 6vw, 5.2rem); }
+}
+@media (max-width: 860px) {
+  .sq-txt { padding-top: clamp(170px, 50vw, 260px); }
+  .sq-art { height: clamp(300px, 92vw, 460px); }
+  .sq-art img { object-position: 50% 78%;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 40%, rgba(0,0,0,.3) 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 40%, rgba(0,0,0,.3) 72%, transparent 100%); }
+}
+@media (min-width: 861px) { .sq-art { width: 82%; } .sq-art img { object-position: 50% 70%; } }
