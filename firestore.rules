@@ -39,8 +39,8 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /{col}/{docId} {
-      allow read: if col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press', 'artists', 'products'];
-      allow write: if isAdmin() && col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press', 'artists', 'products'];
+      allow read: if col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press', 'artists', 'products', 'counselors'];
+      allow write: if isAdmin() && col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press', 'artists', 'products', 'counselors'];
     }
 
     // 스토어 주문: 결제 서버(Cloud Functions, 관리자 권한)만 만들고 결제 상태를 바꿔요.

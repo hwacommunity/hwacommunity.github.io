@@ -37,11 +37,18 @@
       ['kind', '종류', 'select', ['엽서', '포스터', '스티커', '굿즈', '세트', '기타']], ['price', '가격 (원)', 'number', 1], ['share', '작가 몫 (판매 수익의 %, 작품 페이지에 보여요)', 'number'],
       ['stock', '재고 (비우면 따지지 않아요)', 'number'], ['story', '작품 이야기', 'textarea'], ['image', '사진 주소', 'text', 1], ['image2', '추가 사진 주소 (선택)', 'text'],
       ['status', '판매 상태', 'select', [['ready', '준비 중 (보이지만 못 사요)'], ['on', '판매 중'], ['soldout', '품절'], ['off', '숨김']]], ['order', '보이는 순서 (작을수록 앞)', 'number']] },
+    /* 상담실: 공개 동의를 받은 상담사만 사이트에 나와요 */
+    counselors: { label: '상담사', page: 'counselors.html', sort: 'title', fields: [
+      ['title', '이름 또는 활동명', 'text', 1], ['line', '한 줄 소개', 'text'], ['topics', '다루는 주제 (쉼표로 나눠요 · 예: 불안, 대인관계)', 'text'],
+      ['story', '자세한 소개 (상담사가 함께 읽고 괜찮다고 한 내용만)', 'textarea'], ['image', '사진 주소 (선택 · 없으면 이름 첫 글자로 보여요)', 'text'],
+      ['featured', '상담실 페이지에 대표로 보이기 (세 명까지 보여요)', 'check'], ['order', '보이는 순서 (작을수록 앞)', 'number'],
+      ['consent', '상담사 본인에게 공개 동의를 받았어요', 'check'], ['hidden', '사이트에서 숨기기', 'check']] },
   };
   /* 왼쪽 메뉴: [그룹 이름, [[탭 키, 이름], …]] */
   const MENU = [
     ['운영', [['notices'], ['events'], ['webinars'], ['courses'], ['magazine'], ['press'], ['apply', '신청자']]],
     ['스토어', [['artists'], ['products'], ['orders', '주문']]],
+    ['상담실', [['counselors']]],
     ['멤버', [['members', '회원 목록']]],
     ['가입기준 및 등급 설정', [['grades', '가입 기준 · 등급']]],
     ['게시판/글', [['board', '게시판 분류'], ['posts', '글 · 댓글 관리']]],
@@ -591,7 +598,7 @@
 
   /* ── 방문 · 활동 통계 ── */
   const PAGE_NAMES = { index: '홈', about: '화커뮤니티 소개', activity: '활동', brand: '로고', space: '공간', notice: '공지사항', schedule: '일정안내', magazine: '매거진', press: '보도·영상',
-    community: '커뮤니티', webinar: '배움터', counsel: '상담실', partner: '협업 안내', contact: '문의', faq: '자주 묻는 질문', help: '도움이 필요할 때', start: '커뮤니티 가입하기',
+    community: '커뮤니티', webinar: '배움터', counsel: '상담실', counselors: '상담사 목록', partner: '협업 안내', contact: '문의', faq: '자주 묻는 질문', help: '도움이 필요할 때', start: '커뮤니티 가입하기',
     privacy: '개인정보처리방침', terms: '이용약관', login: '로그인', signup: '회원가입', verify: '본인 확인', mypage: '마이페이지', history: '연혁', members: '구성원', offline: '오프라인 모임', education: '교육' };
   const DAY = 864e5;
   const dkey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
