@@ -1385,7 +1385,7 @@ document.addEventListener('click', e => {
       const row = (k, v, cls = '') => `<p class="hr-row${cls}"><span>${k}</span><i></i><em>${v}</em></p>`;
       const bars = [2,1,3,1,1,2,1,3,2,1,1,2,3,1,2,1,1,3,1,2,2,1,3,1,1,2,1,2,3,1,1,2].map(w => `<i style="width:${w}px"></i>`).join('');
       return `<div class="hc-rcpt"><span class="hr-slot"></span><div class="hr-paper">
-        <p class="hr-hd"><b>HWA STORE</b><span>${T('화커뮤니티 스토어', 'Hwa Community Store')}</span></p>
+        <p class="hr-hd"><b>HWA STORE</b></p>
         ${row(T('작품 구경', 'Browse works'), T('지금 가능', 'Open now'))}${row(T('작가 이야기', 'Artist stories'), T('지금 가능', 'Open now'))}${row(T('주문', 'Orders'), T('준비 중', 'Coming soon'), ' is-wait')}
         <p class="hr-total"><span>OPEN</span><b>${T('준비 중', 'Coming soon')}</b></p>
         <span class="hr-bar">${bars}</span></div></div>`;
