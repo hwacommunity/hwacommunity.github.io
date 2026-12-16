@@ -1568,3 +1568,56 @@ document.addEventListener('DOMContentLoaded', function () {
   function init() { [].forEach.call(document.querySelectorAll('.hw-rot'), setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* 줄바꿈 가독성: 글은 이어서 흐르게 두되, 앞 문장이 줄을 절반 넘게 채웠고 다음 문장이 남은 자리에는 안 들어가지만
+   한 줄에는 통째로 들어갈 때만, 그 문장을 새 줄에서 시작해요. (문장이 줄 끝에서 두세 단어만 걸치고 잘리는 걸 막아요)
+   글쓰기·약관·관리 화면은 건드리지 않아요. */
+(function () {
+  if (/(admin|community|mypage|order|cart|login|signup|verify|privacy|terms|store-policy)\.html/.test(location.pathname)) return;
+  var done = [];
+  function split(el) {
+    if (el.dataset.sn || el.closest('form, [contenteditable], [aria-hidden="true"], [data-nosent]')) return;
+    if (el.querySelector('br, p, div, ul, ol, img, svg, button, input')) return;
+    if (!/[.?!。]["'”’)]?\s+\S/.test(el.textContent)) return;          // 문장이 하나뿐이면 그대로
+    var groups = [[]];
+    Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+      if (n.nodeType !== 3) { groups[groups.length - 1].push(n); return; }
+      var parts = n.nodeValue.split(/([.?!。]["'”’)]?\s+)/);          // [문장, 끝부호+공백, 문장, …]
+      for (var i = 0; i < parts.length; i += 2) {
+        var end = parts[i + 1] || '', txt = parts[i] + end.replace(/\s+$/, '');
+        if (txt) groups[groups.length - 1].push(document.createTextNode(txt));
+        if (end) groups.push([]);
+      }
+    });
+    groups = groups.filter(function (g) { return g.length; });
+    if (groups.length < 2) return;
+    el.dataset.sn = '1';
+    var frag = document.createDocumentFragment();
+    groups.forEach(function (g, i) {
+      var s = document.createElement('span'); s.className = 'sn';
+      g.forEach(function (n) { s.appendChild(n); });
+      if (i) frag.appendChild(document.createTextNode(' '));
+      frag.appendChild(s);
+    });
+    el.textContent = ''; el.appendChild(frag);
+    done.push(el);
+  }
+  function fit(el) {
+    var sp = el.querySelectorAll(':scope > .sn'), i;
+    for (i = 0; i < sp.length; i++) sp[i].classList.remove('sn-b');
+    var box = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    var left = box.left + parseFloat(cs.paddingLeft), W = box.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (W < 40) return;
+    for (i = 1; i < sp.length; i++) {
+      var pr = sp[i - 1].getClientRects(); if (!pr.length) continue;
+      var used = pr[pr.length - 1].right - left;                         // 앞 문장이 끝난 자리
+      sp[i].classList.add('sn-m'); var w = sp[i].offsetWidth; sp[i].classList.remove('sn-m');   // 이 문장을 한 줄로 썼을 때 너비
+      if (used / W >= 0.5 && w > W - used - 4 && w <= W) sp[i].classList.add('sn-b');
+    }
+  }
+  function run() { document.querySelectorAll('main p, main dd').forEach(split); done.forEach(fit); }
+  var t; function again() { clearTimeout(t); t = setTimeout(function () { done.forEach(fit); }, 150); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.addEventListener('resize', again);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+})();
