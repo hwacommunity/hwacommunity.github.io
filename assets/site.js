@@ -1375,6 +1375,7 @@ document.addEventListener('click', e => {
   }
   const S = {
     heart: () => list([T('생명의전화 1588-9191', 'Lifeline 1588-9191'), T('정신건강위기상담 1577-0199', 'Mental health crisis 1577-0199'), T('자살예방상담 109', 'Suicide prevention 109'), T('청소년상담 1388', 'Youth counseling 1388'), T('여성긴급전화 1366', "Women's hotline 1366")], 2),
+    store: () => list([T('엽서', 'Postcards'), T('포스터', 'Posters'), T('스티커', 'Stickers'), T('굿즈', 'Goods'), T('세트', 'Sets')], 2),
     books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2),
     // 달력: 흐린 날짜들 사이에 새 일정 하루만 파랑
     calendar: () => {
@@ -1444,7 +1445,7 @@ document.addEventListener('click', e => {
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .2 }).observe(box); else seen = true;
     type(); setInterval(step, 1900);
   }
-  const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '일정안내': 'Schedule', '문의': 'Contact' };
+  const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '디스코드 소통방': 'Discord chat room', '소식 받기': 'Stay updated', '일정안내': 'Schedule', '문의': 'Contact', '스토어 오픈': 'Store opening' };
   function build() {
     document.querySelectorAll('.hw-call-art[data-icon]:not(.is-built)').forEach(art => {
       const make = S[art.dataset.icon] || S.heart, call = art.closest('.hw-call'), lab = call && call.getAttribute('aria-label');

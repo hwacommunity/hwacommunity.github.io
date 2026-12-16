@@ -4309,3 +4309,4 @@ a.cn-card:focus-visible { outline-offset: -3px; }
 @media (max-width: 440px) {
   #hwa-nav:has(.nav-cart:not([hidden])) .logo { font-size: 0; gap: 0; }
 }
+.hw-call[hidden] { display: none; }   /* 스토어가 열리면 오픈 준비 콜아웃을 감춰요 */

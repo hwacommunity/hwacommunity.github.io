@@ -22,6 +22,7 @@ window.HWA_EN = {
 "배움터": "Learning",
 "상담실": "Counseling Room",
 "온라인 상담": "Online counseling",
+"사업자 등록을 마친 뒤 주문을 받을게요. 지금은 작품과 작가 이야기를 먼저 둘러보세요.": "We'll take orders once business registration is complete. For now, take a look at the works and the artists' stories.",
 "준비 중이에요.": "Coming soon.",
 "글": "Posts",
 "밖에 나서기 어려운 날에도 닿을 수 있게.": "Within reach, even on days it's hard to go out.",
