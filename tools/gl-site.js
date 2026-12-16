@@ -1,6 +1,6 @@
 /* 상담실 안내 카드의 '준비 중' 그림: 차단대와 고깔을 3D로 그려요.
    천천히 좌우로 돌고, 차단대 기둥 끝의 등이 번갈아 깜빡여요.
-   WebGL을 못 쓰면 원래 있던 평면 그림이 그대로 보이고, '동작 줄이기'면 멈춘 한 장만 그려요. */
+   이 파일은 사이트에 싣지 않아요. tools/render-site.html로 한 장을 그려 assets/counsel/preparing.webp로 저장해 써요. */
 (function () {
   var box = document.querySelector('.sv-art');
   if (!box || !window.hwaGL) return;
@@ -8,7 +8,7 @@
 uniform vec3 uBlue, uSilver, uWhite;
 float gRy;
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
-vec3 toScene(vec3 p){ p.yz*=rot(0.24); p.xz*=rot(gRy); return p; }
+vec3 toScene(vec3 p){ p.yz*=rot(-0.33); p.xz*=rot(gRy); return p; }
 float rbox(vec3 p, vec3 b, float r){ vec3 q=abs(p)-b+r; return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0)-r; }
 float rcone(vec3 p, float r1, float r2, float h){
   float b=(r1-r2)/h, a=sqrt(1.0-b*b); vec2 q=vec2(length(p.xz),p.y); float k=dot(q,vec2(-b,a));
@@ -50,7 +50,7 @@ vec4 shade(vec2 uv){
     // 바닥 그림자: 바닥에 닿는 점에서 물체까지 거리가 가까울수록 진해요
     float a=0.0;
     if(rd.y<-0.001){ float tg=(-0.9-ro.y)/rd.y; vec3 g=ro+rd*tg; a=0.34*exp(-mp(g+vec3(0.0,0.03,0.0)).x*2.4)*smoothstep(2.6,1.2,length(g.xz*vec2(0.8,1.6))); }
-    return vec4(vec3(0.07,0.14,0.34), a);
+    return vec4(vec3(0.07,0.14,0.34), a*smoothstep(1.0,0.72,max(abs(uv.x)/2.43,abs(uv.y+0.2)/1.62)));
   }
   vec3 p=ro+rd*t, n=nrm(p);
   vec3 L=normalize(vec3(-0.45,0.8,0.55));
@@ -80,7 +80,7 @@ void main(){
   vec4 acc=vec4(0.0);
   for(int i=0;i<2;i++) for(int j=0;j<2;j++){
     vec2 fc=gl_FragCoord.xy+(vec2(float(i),float(j))-0.5)*0.5;
-    vec4 s=shade((fc*2.0-uRes)/uRes.y*1.46+vec2(0.0,-0.04)); acc+=vec4(s.rgb*s.a,s.a);
+    vec4 s=shade((fc*2.0-uRes)/uRes.y*1.62+vec2(0.0,-0.2)); acc+=vec4(s.rgb*s.a,s.a);
   }
   gl_FragColor=acc*0.25;
 }`;
