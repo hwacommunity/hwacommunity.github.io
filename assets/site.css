@@ -3952,3 +3952,17 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 
 /* 웨비나 제목 아래 짧은 설명: 커뮤니티와 같은 자리 */
 .pg-ws .ws .section-header .section-sub { margin-left: auto; margin-right: auto; }
+
+/* ── 콜아웃 그림: 시간표 (시간대별 일정 카드, 웨비나 하나만 파랑) ── */
+.hw-call-art > .hc-agenda { position: absolute; left: 57%; top: 53%; transform: translate(-50%, -50%) scale(.94); padding-left: 34px; display: flex; gap: 12px; align-items: flex-start;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 16%, #000 62%, transparent 96%); mask: linear-gradient(180deg, transparent 0, #000 16%, #000 62%, transparent 96%); }
+.hc-agenda .ha-col { width: 186px; display: flex; flex-direction: column; gap: 10px; }
+.hc-agenda .ha-col + .ha-col { margin-top: 34px; }
+.hc-agenda .ha-c { height: 58px; padding: .6rem .85rem; border-radius: 14px; background: rgba(255,255,255,.07); text-align: left; display: flex; flex-direction: column; gap: .18rem; }
+.hc-agenda .ha-c b { font-size: .84rem; font-weight: 700; color: rgba(255,255,255,.62); white-space: nowrap; }
+.hc-agenda .ha-c i { font-style: normal; font-size: .72rem; color: rgba(255,255,255,.34); white-space: nowrap; }
+.hc-agenda .ha-c.is-tint { background: rgba(127,168,255,.13); }
+.hc-agenda .ha-c.is-tint b { color: rgba(169,196,255,.9); } .hc-agenda .ha-c.is-tint i { color: rgba(169,196,255,.5); }
+.hc-agenda .ha-c.is-key { position: relative; z-index: 2; width: 196px; margin-left: -30px; background: linear-gradient(160deg, #2A6BF2, #5C8FF7); box-shadow: 0 14px 30px -10px rgba(42,107,242,.7); }
+.hc-agenda .ha-c.is-key b { color: #FFFFFF; font-size: .9rem; } .hc-agenda .ha-c.is-key i { color: rgba(255,255,255,.82); }
+@media (max-width: 860px) { .hw-call-art > .hc-agenda { left: 52%; top: 60%; transform: translate(-50%, -50%) scale(.74); } }
