@@ -84,13 +84,13 @@
           <span class="st-art-img">${safeImg(a.image) ? `<img src="${esc(safeImg(a.image))}" alt="" loading="lazy">` : ''}</span>
           <b>${esc(a.title)}</b>${a.line ? `<small>${esc(a.line)}</small>` : ''}</a></li>`).join('')}</ul>`
     : '<p class="st-empty">작가 소개를 준비하고 있어요.</p>';
-  /* 상단메뉴(모바일)에서 지금 보는 하위메뉴를 '작가'로 표시해요 */
+  /* 상단메뉴(모바일)에서 지금 보는 하위메뉴를 '작가들 소개'로 표시해요 */
   const navCur = href => document.querySelectorAll('#hwa-nav .nav-sub a[href^="store.html"]').forEach(x => {
     if (x.getAttribute('href') === href) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
   });
   function artistsView(box, D) {
     navCur('store.html?view=artists');
-    box.innerHTML = `<section class="st-sec"><h2 class="st-h">작가</h2>${artistsHTML(D)}</section>`;
+    box.innerHTML = `<section class="st-sec"><h2 class="st-h">작가들 소개</h2>${artistsHTML(D)}</section>`;
   }
 
   /* 목록: 매거진처럼 위쪽 탭바로 종류를 골라 봐요. 주소 끝 #postcard 같은 표시로 고른 탭을 기억해요.
@@ -138,7 +138,7 @@
     document.title = `${a.title} — 화커뮤니티 스토어`;
     navCur('store.html?view=artists');
     const list = D.products.filter(p => p.artist === a.id);
-    box.innerHTML = `<p class="st-back"><a href="store.html?view=artists">← 작가</a></p>
+    box.innerHTML = `<p class="st-back"><a href="store.html?view=artists">← 작가들 소개</a></p>
       <article class="st-artist">
         ${safeImg(a.image) ? `<figure class="st-artist-fig"><img src="${esc(safeImg(a.image))}" alt="${esc(a.title)} 작가의 그림"></figure>` : ''}
         <div><p class="st-kind">작가</p><h2 class="st-title">${esc(a.title)}</h2>${a.line ? `<p class="st-lead">${esc(a.line)}</p>` : ''}
@@ -152,7 +152,7 @@
     if (!p) { box.innerHTML = '<p class="st-empty">작품을 찾지 못했어요. <a href="store.html">스토어로 돌아가기</a></p>'; return; }
     document.title = `${p.title} — 화커뮤니티 스토어`;
     const a = D.artist(p.artist), imgs = [p.image, p.image2].map(safeImg).filter(Boolean), ok = buyable(p), st = stateLabel(p);
-    box.innerHTML = `<p class="st-back"><a href="store.html">← 작품</a></p>
+    box.innerHTML = `<p class="st-back"><a href="store.html">← 스토어</a></p>
       <article class="st-item">
         <div class="st-gallery">${imgs.length ? imgs.map((u, i) => `<img src="${esc(u)}" alt="${i ? '' : esc(p.title)}">`).join('') : '<span class="st-noimg">그림 준비 중</span>'}</div>
         <div class="st-info">
