@@ -4011,7 +4011,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sp { width: 250px; height: 506px; padding: 9px; border-radius: 44px; background: linear-gradient(150deg, #3A3D45, #15171C 40%, #0B0C0F); box-shadow: 0 50px 70px -34px rgba(20,40,90,.45), 0 0 0 1px rgba(255,255,255,.08) inset;
  }
 /* 두 대가 뒷면을 맞대고 어긋나게 서 있어요: 뒤쪽은 뒷면이, 앞쪽은 화면이 보여요 */
-.sp-pair { position: relative; width: 428px; height: 560px; transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg); transform-style: preserve-3d; }
+.sp-pair { position: relative; width: 250px; height: 506px; transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg); transform-style: preserve-3d; }
 .sp-pair .sp { position: absolute; will-change: transform; animation: spFloat 6s ease-in-out infinite alternate; }
 .sp-pair .sp-back { left: 0; top: 0; background: linear-gradient(150deg, #34373F, #17191E 45%, #0C0D10); animation-delay: -3s; }
 .sp-pair .sp-front { right: 0; bottom: 0; }
@@ -4041,13 +4041,13 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
   .sf { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .sf-art { grid-template-columns: minmax(0, 1fr); justify-items: start; }
   .sf-art { position: static; min-height: 0; padding: 1rem 0 1.5rem; }
-  .sp-pair { margin: -84px 0 -70px calc(50% - 214px); transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg) scale(.64); }
+  .sp-pair { margin: -84px 0 -70px calc(50% - 125px); transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg) scale(.64); }
 }
 @media (prefers-reduced-motion: reduce) { .sp-pair .sp { animation: none; } }
 :root[data-theme="dark"] .sp-pair .sp-back { background: linear-gradient(150deg, #50545F, #2A2D35 45%, #1C1E24); }
 :root[data-theme="dark"] .sp-cam { background: linear-gradient(160deg, #3C3F49, #1E2026 70%); }
 /* 3D로 그려지면 CSS 휴대폰은 감춰요 */
-.sf-gl { display: block; width: min(100%, 500px); aspect-ratio: 5 / 6; }
+.sf-gl { display: block; width: min(100%, 460px); aspect-ratio: 4 / 5; }
 .sf-art.is-gl .sp-pair { display: none; }
 .sf-art:not(.is-gl) .sf-gl { position: absolute; opacity: 0; pointer-events: none; }
 @media (max-width: 860px) { .sf-gl { width: min(100%, 340px); margin: 0 auto; } .sf-art.is-gl { justify-items: center; } }
