@@ -4191,3 +4191,23 @@ a.cn-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px;
 .sf-list li .sf-ico { width: 1.75rem; height: 1.75rem; }
 .sf-list li h4 { margin: 0; }
 .sf-list li p { grid-column: 1 / -1; }
+/* 상담실 03: 사진을 카드가 아니라 배경으로 — 오른쪽에 깔고 가장자리를 어둠에 녹여요 */
+.sq { position: relative; display: block; isolation: isolate; padding: clamp(1.5rem, 4vw, 3.5rem) 0; }
+.sq-txt { position: relative; z-index: 1; max-width: min(36rem, 56%); }
+.sq-art { position: absolute; z-index: 0; right: 0; top: 0; bottom: 0; width: 50%; height: auto; aspect-ratio: auto; border-radius: 0; background: none; pointer-events: none; overflow: visible; }
+.sq-art img {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 46%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0, #000 16%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 46%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0, #000 16%, #000 76%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.sq-art img { object-position: 50% 22%; filter: brightness(.62) saturate(.9); }
+@media (max-width: 860px) {
+  .sq { padding: 0; }
+  .sq-txt { max-width: none; padding-top: clamp(150px, 44vw, 230px); }
+  .sq-art { order: 0; left: 0; right: 0; top: 0; bottom: auto; width: auto; max-width: none; height: clamp(230px, 68vw, 340px); border-radius: 0; }
+  .sq-art img {
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 38%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 38%, transparent 100%);
+    -webkit-mask-composite: source-over; mask-composite: add; }
+  .sq-art img { object-position: 50% 18%; filter: brightness(.55) saturate(.9); }
+}
+.sq-art .ai-mark { right: 0; bottom: .2rem; color: var(--mute); text-shadow: none; }
+@media (max-width: 860px) { .sq-art .ai-mark { right: 0; bottom: auto; top: .6rem; } }
