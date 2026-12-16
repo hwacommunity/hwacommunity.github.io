@@ -52,7 +52,7 @@ vec4 shade(vec2 uv){
   vec3 ro=vec3(0.0,0.0,4.2), rd=normalize(vec3(uv,-3.2));
   float t=2.8, md=1.0; bool hit=false;
   for(int i=0;i<110;i++){ float d=map(ro+rd*t); md=min(md,d); if(d<0.0015){ hit=true; break; } t+=d*mix(0.7,0.3,gA); if(t>5.8) break; }
-  if(!hit) return vec4(mix(uBlue,uWhite,0.7), exp(-md*9.0)*0.28);          // 말풍선 아이콘처럼 둘레로 은은하게 번지는 빛
+  if(!hit) return vec4(mix(uBlue,uWhite,0.7), exp(-md*9.0)*0.28*smoothstep(1.10,0.62,length(uv)));   // 캔버스 가장자리에서는 0이 되게 해서 네모나게 잘려 보이지 않게
   vec3 p=ro+rd*t, n=nrm(p), q=toShape(p);
   // 커뮤니티 말풍선 아이콘과 같은 재질: 흰색·밝은 은빛 면에 파란 반사광
   float f=clamp(dot(q.xy,vec2(cos(gFlow+2.2),sin(gFlow+2.2)))*0.7+0.5,0.0,1.0);
