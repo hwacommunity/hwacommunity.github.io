@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=f3cf9caf">
+<link rel="stylesheet" href="assets/site.css?v=c9419fb1">
 <script>
   // 화면 밝기: 저장한 선택이 없으면 기기 설정(밝게/어둡게)을 따라요. 깜빡임이 없도록 그리기 전에 정해요.
   (function () { var t = null; try { t = localStorage.getItem('hwa-theme'); } catch (e) {}
@@ -104,9 +104,15 @@
     </div>
     <div class="sf fade-in">
       <div class="sf-art" aria-hidden="true">
-        <div class="sf-panel"><div class="su">
-          <p class="su-h">상담사 찾기</p>
-          <ul class="su-list"><li class="su-row"><span class="su-av"></span><span class="su-ln"><i></i><i></i></span></li><li class="su-row is-key"><span class="su-av"></span><span class="su-ln"><i></i><i></i></span></li><li class="su-row"><span class="su-av"></span><span class="su-ln"><i></i><i></i></span></li></ul>
+        <div class="sf-panel" aria-hidden="true"><div class="su">
+          <div class="su-top"><b>상담사 찾기</b><span>상담사 3명</span></div>
+          <div class="su-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>고민 주제로 찾아보기</span></div>
+          <div class="su-tabs"><span class="on">전체</span><span>불안</span><span>대인관계</span><span>진로</span></div>
+          <ul class="su-list">
+            <li class="su-row"><span class="su-av">김</span><span class="su-info"><b>김○○ 상담사</b><em>불안 · 스트레스</em></span><span class="su-time">내일 오후 2시</span></li>
+            <li class="su-row is-key"><span class="su-av">이</span><span class="su-info"><b>이○○ 상담사</b><em>대인관계 · 자존감</em></span><span class="su-time">오늘 저녁 7시</span></li>
+            <li class="su-row"><span class="su-av">박</span><span class="su-info"><b>박○○ 상담사</b><em>진로 · 무기력</em></span><span class="su-time">금요일 오전 11시</span></li>
+          </ul>
           <span class="su-btn">상담 신청</span>
         </div></div>
       </div>
@@ -125,17 +131,17 @@
       <h3 class="sf-t sg-t" data-en="What talking it through&lt;br&gt;can give you">이야기를 나누며<br>얻을 수 있는 것들</h3>
       <ul class="sg-list">
         <li>
-          <div class="sg-art" aria-hidden="true"><div class="sg-card sg-talk"><span class="sg-b"><i></i><i></i></span><span class="sg-b is-me"><i></i></span><span class="sg-b"><i></i><i></i></span></div></div>
+          <div class="sg-art" aria-hidden="true"><div class="sg-card sg-talk"><span class="sg-hd"><span class="sg-who"><i>이</i><b>이○○ 상담사</b></span><em>상담 중</em></span><span class="sg-b">요즘 마음이 어떠세요?</span><span class="sg-b is-me">이유 없이 자꾸 지쳐요.</span><span class="sg-b">지쳐 있다는 걸 알아차리셨네요.</span><span class="sg-in"><span>메시지 입력</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div></div>
           <h4>마음 알아차리기</h4>
           <p>말로 꺼내 놓다 보면 지금 내 마음이 어떤지 조금씩 알아차리게 돼요. 혼자서는 보이지 않던 것이 보이기도 해요.</p>
         </li>
         <li>
-          <div class="sg-art" aria-hidden="true"><div class="sg-card sg-step"><span class="sg-cap">한 걸음씩</span><span class="sg-dots"><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sg-bar"><i></i></span></div></div>
+          <div class="sg-art" aria-hidden="true"><div class="sg-card sg-step"><span class="sg-hd"><b>이번 주 한 걸음</b><em>2 / 3</em></span><span class="sg-bar"><i></i></span><span class="sg-todo"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>하루 10분 걷기</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>잠들기 전 세 줄 기록</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>힘들 때 숨 고르기</span></span></div></div>
           <h4>나만의 속도</h4>
           <p>큰 변화를 서두르지 않아요. 지금 할 수 있는 작은 것부터 상담사와 함께 정해 가요.</p>
         </li>
         <li>
-          <div class="sg-art" aria-hidden="true"><div class="sg-card sg-who"><span class="sg-row"><span class="sg-av"></span><span class="sg-ln"><i></i><i></i></span></span><span class="sg-foot"><i></i><b>익혀 가는 중</b></span></div></div>
+          <div class="sg-art" aria-hidden="true"><div class="sg-card sg-mood"><span class="sg-hd"><b>오늘의 마음</b><em>익혀 가는 중</em></span><span class="sg-feel"><span class="on">편안해요</span><span>그저 그래요</span><span>지쳤어요</span></span><span class="sg-week"><span class="on"><i></i>월</span><span class="on"><i></i>화</span><span><i></i>수</span><span class="on"><i></i>목</span><span class="now"><i></i>금</span><span><i></i>토</span><span><i></i>일</span></span></div></div>
           <h4>스스로 돌보는 힘</h4>
           <p>상담사와 함께 내 마음을 살피는 방법을 익혀요. 상담이 끝난 뒤에도 스스로 꺼내 쓸 수 있어요.</p>
         </li>
@@ -191,7 +197,7 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=be865432"></script>
+<script src="assets/i18n-en.js?v=b20c80a8"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=23ae5724"></script>
