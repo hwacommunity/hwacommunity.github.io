@@ -3994,3 +3994,38 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sv-go:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 6px; border-radius: 6px; }
 #counselors { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
 @media (prefers-reduced-motion: reduce) { .sv-go svg { transition: none; } }
+
+/* ── 서비스 기능 소개: 왼쪽 그림(휴대폰) + 오른쪽 번호·큰 제목·설명·기능 목록 ── */
+.sf { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; margin: clamp(3rem, 7vw, 6rem) 0 clamp(3rem, 6vw, 5rem); }
+.sf-art { position: sticky; top: calc(var(--nav-h) + 2rem); display: grid; place-items: center; min-height: 560px; }
+.sf-no { display: inline-grid; place-items: center; min-width: 3rem; height: 2.6rem; padding: 0 .7rem; border-radius: 12px; border: 1px solid var(--hair); color: var(--mute); font-size: 1rem; font-weight: 600; }
+.sf-t { margin: 1.6rem 0 1.4rem; font-size: clamp(1.6rem, 3.1vw, 2.5rem); font-weight: 800; line-height: 1.36; letter-spacing: -.02em; color: var(--ink); word-break: keep-all; }
+.sf-d { margin: 0; max-width: 30rem; font-size: 1.08rem; line-height: 1.85; color: var(--body); word-break: keep-all; }
+.sf-list { list-style: none; margin: clamp(2.2rem, 4vw, 3.4rem) 0 0; padding: 0; }
+.sf-list li { padding: clamp(2rem, 3.6vw, 3rem) 0; border-top: 1px solid var(--hair); }
+.sf-list li:last-child { padding-bottom: 0; }
+.sf-ico { display: block; width: 2rem; height: 2rem; color: var(--ink); }
+.sf-list h4 { margin: 1.3rem 0 .8rem; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+.sf-list p { margin: 0; max-width: 24rem; font-size: .98rem; line-height: 1.85; color: var(--mute); word-break: keep-all; }
+/* 휴대폰: 살짝 돌려 세워 두고 천천히 떠 있어요 */
+.sp { width: 250px; height: 506px; padding: 9px; border-radius: 44px; background: linear-gradient(150deg, #3A3D45, #15171C 40%, #0B0C0F); box-shadow: 0 50px 70px -34px rgba(20,40,90,.45), 0 0 0 1px rgba(255,255,255,.08) inset;
+  transform: perspective(1300px) rotateY(20deg) rotateX(7deg) rotateZ(-5deg); animation: spFloat 6s ease-in-out infinite alternate; will-change: transform; }
+@keyframes spFloat { from { transform: perspective(1300px) rotateY(20deg) rotateX(7deg) rotateZ(-5deg) translate3d(0, -8px, 0); } to { transform: perspective(1300px) rotateY(15deg) rotateX(5deg) rotateZ(-4deg) translate3d(0, 8px, 0); } }
+.sp-scr { position: relative; height: 100%; padding: 46px 16px 18px; border-radius: 36px; overflow: hidden; background: linear-gradient(180deg, #F2F6FF, #FFFFFF 46%); display: flex; flex-direction: column; }
+.sp-notch { position: absolute; top: 11px; left: 50%; width: 74px; height: 21px; margin-left: -37px; border-radius: 12px; background: #0B0C0F; }
+.sp-h { margin: 0 0 14px 2px; font-size: 1.08rem; font-weight: 800; color: #222222; }
+.sp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.sp-row { display: flex; align-items: center; gap: 11px; padding: 11px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(42,107,242,.08); }
+.sp-av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #E3E8F2; }
+.sp-ln { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.sp-ln i { display: block; height: 8px; border-radius: 4px; background: #E3E8F2; } .sp-ln i:first-child { width: 52%; background: #CBD3E2; } .sp-ln i:last-child { width: 84%; }
+.sp-row.is-key { box-shadow: 0 0 0 2px #2A6BF2, 0 12px 22px -12px rgba(42,107,242,.6); }
+.sp-row.is-key .sp-av { background: linear-gradient(160deg, #2A6BF2, #7FA8FF); } .sp-row.is-key .sp-ln i:first-child { background: #2A6BF2; }
+.sp-btn { margin-top: auto; display: grid; place-items: center; height: 44px; border-radius: 14px; background: #2A6BF2; color: #FFFFFF; font-size: .92rem; font-weight: 700; }
+@media (max-width: 860px) {
+  .sf { grid-template-columns: 1fr; gap: 1.5rem; }
+  .sf-art { position: static; min-height: 0; padding: 1rem 0 1.5rem; }
+  .sp { width: 200px; height: 405px; padding: 7px; border-radius: 36px; } .sp-scr { border-radius: 30px; padding: 40px 13px 14px; } .sp-row { padding: 9px; } .sp-av { width: 30px; height: 30px; } .sp-btn { height: 38px; }
+  .sp-notch { width: 60px; height: 17px; margin-left: -30px; top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .sp { animation: none; } }
