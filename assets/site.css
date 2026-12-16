@@ -3982,33 +3982,35 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sv-t { margin: 0; font-size: clamp(1.7rem, 3.6vw, 2.9rem); font-weight: 800; line-height: 1.32; letter-spacing: -.02em; color: var(--ink); word-break: keep-all; }
 .sv-d { margin: 0 0 .35rem; font-size: 1.02rem; line-height: 1.85; color: var(--body); word-break: keep-all; }
 .sv-art { position: relative; margin: 0; aspect-ratio: 2 / 1; border-radius: 40px; overflow: hidden; background: var(--place); }
-.sv-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 @media (max-width: 760px) {
   .sv-head { grid-template-columns: 1fr; gap: 1rem; align-items: start; }
   .sv-kick { margin-bottom: 1rem; font-size: .95rem; }
   .sv-art { aspect-ratio: 4 / 3; border-radius: 24px; }
 }
-/* 사진 카드: 왼쪽은 밝게 비워 큰 문구(위)와 아이콘·작은 제목·설명(아래)을 올리고, 인물은 오른쪽에 */
-.sv-art { background: #F2F3F7; color: #222222; }
-.sv-art img { transform: translateX(19%) scale(1.22); transform-origin: 50% 62%; }
-.sv-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #F2F3F7 0, #F2F3F7 30%, rgba(242,243,247,.82) 44%, rgba(242,243,247,0) 64%); }
-.sv-over { position: absolute; z-index: 2; inset: 0; padding: clamp(1.6rem, 4.6vw, 4.2rem); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+/* 안내 카드: 왼쪽에 큰 문구(위)와 아이콘·작은 제목·설명(아래), 오른쪽에 준비 중임을 알리는 그림 */
+.sv-art { aspect-ratio: 2.7 / 1; background: linear-gradient(135deg, #F4F6FB 0%, #E9EEF9 100%); color: #222222; }
+.sv-site { position: absolute; right: 3%; bottom: 0; height: 92%; width: auto; max-width: 52%; }
+.sv-lamp { animation: svLamp 2.4s ease-in-out infinite; } .sv-lamp + .sv-lamp { animation-delay: -1.2s; }
+@keyframes svLamp { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .sv-lamp { animation: none; } }
+.sv-over { position: absolute; z-index: 2; inset: 0; padding: clamp(1.6rem, 4vw, 3.4rem); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
 .sv-ot { margin: 0; font-size: clamp(1.25rem, 2.7vw, 2.15rem); font-weight: 700; line-height: 1.42; letter-spacing: -.02em; color: #222222; word-break: keep-all; }
-.sv-ob svg.sv-oi { display: block; width: 2.1rem; height: 2.1rem; color: #222222; margin-bottom: 1.1rem; }
+.sv-ob svg.sv-oi { display: block; width: 2rem; height: 2rem; color: #222222; margin-bottom: 1rem; }
 .sv-go { display: inline-flex; align-items: center; gap: .45rem; color: #222222; font-size: clamp(1.05rem, 1.7vw, 1.4rem); font-weight: 700; text-decoration: none; }
 .sv-go svg { width: 1.1em; height: 1.1em; color: #2A6BF2; transition: transform .25s ease; }
 .sv-go:hover svg, .sv-go:focus-visible svg { transform: translateX(4px); }
 .sv-go:focus-visible { outline: 2px solid #2A6BF2; outline-offset: 6px; border-radius: 6px; }
-.sv-od { margin: .8rem 0 0; max-width: 21rem; font-size: 1rem; line-height: 1.75; color: #4A4A4E; word-break: keep-all; }
-.sv-art .ai-mark { color: rgba(255,255,255,.95); }
+.sv-od { margin: .7rem 0 0; font-size: 1rem; line-height: 1.75; color: #4A4A4E; word-break: keep-all; white-space: nowrap; }
 @media (max-width: 760px) {
-  .sv-art { aspect-ratio: 3 / 4; }
-  .sv-art img { transform: none; object-position: 50% 100%; height: 58%; top: auto; bottom: 0; position: absolute; }
-  .sv-art::after { background: linear-gradient(180deg, #F2F3F7 0, #F2F3F7 47%, rgba(242,243,247,0) 64%); }
-  .sv-over { justify-content: flex-start; gap: 1.6rem; }
+  .sv-art { aspect-ratio: 4 / 5; }
+  .sv-site { right: 50%; transform: translateX(50%); height: 44%; max-width: 92%; }
+  .sv-over { justify-content: flex-start; gap: 1.4rem; }
   .sv-ob svg.sv-oi { width: 1.7rem; height: 1.7rem; margin-bottom: .8rem; }
-  .sv-od { font-size: .93rem; }
+  .sv-od { font-size: .93rem; white-space: normal; }
 }
+/* 상단 메뉴: 준비 중인 메뉴 옆 표시 */
+.mega-tag { display: inline-block; margin-left: .5rem; padding: .16rem .55rem; border-radius: 999px; background: var(--place); color: var(--accent, #2A6BF2); font-size: .72rem; font-weight: 700; line-height: 1.5; vertical-align: .12em; text-decoration: none; }
+.mega-col a:hover .mega-tag { text-decoration: none; }
 #counselors { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
 @media (prefers-reduced-motion: reduce) { .sv-go svg { transition: none; } }
 

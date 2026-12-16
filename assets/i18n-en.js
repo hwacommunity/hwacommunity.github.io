@@ -22,6 +22,7 @@ window.HWA_EN = {
 "배움터": "Learning",
 "상담실": "Counseling Room",
 "온라인 상담": "Online counseling",
+"준비중": "Coming soon",
 "상담사 3명": "3 counselors",
 "고민 주제로 찾아보기": "Search by topic",
 "불안": "Anxiety",

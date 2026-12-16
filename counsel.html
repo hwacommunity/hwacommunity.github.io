@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=65d18dbc">
+<link rel="stylesheet" href="assets/site.css?v=44f0aa5a">
 <script>
   // 화면 밝기: 저장한 선택이 없으면 기기 설정(밝게/어둡게)을 따라요. 깜빡임이 없도록 그리기 전에 정해요.
   (function () { var t = null; try { t = localStorage.getItem('hwa-theme'); } catch (e) {}
@@ -93,7 +93,41 @@
         <h3 class="sv-t" data-en="Meet a counselor online,&lt;br&gt;from where you feel at ease">익숙한 곳에서 편하게,<br>온라인으로 만나는 상담</h3>
         <p class="sv-d">집에서, 편한 시간에 상담사와 이야기해요. 밖으로 나서기 어려운 날에도, 처음이라 망설여지는 마음에도 천천히 맞춰 갈게요.</p>
       </div>
-      <figure class="sv-art"><img src="assets/cine/contact.webp?v=0" alt="" width="1920" height="1080" loading="lazy"><div class="sv-over">
+      <figure class="sv-art"><svg class="sv-site" viewBox="0 0 620 400" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="svCone" x1="0" x2="1"><stop offset="0" stop-color="#6E9BFF"/><stop offset=".45" stop-color="#2A6BF2"/><stop offset="1" stop-color="#1D4FC4"/></linearGradient>
+            <linearGradient id="svBand" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5DDEE"/></linearGradient>
+            <linearGradient id="svBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A6BF2"/><stop offset="1" stop-color="#173F9E"/></linearGradient>
+            <linearGradient id="svLeg" x1="0" x2="1"><stop offset="0" stop-color="#F4F6FB"/><stop offset=".5" stop-color="#C9D0DE"/><stop offset="1" stop-color="#9AA3B5"/></linearGradient>
+            <linearGradient id="svBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E9F4"/></linearGradient>
+            <radialGradient id="svSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1D3A7A" stop-opacity=".22"/><stop offset="1" stop-color="#1D3A7A" stop-opacity="0"/></radialGradient>
+            <radialGradient id="svLamp" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#CFE0FF"/><stop offset=".5" stop-color="#5C8FF7"/><stop offset="1" stop-color="#1D4FC4"/></radialGradient>
+            <clipPath id="svClipA"><rect x="150" y="108" width="330" height="62" rx="12"/></clipPath>
+            <clipPath id="svClipB"><rect x="150" y="204" width="330" height="46" rx="10"/></clipPath>
+            <g id="svConeG">
+              <ellipse cx="0" cy="4" rx="74" ry="13" fill="url(#svSh)"/>
+              <rect x="-52" y="-12" width="104" height="18" rx="7" fill="url(#svBase)"/>
+              <path d="M-36 -12 L-9 -132 Q0 -142 9 -132 L36 -12 Z" fill="url(#svCone)"/>
+              <path d="M-27.5 -50 L-19.6 -85 L19.6 -85 L27.5 -50 Z" fill="url(#svBand)"/>
+              <path d="M-15.5 -103 L-12.3 -117 L12.3 -117 L15.5 -103 Z" fill="url(#svBand)"/>
+            </g>
+          </defs>
+          <ellipse cx="318" cy="342" rx="250" ry="24" fill="url(#svSh)"/>
+          <g>
+            <rect x="176" y="92" width="16" height="250" rx="6" fill="url(#svLeg)"/>
+            <rect x="438" y="92" width="16" height="250" rx="6" fill="url(#svLeg)"/>
+            <rect x="160" y="334" width="48" height="12" rx="6" fill="#8D97AB"/>
+            <rect x="422" y="334" width="48" height="12" rx="6" fill="#8D97AB"/>
+            <rect x="150" y="108" width="330" height="62" rx="12" fill="url(#svBoard)"/>
+            <g clip-path="url(#svClipA)" fill="#2A6BF2"><path d="M150 170l40-62h44l-40 62zM238 170l40-62h44l-40 62zM326 170l40-62h44l-40 62zM414 170l40-62h44l-40 62z"/></g>
+            <rect x="150" y="204" width="330" height="46" rx="10" fill="url(#svBoard)"/>
+            <g clip-path="url(#svClipB)" fill="#2A6BF2"><path d="M168 250l30-46h36l-30 46zM248 250l30-46h36l-30 46zM328 250l30-46h36l-30 46zM408 250l30-46h36l-30 46z"/></g>
+            <circle class="sv-lamp" cx="184" cy="78" r="15" fill="url(#svLamp)"/>
+            <circle class="sv-lamp" cx="446" cy="78" r="15" fill="url(#svLamp)"/>
+          </g>
+          <use href="#svConeG" transform="translate(96 352) scale(.86)"/>
+          <use href="#svConeG" transform="translate(534 356)"/>
+        </svg><div class="sv-over">
           <p class="sv-ot" data-en="When you&#x27;re ready,&lt;br&gt;come meet a counselor">준비됐다면,<br>상담사를 만나러 가요</p>
           <div class="sv-ob">
             <svg class="sv-oi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -197,12 +231,12 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=b20c80a8"></script>
+<script src="assets/i18n-en.js?v=2dd6cb56"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=23ae5724"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=10f17ac2"></script>
+<script src="assets/site.js?v=0a40026c"></script>
 <script src="assets/gl-kit.js?v=6c01f328"></script>
 <script src="assets/gl-heart.js?v=1b58aff2"></script>
 </body>
