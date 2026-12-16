@@ -22,6 +22,7 @@ window.HWA_EN = {
 "배움터": "Learning",
 "상담실": "Counseling Room",
 "온라인 상담": "Online counseling",
+"상담사 찾으러 가기": "Find a counselor",
 "집에서, 편한 시간에 상담사와 이야기해요. 밖으로 나서기 어려운 날에도, 처음이라 망설여지는 마음에도 천천히 맞춰 갈게요.": "Talk with a counselor from home, at a time that suits you. Even on days when going out is hard, or when you hesitate because it is your first time, we will go at your pace.",
 "24시간 상담전화와 정신건강복지센터 연락처를 한곳에 모아 두었어요.": "24-hour helplines and mental health center contacts, all in one place.",
 "필요할 때, 맞는 곳으로.": "The right place, when you need it.",
