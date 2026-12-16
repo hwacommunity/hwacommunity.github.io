@@ -31,12 +31,16 @@
     artists: { label: '작가', page: 'store.html', sort: 'title', fields: [
       ['title', '활동명 (실명 대신 작가가 고른 이름)', 'text', 1], ['line', '한 줄 소개', 'text'], ['story', '작가 이야기 (작가가 함께 읽고 괜찮다고 한 내용만)', 'textarea'],
       ['image', '대표 그림 주소 (작품 그림을 써요 · 얼굴 사진은 피해요)', 'text'], ['order', '보이는 순서 (작을수록 앞)', 'number'],
+      ['spotlight', '스토어 첫 화면 "작가 스포트라이트"에 보이기 (여럿이면 순서가 가장 앞인 한 명)', 'check'],
       ['consent', '작가 본인(필요하면 보호자)에게 공개 동의를 받았어요', 'check'], ['hidden', '사이트에서 숨기기', 'check']] },
     products: { label: '작품 · 상품', page: 'store.html', sort: 'title', fields: [
       ['title', '작품 · 상품 이름', 'text', 1], ['artist', '작가', 'select', () => [['', '정하지 않음'], ...(cache.artists || []).map(a => [a.id, a.title])]],
       ['kind', '종류', 'select', ['엽서', '포스터', '스티커', '굿즈', '세트', '기타']], ['price', '가격 (원)', 'number', 1], ['share', '작가 몫 (판매 수익의 %, 작품 페이지에 보여요)', 'number'],
       ['stock', '재고 (비우면 따지지 않아요)', 'number'], ['story', '작품 이야기', 'textarea'], ['image', '사진 주소', 'text', 1], ['image2', '추가 사진 주소 (선택)', 'text'],
-      ['status', '판매 상태', 'select', [['ready', '준비 중 (보이지만 못 사요)'], ['on', '판매 중'], ['soldout', '품절'], ['off', '숨김']]], ['order', '보이는 순서 (작을수록 앞)', 'number']] },
+      ['status', '판매 상태', 'select', [['ready', '준비 중 (보이지만 못 사요)'], ['on', '판매 중'], ['soldout', '품절'], ['off', '숨김']]], ['order', '보이는 순서 (작을수록 앞)', 'number'],
+      ['isNew', '카드에 NEW 표시', 'check'], ['tags', '묶음 (쉼표로 나눠요 · 예: 선물하기 좋은, 엽서 세트 · 두 개 이상 모이면 첫 화면에 줄로 보여요)', 'text'],
+      ['banner', '스토어 첫 화면 신작 배너에 올리기', 'check'], ['bannerCopy', '배너 문구 (한두 문장 · 비우면 작품 이야기 첫 문장)', 'text'],
+      ['bannerImage', '배너용 넓은 그림 주소 (선택 · 비우면 사진)', 'text'], ['bannerFrom', '배너 시작일 (선택)', 'date'], ['bannerTo', '배너 마지막 날 (선택)', 'date']] },
     /* 상담실: 공개 동의를 받은 상담사만 사이트에 나와요 */
     counselors: { label: '상담사', page: 'counselors.html', sort: 'title', fields: [
       ['title', '이름 또는 활동명', 'text', 1], ['line', '한 줄 소개', 'text'], ['topics', '다루는 주제 (쉼표로 나눠요 · 예: 불안, 대인관계)', 'text'],

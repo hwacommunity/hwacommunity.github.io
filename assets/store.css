@@ -140,3 +140,60 @@
 .st-head .st-closed b { color: var(--accent); font-weight: 700; }
 /* 빈 상태·준비 중 안내: 카드 없이 글자만 */
 .st-empty { padding: clamp(2.4rem, 6vw, 4rem) 0; border-radius: 0; background: none; color: var(--mute); text-align: center; }
+
+/* ── 스토어 첫 화면: 신작 배너 · 그림 중심 카드 · 묶음 줄 · 작가 스포트라이트 ── */
+/* 카드: 모서리 표시와 두 번째 사진 */
+.st-thumb { position: relative; }
+.st-badge { position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 6px; background: #2A6BF2; color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .04em; line-height: 1.2; }
+.st-badge.is-out { background: rgba(20,20,22,.82); color: rgba(255,255,255,.75); }
+.st-thumb .st-alt { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+@media (hover: hover) { .st-card:hover .st-alt { opacity: 1; } }
+/* 전체 탭의 첫 작품은 두 칸 크기로 */
+@media (min-width: 761px) {
+  .st-grid.is-lead > li:first-child { grid-column: span 2; grid-row: span 2; }
+  .st-grid.is-lead > li:first-child .st-body h3 { font-size: 1.25rem; }
+}
+/* 신작 배너 */
+.sb { position: relative; }
+.sb-slide { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); height: clamp(300px, 32vw, 420px); border-radius: 24px; overflow: hidden; background: var(--soft); border: 1px solid var(--hair); text-decoration: none; color: var(--ink); }
+.sb-slide[hidden] { display: none; }
+.sb-img { position: relative; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.03); }
+.sb-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sb-txt { display: flex; flex-direction: column; justify-content: center; gap: .55rem; padding: clamp(1.6rem, 4vw, 3rem); }
+.sb-tag { font-style: normal; font-size: .82rem; font-weight: 800; color: #7FA8FF; letter-spacing: .02em; }
+.sb-t { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.25; letter-spacing: -.03em; }
+.sb-by { font-size: .92rem; color: var(--mute); }
+.sb-copy { font-size: 1rem; line-height: 1.6; color: var(--mute); margin-top: .3rem; }
+.sb-go { margin-top: .8rem; font-weight: 700; font-size: .95rem; }
+.sb-go span { color: #7FA8FF; }
+.sb-slide:hover .sb-go span { margin-left: 3px; }
+.sb-nav { position: absolute; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--mute); }
+.sb-n b { color: var(--ink); }
+.sb-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--hair); background: rgba(0,0,0,.35); color: var(--ink); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.sb-btn:hover { background: rgba(255,255,255,.08); }
+/* 가로 줄 */
+.st-row { list-style: none; margin: 0; padding: 0 0 .6rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, calc((100% - 3 * 1.2rem) / 4)); gap: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.st-row > li { scroll-snap-align: start; }
+/* 작가 스포트라이트 */
+.ss-in { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 3rem); align-items: center; margin-bottom: 1.6rem; }
+.ss-fig { display: block; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--soft); border: 1px solid var(--hair); }
+.ss-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ss-k { margin: 0; font-size: .82rem; font-weight: 800; color: #7FA8FF; }
+.ss-t { margin: .35rem 0 0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing: -.03em; color: var(--ink); }
+.ss-line { margin: .3rem 0 0; color: var(--mute); }
+.ss-story { margin: 1rem 0 0; color: var(--mute); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ss-more { display: inline-block; margin-top: 1rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.ss-more span { color: #7FA8FF; }
+@media (max-width: 760px) {
+  .sb-slide { grid-template-columns: 1fr; height: auto; }
+  .sb-img { aspect-ratio: 16 / 10; }
+  .sb-txt { padding: 1.3rem 1.3rem 4rem; }
+  .sb-nav { right: 14px; bottom: 14px; }
+  .st-row { grid-auto-columns: 44%; gap: .8rem; }
+  .ss-in { grid-template-columns: 1fr; }
+  .ss-fig { aspect-ratio: 16 / 10; }
+}
+@media (prefers-reduced-motion: reduce) { .st-thumb .st-alt { transition: none; } }
+/* site.css의 다른 페이지용 .st-card(상자 모양)가 스토어 카드에 섞이지 않게 해요: 그림이 카드 너비를 다 쓰게 */
+.st-grid .st-card, .st-row .st-card { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.st-price em { white-space: nowrap; }

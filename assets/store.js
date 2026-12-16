@@ -56,15 +56,65 @@
   const stateLabel = p => !S.open ? '오픈 준비 중' : p.status === 'soldout' || (typeof p.stock === 'number' && p.stock <= 0) ? '품절' : p.status === 'ready' ? '준비 중' : '';
   const shareLine = p => Number(p.share) > 0 ? `<p class="st-share">이 작품 판매 수익의 <b>${esc(p.share)}%</b>는 작가에게 돌아가요.</p>` : '';
 
+  /* 작품 카드: 그림이 주인공. 모서리에 NEW·품절 표시, 마우스를 올리면 두 번째 사진으로 바뀌어요 */
+  const soldout = p => p.status === 'soldout' || (typeof p.stock === 'number' && p.stock <= 0);
   function card(p, D) {
-    const a = D.artist(p.artist), img = safeImg(p.image), st = stateLabel(p);
+    const a = D.artist(p.artist), img = safeImg(p.image), img2 = safeImg(p.image2), st = stateLabel(p);
+    const badge = soldout(p) && S.open ? '<b class="st-badge is-out">품절</b>' : p.isNew ? '<b class="st-badge">NEW</b>' : '';
     return `<li><a class="st-card" href="store.html?item=${encodeURIComponent(p.id)}">
-      <span class="st-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="st-noimg">그림 준비 중</span>'}</span>
+      <span class="st-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">${img2 ? `<img class="st-alt" src="${esc(img2)}" alt="" loading="lazy">` : ''}` : '<span class="st-noimg">그림 준비 중</span>'}${badge}</span>
       <span class="st-body">
         <span class="st-kind">${esc(p.kind || '')}${a ? ` · ${esc(a.title)}` : ''}</span>
         <h3>${esc(p.title)}</h3>
         <span class="st-price">${won(p.price)}${st ? ` <em>${esc(st)}</em>` : ''}</span>
       </span></a></li>`;
+  }
+  /* 가로로 넘겨 보는 작품 줄 (묶음, 작가 작품, 이 작가의 다른 작품) */
+  const rowHTML = (list, D) => `<ul class="st-row">${list.map(p => card(p, D)).join('')}</ul>`;
+  const firstLine = t => (String(t || '').trim().match(/^[^\n]*?[.!?](?=\s|$)|^[^\n]*/) || [''])[0];
+
+  /* 신작 배너: 관리 페이지에서 '배너에 올리기'를 고르고 기간 안에 든 작품. 자동으로 넘어가지 않고 화살표로 넘겨요 */
+  const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+  const banners = D => { const t = today(); return D.products.filter(p => p.banner && (!p.bannerFrom || p.bannerFrom <= t) && (!p.bannerTo || t <= p.bannerTo)); };
+  function bannerHTML(D) {
+    const list = banners(D); if (!list.length) return '';
+    const slide = (p, i) => {
+      const a = D.artist(p.artist), img = safeImg(p.bannerImage) || safeImg(p.image), copy = p.bannerCopy || firstLine(p.story);
+      const tag = S.open && p.status === 'on' ? '새로 나왔어요' : '출시 예정';
+      return `<a class="sb-slide${i ? '' : ' on'}" href="store.html?item=${encodeURIComponent(p.id)}"${i ? ' hidden' : ''}>
+        <span class="sb-img">${img ? `<img src="${esc(img)}" alt="">` : '<span class="st-noimg">그림 준비 중</span>'}</span>
+        <span class="sb-txt"><em class="sb-tag">${tag}</em><b class="sb-t">${esc(p.title)}</b>${a ? `<span class="sb-by">${esc(a.title)} 작가</span>` : ''}
+          ${copy ? `<span class="sb-copy">${esc(copy)}</span>` : ''}<span class="sb-go">작품 보기 <span aria-hidden="true">→</span></span></span></a>`;
+    };
+    return `<section class="st-sec sb" id="st-banner" aria-label="신작" aria-roledescription="carousel">${list.map(slide).join('')}
+      ${list.length > 1 ? `<div class="sb-nav"><button type="button" class="sb-btn" data-d="-1" aria-label="이전 신작">‹</button><span class="sb-n"><b>1</b> / ${list.length}</span><button type="button" class="sb-btn" data-d="1" aria-label="다음 신작">›</button></div>` : ''}</section>`;
+  }
+  function bindBanner() {
+    const box = $('st-banner'); if (!box) return;
+    const ss = [...box.querySelectorAll('.sb-slide')]; let i = 0;
+    box.onclick = e => {
+      const b = e.target.closest('[data-d]'); if (!b) return;
+      ss[i].hidden = true; ss[i].classList.remove('on');
+      i = (i + Number(b.dataset.d) + ss.length) % ss.length;
+      ss[i].hidden = false; ss[i].classList.add('on'); box.querySelector('.sb-n b').textContent = i + 1;
+    };
+  }
+  /* 묶음 줄: 관리 페이지 '묶음'에 같은 이름을 단 작품이 두 개 이상이면 가로 줄로 보여요 */
+  function tagRowsHTML(D) {
+    const m = new Map();
+    D.products.forEach(p => String(p.tags || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => { if (!m.has(t)) m.set(t, []); m.get(t).push(p); }));
+    return [...m].filter(([, l]) => l.length > 1).map(([t, l]) => `<section class="st-sec" aria-label="${esc(t)}"><h2 class="st-h">${esc(t)}</h2>${rowHTML(l, D)}</section>`).join('');
+  }
+  /* 작가 스포트라이트: 관리 페이지에서 고른 작가 한 명의 이야기와 작품 */
+  function spotlightHTML(D) {
+    const a = D.artists.find(x => x.spotlight); if (!a) return '';
+    const works = D.products.filter(p => p.artist === a.id), img = safeImg(a.image), href = `store.html?artist=${encodeURIComponent(a.id)}`;
+    const story = String(a.story || '').split(/\n{2,}/)[0];
+    return `<section class="st-sec ss" aria-label="작가 스포트라이트"><div class="ss-in">
+        ${img ? `<a class="ss-fig" href="${href}"><img src="${esc(img)}" alt="${esc(a.title)} 작가의 그림" loading="lazy"></a>` : ''}
+        <div class="ss-txt"><p class="ss-k">작가 스포트라이트</p><h2 class="ss-t">${esc(a.title)}</h2>${a.line ? `<p class="ss-line">${esc(a.line)}</p>` : ''}
+          ${story ? `<p class="ss-story">${esc(story)}</p>` : ''}<a class="ss-more" href="${href}">작가 이야기 더 보기 <span aria-hidden="true">→</span></a></div></div>
+      ${works.length ? rowHTML(works, D) : ''}</section>`;
   }
 
   /* ── 스토어 첫 화면 · 작가 · 작품 ── */
@@ -112,13 +162,16 @@
     box.innerHTML = `<div class="mz-tabs st-tabs" id="st-tabs" role="tablist" aria-label="스토어 분류">${KINDS.filter(([k]) => k !== 'etc').map(tabHTML).join('')}</div>
       <div id="st-body" role="tabpanel"></div>`;
     const bar = $('st-tabs'), panel = $('st-body');
-    const gridHTML = list => list.length ? `<ul class="st-grid">${list.map(p => card(p, D)).join('')}</ul>`
+    const gridHTML = (list, lead) => list.length ? `<ul class="st-grid${lead && list.length > 2 ? ' is-lead' : ''}">${list.map(p => card(p, D)).join('')}</ul>`
       : `<p class="st-empty">${D.products.length ? '이 종류의 작품은 아직 없어요. 다른 탭도 둘러보세요.' : '준비 중이에요.'}</p>`;
     /* 탭바가 이미 무엇을 보는지 알려 주니 탭 아래 제목은 따로 두지 않아요 */
     const body = () => {
       if (!D) return;
       const name = (KINDS.find(t => t[0] === cur) || [])[1] || '작품';
-      panel.innerHTML = `<section class="st-sec" aria-label="${esc(cur === 'all' ? '작품' : name)}">${gridHTML(of(cur))}</section>`;
+      const grid = `<section class="st-sec" aria-label="${esc(cur === 'all' ? '작품' : name)}">${gridHTML(of(cur), cur === 'all')}</section>`;
+      /* 전체 탭: 신작 배너 → 작품(첫 작품은 크게) → 묶음 줄 → 작가 스포트라이트 */
+      panel.innerHTML = cur === 'all' ? bannerHTML(D) + grid + tagRowsHTML(D) + spotlightHTML(D) : grid;
+      bindBanner();
     };
     const go = (k, push) => {
       cur = k;
@@ -179,7 +232,8 @@
           ${a && a.story ? `<h3 class="st-sub">작가 이야기</h3><div class="st-story">${para(a.story)}</div>` : ''}
           <p class="st-policy"><a href="store-about.html#guide">배송 · 교환 · 환불 안내</a></p>
         </div>
-      </article>`;
+      </article>${(() => { const more = a ? D.products.filter(x => x.artist === a.id && x.id !== p.id) : [];
+        return more.length ? `<section class="st-sec"><h2 class="st-h">이 작가의 다른 작품</h2>${rowHTML(more, D)}</section>` : ''; })()}`;
     const add = $('st-add');
     if (ok) add.onclick = () => {
       const n = Math.max(1, Math.min(20, parseInt($('st-n').value, 10) || 1));
