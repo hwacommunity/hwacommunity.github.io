@@ -1150,7 +1150,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ['소식을 놓치지 않게', [['공지사항', 'notice.html'], ['일정안내', 'schedule.html'], ['매거진', 'magazine.html'], ['보도·영상', 'press.html']]],
     ],
     'community.html': [
-      ['온라인에서, 함께 배우며', [['커뮤니티', 'community.html'], ['배움터', 'webinar.html'], ['상담실', 'counsel.html', '준비중']]],
+      ['온라인에서, 함께 배우며', [['커뮤니티', 'community.html', 'NEW'], ['배움터', 'webinar.html', '준비중'], ['상담실', 'counsel.html', '준비중']]],
     ],
     'store.html': [
       ['청년 작가의 작품을 만나고', [['작품 둘러보기', 'store.html'], ['배송·교환·환불 안내', 'store-policy.html']]],
@@ -1162,6 +1162,14 @@ document.addEventListener('DOMContentLoaded', function () {
       ['궁금한 점을 물어보고', [['자주 묻는 질문', 'faq.html'], ['도움이 필요할 때', 'help.html'], ['커뮤니티 가입하기', 'start.html']]],
     ],
   };
+  // 표시(NEW·준비중): 글자색과 가는 테두리만. 모바일 메뉴의 같은 항목에도 똑같이 달아요.
+  const megaTag = tag => `<span class="mega-tag ${tag === 'NEW' ? 'is-new' : 'is-soon'}">${tag}</span>`;
+  const TAGS = {};
+  Object.values(SUBS).forEach(cols => cols.forEach(([, items]) => items.forEach(([, h, tag]) => { if (tag) TAGS[h] = tag; })));
+  links.querySelectorAll('.nav-sub a').forEach(a => {
+    const tag = TAGS[a.getAttribute('href')];
+    if (tag && !a.querySelector('.mega-tag')) a.insertAdjacentHTML('beforeend', megaTag(tag));
+  });
   const mega = document.createElement('div');
   mega.className = 'mega'; mega.id = 'mega';
   mega.innerHTML = '<div class="mega-grid"></div>';
@@ -1180,7 +1188,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const render = key => {
     grid.innerHTML = SUBS[key].map(([cap, items], i) =>
       `<div class="mega-col" style="--i:${i}"><ul>` +
-      items.map(([t, h, tag]) => `<li><a href="${h}">${t}${tag ? `<span class="mega-tag">${tag}</span>` : ''}</a></li>`).join('') + '</ul></div>').join('');
+      items.map(([t, h, tag]) => `<li><a href="${h}">${t}${tag ? megaTag(tag) : ''}</a></li>`).join('') + '</ul></div>').join('');
   };
   const hide = () => {
     clearTimeout(timer); shown = null;
