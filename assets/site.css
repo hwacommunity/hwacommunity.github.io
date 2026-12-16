@@ -4238,3 +4238,45 @@ p, dd, li, figcaption { text-wrap: pretty; }
 .sn-m { display: inline-block; white-space: nowrap; }
 /* 준비 중 카드 제목: 정해 둔 자리(<br>)에서만 줄이 바뀌게 고정해요 */
 .sv-ot { white-space: nowrap; text-wrap: wrap; }
+/* 상담사 카드: 세로로 긴 카드 — 위에는 사진 자리, 아래에는 이름·소개·주제 */
+.cn-card { padding: 0; overflow: hidden; border-radius: 28px; }
+.cn-card .cn-ph { width: 100%; height: auto; aspect-ratio: 1 / 1; margin: 0; border-radius: 0; background: #242427; }
+.cn-card .cn-ph.is-ini { font-size: clamp(2.6rem, 5vw, 3.6rem); background: radial-gradient(circle at 50% 38%, rgba(42,107,242,.26), rgba(42,107,242,0) 62%), #202023; }
+.cn-card .cn-name { margin-top: 1.3rem; padding: 0 1.4rem; }
+.cn-card .cn-line { padding: 0 1.4rem; }
+.cn-card .cn-tags { padding: 1.1rem 1.4rem 0; }
+.cn-card > :last-child { padding-bottom: 1.5rem; }
+.cn-card.is-ph { background: #1D1D1F; box-shadow: 0 0 0 1px var(--hair) inset; }
+.cn-card.is-ph .cn-ph { background: radial-gradient(circle at 50% 42%, rgba(127,168,255,.13), rgba(127,168,255,0) 60%), #1D1D1F; color: #55555A; }
+.cn-card.is-ph .cn-ph svg { width: 38%; height: 38%; opacity: 1; stroke-width: 1.1; }
+@media (max-width: 860px) {
+  .cn-card { flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding: 0; border-radius: 22px; }
+  .cn-card .cn-ph { width: 100%; height: auto; }
+  .cn-card .cn-name { flex: none; margin-top: 1rem; padding: 0 1.1rem; font-size: 1.1rem; }
+  .cn-card .cn-line { padding: 0 1.1rem; font-size: .92rem; } .cn-card .cn-tags { padding: .8rem 1.1rem 0; }
+  .cn-card > :last-child { padding-bottom: 1.2rem; }
+  /* 상담실 미리보기는 옆으로 넘겨 보고, 목록 페이지는 두 칸으로 */
+  .cn-grid { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: calc(var(--page-pad, 20px) * -1); padding-right: var(--page-pad, 20px); }
+  .cn-grid::-webkit-scrollbar { display: none; }
+  .cn-grid > li { flex: 0 0 62%; max-width: 250px; scroll-snap-align: start; }
+  .cn-grid.cn-all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; margin-right: 0; padding-right: 0; }
+  .cn-grid.cn-all > li { max-width: none; }
+}
+/* 상담사 카드는 틈 없이 붙여서 한 덩어리로: 바깥 모서리만 둥글고, 카드 사이는 가는 선으로 나눠요 */
+.cn-grid { gap: 0; border-radius: 28px; overflow: hidden; }
+.cn-grid > li { box-shadow: 1px 0 0 var(--hair), 0 1px 0 var(--hair); }
+.cn-grid .cn-card, .cn-grid .cn-card.is-ph { border-radius: 0; box-shadow: none; }
+a.cn-card:hover, a.cn-card:focus-visible { transform: none; }
+a.cn-card:focus-visible { outline-offset: -3px; }
+.cn-grid:has(.is-ph) { box-shadow: 0 0 0 1px var(--hair) inset; }
+@media (max-width: 860px) {
+  .cn-grid { gap: 0; border-radius: 22px; overflow-x: auto; margin-right: 0; padding-right: 0; }
+  .cn-grid.cn-all { overflow: hidden; }
+  .cn-grid .cn-card { border-radius: 0; }
+}
+@media (max-width: 860px) {
+  .cn-card .cn-ph { flex: none; aspect-ratio: 1 / 1; font-size: 2.4rem; }
+  .cn-card .cn-name { flex: none; }
+  .cn-card .cn-line, .cn-card .cn-tags { flex: none; flex-basis: auto; }
+  .cn-card .cn-tags { margin-top: auto; align-items: flex-start; }
+}
