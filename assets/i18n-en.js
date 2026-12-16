@@ -22,6 +22,7 @@ window.HWA_EN = {
 "배움터": "Learning",
 "상담실": "Counseling Room",
 "온라인 상담": "Online counseling",
+"상담사 소개를 살펴보고, 마음이 가는 분을 골라 보세요.": "Look through the counselors' introductions and choose the one you feel drawn to.",
 "마음 정리": "Sorting out your mind",
 "말로 꺼내 놓으면 뒤엉킨 생각과 감정이 조금씩 정리돼요. 혼자서는 보이지 않던 것이 보이기도 해요.": "Putting things into words helps tangled thoughts and feelings settle, little by little. Sometimes you notice what you couldn't see alone.",
 "한 걸음씩": "One step at a time",
