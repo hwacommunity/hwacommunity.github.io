@@ -4098,12 +4098,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
   .sg-art { aspect-ratio: 4 / 3; border-radius: 28px; padding: 9% 14%; }
 }
 
-/* 상담실 02: 세 카드 높이를 가장 긴 카드에 맞추고, 짧은 카드는 요소를 조금 키워 빈 곳이 남지 않게 해요 */
-@media (min-width: 861px) {
-  .sg-art { place-items: stretch center; }
-  .sg-card { justify-content: space-between; }
-  .sg-todo { gap: 13px; } .sg-todo svg { width: 22px; height: 22px; }
-  .sg-bar { height: 8px; border-radius: 4px; }
-  .sg-feel span { padding-top: 9px; padding-bottom: 9px; }
-  .sg-week { padding-top: 16px; gap: 4px; } .sg-week span { gap: 8px; } .sg-week i { width: 18px; height: 18px; }
-}
+/* 상담실 02: 세 카드 높이를 가장 긴 카드에 맞춰요 */
+@media (min-width: 861px) { .sg-art { place-items: stretch center; } .sg-card { justify-content: space-between; } }
+.sg-feel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.sg-bar i { width: 75%; }
