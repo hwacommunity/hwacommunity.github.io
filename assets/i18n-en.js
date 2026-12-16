@@ -1075,6 +1075,7 @@ window.HWA_EN = {
 "교환 · 반품": "Exchanges and returns",
 "환불된 주문은 나누는 수익에서 빠져요.": "Refunded orders are not included in the shared revenue.",
 "← 스토어": "← Store",
+"청년 작가의 그림, 그리고 그 뒤의 이야기.": "Young artists' work, and the stories behind it.",
 "← 작가들 소개": "← Meet the artists",
 "작가들 소개": "Meet the artists",
 "방 안에서 오래 그려 온 그림이 엽서가 되고, 굿즈가 되어 누군가에게 닿아요. 화커뮤니티 스토어는 청년 작가의 작품과 이야기를 소개하고, 판매 수익을 작가와 나누는 곳이에요.": "Drawings made alone in a room for years become postcards and goods that reach someone. The Hwa Community store introduces the works and stories of young artists and shares the proceeds with them.",

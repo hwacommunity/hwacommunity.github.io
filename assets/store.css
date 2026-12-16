@@ -134,3 +134,7 @@
 /* 스토어 소개 안의 이용 안내: 상단메뉴에 가리지 않게 띄워 멈춰요 */
 .st-doc [id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
 .st-doc h3 { font-size: 1rem; font-weight: 700; margin: 1.6rem 0 .5rem; color: var(--ink); }
+
+/* 스토어 상단: 서비스 상단처럼 가운데. 준비 중 안내도 가운데에 조용히 */
+.st-head .st-closed { margin: 1.1rem auto 0; padding: 0; border-left: 0; max-width: 34rem; color: var(--mute); font-size: .95rem; }
+.st-head .st-closed b { color: var(--accent); font-weight: 700; }
