@@ -22,6 +22,7 @@ window.HWA_EN = {
 "배움터": "Learning",
 "상담실": "Counseling Room",
 "온라인 상담": "Online counseling",
+"준비 중이에요.": "Coming soon.",
 "글": "Posts",
 "밖에 나서기 어려운 날에도 닿을 수 있게.": "Within reach, even on days it's hard to go out.",
 "밖으로 나서는 일부터가 어려운 날이 있어요. 그래서 화커뮤니티는 글과 목소리로 만나는 온라인 상담을 준비하고 있어요.": "Some days, just going outside is the hard part. That's why Hwa Community is preparing online counseling by text and by voice.",

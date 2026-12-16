@@ -110,10 +110,11 @@
     if (cur === 'artists') { location.replace('store.html?view=artists'); return; }   // 예전 주소(#artists)
     if (!tabs.some(t => t[0] === cur)) cur = 'all';
     const gridHTML = list => list.length ? `<ul class="st-grid">${list.map(p => card(p, D)).join('')}</ul>`
-      : `<p class="st-empty">${D.products.length ? '이 종류의 작품은 아직 없어요. 다른 탭도 둘러보세요.' : '첫 작품을 준비하고 있어요. 나오면 공지사항으로 알려 드릴게요.'}</p>`;
+      : `<p class="st-empty">${D.products.length ? '이 종류의 작품은 아직 없어요. 다른 탭도 둘러보세요.' : '준비 중이에요.'}</p>`;
+    /* 탭바가 이미 무엇을 보는지 알려 주니 탭 아래 제목은 따로 두지 않아요 */
     const body = () => {
-      if (cur !== 'all') return `<section class="st-sec"><h2 class="st-h">${esc(tabs.find(t => t[0] === cur)[1])}</h2>${gridHTML(of(cur))}</section>`;
-      return `<section class="st-sec"><h2 class="st-h">작품</h2>${gridHTML(D.products)}</section>`;
+      if (cur !== 'all') return `<section class="st-sec" aria-label="${esc(tabs.find(t => t[0] === cur)[1])}">${gridHTML(of(cur))}</section>`;
+      return `<section class="st-sec" aria-label="작품">${gridHTML(D.products)}</section>`;
     };
     box.innerHTML = `<div class="mz-tabs st-tabs" id="st-tabs" role="tablist" aria-label="스토어 분류">${tabs.map(([k, t]) =>
       `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" data-k="${k}" aria-selected="${k === cur}">${esc(t)}<span>${count(k) || ''}</span></button>`).join('')}</div>
