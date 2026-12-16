@@ -4236,3 +4236,5 @@ p, dd, li, figcaption { text-wrap: pretty; }
 /* 문장 단위 줄바꿈(site.js): .sn-b 는 새 줄에서 시작하는 문장, .sn-m 은 너비를 재는 동안만 붙어요 */
 .sn-b { display: inline-block; max-width: 100%; vertical-align: top; }
 .sn-m { display: inline-block; white-space: nowrap; }
+/* 준비 중 카드 제목: 정해 둔 자리(<br>)에서만 줄이 바뀌게 고정해요 */
+.sv-ot { white-space: nowrap; text-wrap: wrap; }
