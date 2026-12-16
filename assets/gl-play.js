@@ -1,21 +1,23 @@
 /* 웨비나 & 스터디 제목 위에 3D 재생 아이콘을 놓아요.
-   둥근 재생 삼각형이 불러오는 중 모션처럼 옆으로 꼬였다가 다시 반듯하게 펴져요.
+   둥근 재생 삼각형이 뾰족한 쪽부터 꼬이기 시작해 한 바퀴를 다 돌고, 처음 모양으로 돌아와요.
    WebGL을 못 쓰면 아이콘 없이 제목만 보이고, '동작 줄이기'면 멈춘 한 장만 그려요. */
 (function () {
   var label = document.querySelector('.ws .section-header .section-title');
   if (!label || !window.hwaGL) return;
   var FRAG = `
 uniform vec3 uBlue, uSilver, uWhite;
-float gA, gRy, gFlow;
+float gA, gU, gRy, gFlow;
 const float PI=3.14159265;
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-// 가로축을 따라 오른쪽으로 갈수록 더 돌려서(왼쪽 0도 → 오른쪽 180도) 삼각형을 꼬아요
+// 가로축을 중심으로 한 바퀴 돌아요. 오른쪽(뾰족한 쪽)이 먼저 돌고 왼쪽이 뒤따라와서, 도는 동안 꼬여 보여요
 vec3 toShape(vec3 p){
   p.xz*=rot(gRy);
   p.x/=1.0+0.12*gA; p.y/=1.0-0.08*gA;
   float s=smoothstep(-0.70,0.86,p.x);
-  p.yz*=rot(-gA*PI*s);
+  float u=clamp(gU*1.3-0.3*(1.0-s),0.0,1.0);
+  u=u*u*u*(u*(u*6.0-15.0)+10.0);
+  p.yz*=rot(-2.0*PI*u);
   return p;
 }
 // 오른쪽을 가리키는 정삼각형(모서리는 둥글게)
@@ -67,11 +69,11 @@ vec4 shade(vec2 uv){
   return vec4(c,1.0);
 }
 void main(){
-  float ph=fract(uTime/3.0);
-  // 반듯한 삼각형으로 머묾 → 꼬임 → 잠깐 머묾 → 다시 펴짐
-  gA=smoothstep(0.10,0.42,ph)-smoothstep(0.58,0.90,ph);
-  gA=gA*gA*(3.0-2.0*gA);
-  gRy=0.32*sin(2.0*PI*smoothstep(0.10,0.90,ph));          // 꼬이는 동안 좌우로 살짝 돌려 입체가 보이게
+  float ph=fract(uTime/3.2);
+  // 반듯한 삼각형으로 머묾 → 꼬이며 한 바퀴 → 처음 모양으로 돌아와 머묾
+  gU=clamp((ph-0.12)/0.74,0.0,1.0);
+  gA=sin(PI*gU);
+  gRy=0.28*sin(2.0*PI*gU);          // 꼬이는 동안 좌우로 살짝 돌려 입체가 보이게
   gFlow=2.0*PI*smoothstep(0.05,0.95,ph);
   vec4 acc=vec4(0.0);
   for(int i=0;i<2;i++) for(int j=0;j<2;j++){
