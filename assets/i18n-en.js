@@ -350,7 +350,7 @@ window.HWA_EN = {
 "문의하실 내용을 편하게 적어주세요.": "Tell us what you'd like to ask.",
 "문의 보내기": "Send",
 "상담실 — 화커뮤니티": "Counseling Room — Hwa Community",
-"화커뮤니티 상담실: 외부 전문 상담 기관 안내와 연결.": "Hwa Community counseling support: information on and connections to outside professional counseling services.",
+"화커뮤니티 상담실: 온라인으로 만나는 상담, 준비 중이에요.": "Hwa Community counseling: online counseling, coming soon.",
 "외부 상담 기관": "Outside counseling services",
 "정신건강복지센터": "Mental Health Welfare Center",
 "지역 정신건강복지센터": "Local Mental Health Welfare Centers",
