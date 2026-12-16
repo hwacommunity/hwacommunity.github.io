@@ -1382,7 +1382,7 @@ document.addEventListener('click', e => {
       <span class="hk-btn">${T('주문하기', 'Order')}</span></div>`,
     // 팻말: 문에 걸린 '곧 열어요' 팻말이 천천히 흔들려요
     // 팻말: CLOSED(회색)에서 OPEN(파랑)으로 못을 축 삼아 뒤집혀요
-    sign: () => `<div class="hc-sign"><span class="hgs-door"><i></i></span><div class="hgs-swing"><div class="hgs-spin">
+    sign: () => `<div class="hc-sign"><span class="hgs-door"><i></i></span><div class="hgs-swing"><span class="hgs-shadow"></span><div class="hgs-spin">
       <svg class="hgs-cord" viewBox="0 0 260 110" aria-hidden="true"><path d="M59 104 L130 16 L201 104" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <div class="hgs-board"><p class="hgs-face hgs-open"><b>OPEN</b><span>${T('곧 열어요', 'Opening soon')}</span></p><p class="hgs-face hgs-closed"><b>CLOSED</b><span>${T('준비 중이에요', 'Getting ready')}</span></p></div>
     </div></div><i class="hgs-nail"></i></div>`,
