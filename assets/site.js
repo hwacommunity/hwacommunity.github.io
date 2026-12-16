@@ -1375,6 +1375,14 @@ document.addEventListener('click', e => {
   }
   const S = {
     heart: () => list([T('생명의전화 1588-9191', 'Lifeline 1588-9191'), T('정신건강위기상담 1577-0199', 'Mental health crisis 1577-0199'), T('자살예방상담 109', 'Suicide prevention 109'), T('청소년상담 1388', 'Youth counseling 1388'), T('여성긴급전화 1366', "Women's hotline 1366")], 2),
+    // 장바구니: 작품은 담겨 있지만 '주문하기'는 잠겨 있어요 (오픈 전)
+    cart: () => `<div class="hc-shop"><p class="hk-hd"><b>${T('장바구니', 'Cart')}</b><span>1</span></p>
+      <div class="hk-item"><span class="hk-thumb"></span><span class="hk-info"><i></i><i></i></span></div>
+      <p class="hk-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>${T('오픈하면 주문할 수 있어요', 'Orders open soon')}</p>
+      <span class="hk-btn">${T('주문하기', 'Order')}</span></div>`,
+    // 팻말: 문에 걸린 '곧 열어요' 팻말이 천천히 흔들려요
+    sign: () => `<div class="hc-sign"><svg class="hgs-str" viewBox="0 0 200 70" aria-hidden="true"><path d="M30 68 L100 8 L170 68" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="8" r="6" fill="currentColor"/></svg>
+      <div class="hgs-board"><b>${T('곧 열어요', 'Opening soon')}</b><span>${T('작품 구경은 지금도 돼요', 'Browse the works anytime')}</span></div></div>`,
     store: () => list([T('엽서', 'Postcards'), T('포스터', 'Posters'), T('스티커', 'Stickers'), T('굿즈', 'Goods'), T('세트', 'Sets')], 2),
     books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2),
     // 달력: 흐린 날짜들 사이에 새 일정 하루만 파랑
