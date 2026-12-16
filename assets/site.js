@@ -1378,9 +1378,11 @@ document.addEventListener('click', e => {
     // 시간표: 시간대별 일정 카드들 사이에 웨비나 하나만 파랑
     agenda: () => {
       const c = (t, w, k, h) => `<div class="ha-c${k ? ' ' + k : ''}"${h ? ` style="height:${h}px"` : ''}><b>${t}</b><i>${w}</i></div>`;
-      const A = [c(T('스터디 모임', 'Study group'), T('오전 10:00 – 12:00', '10:00 – 12:00 AM')), c(T('웨비나', 'Webinar'), T('오후 7:30 – 9:00 · 온라인', '7:30 – 9:00 PM · Online'), 'is-key'), c(T('온라인 챌린지', 'Online challenge'), T('오후 9:00 – 9:30', '9:00 – 9:30 PM'), 'is-tint'), c(T('스터디 모임', 'Study group'), T('오후 10:00 – 11:00', '10:00 – 11:00 PM'))];
-      const B = [c(T('오프라인 소모임', 'Offline meetup'), T('오후 2:00 – 4:00', '2:00 – 4:00 PM'), 'is-tint', 92), c(T('스터디 모임', 'Study group'), T('오후 4:30 – 6:00', '4:30 – 6:00 PM')), c(T('편안한 소통', 'Casual chat'), T('오후 8:00 – 9:00', '8:00 – 9:00 PM'))];
-      return `<div class="hc-agenda"><div class="ha-col">${A.join('')}</div><div class="ha-col">${B.join('')}</div></div>`;
+      const st = T('스터디 모임', 'Study group');
+      const A = [c(st, T('오전 10:00 – 12:00', '10:00 – 12:00 AM')), c(T('온라인 챌린지', 'Online challenge'), T('오후 9:00 – 9:30', '9:00 – 9:30 PM'), 'is-tint'), c(st, T('오후 1:00 – 2:30', '1:00 – 2:30 PM')), c(T('편안한 소통', 'Casual chat'), T('오후 8:00 – 9:00', '8:00 – 9:00 PM'))].join('');
+      const B = [c(T('오프라인 소모임', 'Offline meetup'), T('오후 2:00 – 4:00', '2:00 – 4:00 PM'), 'is-tint', 92), c(st, T('오후 4:30 – 6:00', '4:30 – 6:00 PM')), c(T('편안한 소통', 'Casual chat'), T('오후 10:00 – 11:00', '10:00 – 11:00 PM')), c(T('온라인 챌린지', 'Online challenge'), T('오전 7:00 – 7:30', '7:00 – 7:30 AM'))].join('');
+      // 두 줄이 서로 반대로 천천히 흐르고(같은 묶음을 두 번 이어 끊김 없이), 파란 웨비나 카드만 제자리에 떠 있어요
+      return `<div class="hc-agenda"><div class="ha-tilt"><div class="ha-col"><div class="ha-run">${A}${A}</div></div><div class="ha-col"><div class="ha-run">${B}${B}</div></div>${c(T('웨비나', 'Webinar'), T('오후 7:30 – 9:00 · 온라인', '7:30 – 9:00 PM · Online'), 'is-key')}</div></div>`;
     },
     // 말풍선: 흐린 질문들 사이에 내 질문 하나가 또렷해요
     question: () => {
