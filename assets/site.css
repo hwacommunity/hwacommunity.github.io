@@ -3954,8 +3954,13 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .pg-ws .ws .section-header .section-sub { margin-left: auto; margin-right: auto; }
 
 /* ── 콜아웃 그림: 시간표 (비스듬히 놓인 일정 카드 두 줄이 서로 반대로 흐르고, 웨비나 하나만 파랗게 떠 있어요) ── */
-.hw-call-art > .hc-agenda { position: absolute; left: 56%; top: 50%; width: 440px; height: 330px; transform: translate(-50%, -50%);
-  -webkit-mask: linear-gradient(180deg, transparent 8%, #000 34%, #000 62%, transparent 90%); mask: linear-gradient(180deg, transparent 8%, #000 34%, #000 62%, transparent 90%); }
+.hw-call-art > .hc-agenda { position: absolute; left: 56%; top: 50%; width: 440px; height: 330px; transform: translate(-50%, -50%); overflow: hidden; }
+/* 위아래 흐려지는 부분: 움직이는 카드에 가림막(mask)을 씌우면 매 순간 다시 그려서 버벅여요.
+   대신 바탕색(#222) 그라데이션 덮개를 위에 얹어 같은 모습을 가볍게 만들어요. */
+.hc-agenda .ha-fade { position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, #222222 8%, rgba(34,34,34,0) 34%, rgba(34,34,34,0) 62%, #222222 90%); }
+/* 화면 밖에 있을 땐 콜아웃 그림의 움직임을 멈춰요 */
+.hw-call-art.is-paused, .hw-call-art.is-paused * { animation-play-state: paused !important; }
 .hc-agenda .ha-tilt { position: absolute; inset: 0; display: flex; justify-content: center; gap: 12px; transform: perspective(900px) rotateX(24deg) rotateZ(-11deg); transform-origin: 50% 50%; }
 .hc-agenda .ha-col { width: 186px; height: 100%; }
 .hc-agenda .ha-run { display: flex; flex-direction: column; will-change: transform; animation: haUp 30s linear infinite; }
@@ -3967,7 +3972,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hc-agenda .ha-c i { font-style: normal; font-size: .72rem; color: rgba(255,255,255,.34); white-space: nowrap; }
 .hc-agenda .ha-c.is-tint { background: rgba(127,168,255,.13); }
 .hc-agenda .ha-c.is-tint b { color: rgba(169,196,255,.9); } .hc-agenda .ha-c.is-tint i { color: rgba(169,196,255,.5); }
-.hc-agenda .ha-c.is-key { position: absolute; z-index: 2; left: 4px; top: 41%; width: 200px; margin: 0; background: linear-gradient(160deg, #2A6BF2, #5C8FF7); box-shadow: 0 16px 30px -10px rgba(20,60,160,.8); animation: haFloat 4.5s ease-in-out infinite alternate; }
+.hc-agenda .ha-c.is-key { position: absolute; z-index: 2; left: 4px; top: 41%; width: 200px; margin: 0; background: linear-gradient(160deg, #2A6BF2, #5C8FF7); box-shadow: 0 10px 20px -10px rgba(20,60,160,.7); animation: haFloat 4.5s ease-in-out infinite alternate; }
 @keyframes haFloat { from { transform: translate3d(0, -4px, 0); } to { transform: translate3d(0, 5px, 0); } }
 .hc-agenda .ha-c.is-key b { color: #FFFFFF; font-size: .9rem; } .hc-agenda .ha-c.is-key i { color: rgba(255,255,255,.82); }
 @media (max-width: 860px) { .hw-call-art > .hc-agenda { left: 52%; top: 58%; transform: translate(-50%, -50%) scale(.72); } }
