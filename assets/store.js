@@ -69,14 +69,15 @@
 
   /* ── 스토어 첫 화면 · 작가 · 작품 ── */
   async function storePage(box) {
+    const item = qs('item'), artist = qs('artist');
+    /* 목록 첫 화면은 탭바를 데이터 기다리지 않고 바로 띄우고, 탭 아래 칸만 불러오는 동안 자리 표시를 보여요 */
+    if (!item && !artist && qs('view') !== 'artists') return listView(box);
     window.hwaSkel && window.hwaSkel(box, 1, 'sk-card');
     let D;
     try { D = await load(); } catch (e) { console.error(e); box.innerHTML = '<p class="st-empty">작품을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; return; }
-    const item = qs('item'), artist = qs('artist');
     if (item) return itemView(box, D, D.product(item));
     if (artist) return artistView(box, D, D.artist(artist));
-    if (qs('view') === 'artists') return artistsView(box, D);
-    listView(box, D);
+    artistsView(box, D);
   }
 
   /* 작가 목록 (상단메뉴 스토어 > 작가 = store.html?view=artists) */
@@ -96,34 +97,33 @@
   /* 목록: 매거진처럼 위쪽 탭바로 종류를 골라 봐요. 주소 끝 #postcard 같은 표시로 고른 탭을 기억해요.
      종류 이름은 관리자 페이지 '작품 · 상품'의 종류 목록과 같아요. 작가는 따로(?view=artists) 봐요. */
   const KINDS = [['all', '전체'], ['postcard', '엽서'], ['poster', '포스터'], ['sticker', '스티커'], ['goods', '굿즈'], ['set', '세트'], ['etc', '기타']];
-  function listView(box, D) {
+  async function listView(box) {
+    if (location.hash === '#artists') { location.replace('store.html?view=artists'); return; }   // 예전 주소(#artists)
     const known = new Set(KINDS.map(k => k[1]));
+    let D = null, cur = location.hash.slice(1);
     const of = key => {
       if (key === 'all') return D.products;
       const name = (KINDS.find(k => k[0] === key) || [])[1];
       return key === 'etc' ? D.products.filter(p => p.kind === '기타' || !known.has(p.kind)) : D.products.filter(p => p.kind === name);
     };
-    /* '기타'는 해당 작품이 있을 때만 보여요 */
-    const tabs = KINDS.filter(([k]) => k !== 'etc' || of('etc').length);
-    const count = k => of(k).length;
-    let cur = location.hash.slice(1);
-    if (cur === 'artists') { location.replace('store.html?view=artists'); return; }   // 예전 주소(#artists)
-    if (!tabs.some(t => t[0] === cur)) cur = 'all';
+    const tabHTML = ([k, t]) => `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" data-k="${k}" aria-selected="${k === cur}">${esc(t)}<span></span></button>`;
+    /* '기타'는 해당 작품이 있을 때만 보여요. 데이터가 오기 전에는 빼 두고, 있으면 그때 붙여요 */
+    if (cur !== 'etc' && !KINDS.some(t => t[0] === cur)) cur = 'all';
+    box.innerHTML = `<div class="mz-tabs st-tabs" id="st-tabs" role="tablist" aria-label="스토어 분류">${KINDS.filter(([k]) => k !== 'etc').map(tabHTML).join('')}</div>
+      <div id="st-body" role="tabpanel"></div>`;
+    const bar = $('st-tabs'), panel = $('st-body');
     const gridHTML = list => list.length ? `<ul class="st-grid">${list.map(p => card(p, D)).join('')}</ul>`
       : `<p class="st-empty">${D.products.length ? '이 종류의 작품은 아직 없어요. 다른 탭도 둘러보세요.' : '준비 중이에요.'}</p>`;
     /* 탭바가 이미 무엇을 보는지 알려 주니 탭 아래 제목은 따로 두지 않아요 */
     const body = () => {
-      if (cur !== 'all') return `<section class="st-sec" aria-label="${esc(tabs.find(t => t[0] === cur)[1])}">${gridHTML(of(cur))}</section>`;
-      return `<section class="st-sec" aria-label="작품">${gridHTML(D.products)}</section>`;
+      if (!D) return;
+      const name = (KINDS.find(t => t[0] === cur) || [])[1] || '작품';
+      panel.innerHTML = `<section class="st-sec" aria-label="${esc(cur === 'all' ? '작품' : name)}">${gridHTML(of(cur))}</section>`;
     };
-    box.innerHTML = `<div class="mz-tabs st-tabs" id="st-tabs" role="tablist" aria-label="스토어 분류">${tabs.map(([k, t]) =>
-      `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" data-k="${k}" aria-selected="${k === cur}">${esc(t)}<span>${count(k) || ''}</span></button>`).join('')}</div>
-      <div id="st-body" role="tabpanel">${body()}</div>`;
-    const bar = $('st-tabs');
     const go = (k, push) => {
       cur = k;
       bar.querySelectorAll('[data-k]').forEach(x => { const on = x.dataset.k === k; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); if (on) x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-      $('st-body').innerHTML = body();
+      body();
       if (push) history.replaceState(null, '', k === 'all' ? location.pathname + location.search : '#' + k);
     };
     bar.onclick = e => { const b = e.target.closest('[data-k]'); if (b && b.dataset.k !== cur) go(b.dataset.k, true); };
@@ -132,7 +132,15 @@
       const bs = [...bar.querySelectorAll('[data-k]')], i = bs.findIndex(x => x.dataset.k === cur);
       const n = bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length]; n.focus(); go(n.dataset.k, true);
     };
+    if (cur === 'etc') go('all');   // '기타'는 데이터를 본 뒤에 다시 골라요
+    window.hwaSkel && window.hwaSkel(panel, 1, 'sk-card');
+    const want = location.hash.slice(1);
+    try { D = await load(); } catch (e) { console.error(e); panel.innerHTML = '<p class="st-empty">작품을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; return; }
+    if (of('etc').length) bar.insertAdjacentHTML('beforeend', tabHTML(KINDS.find(t => t[0] === 'etc')));
+    bar.querySelectorAll('[data-k]').forEach(x => { x.querySelector('span').textContent = of(x.dataset.k).length || ''; });
+    go(want === 'etc' && of('etc').length && cur === 'all' ? 'etc' : cur);
   }
+
 
   function artistView(box, D, a) {
     if (!a) { box.innerHTML = '<p class="st-empty">작가를 찾지 못했어요. <a href="store.html">스토어로 돌아가기</a></p>'; return; }
