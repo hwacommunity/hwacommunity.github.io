@@ -3952,3 +3952,6 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 
 /* 웨비나 제목 아래 짧은 설명: 커뮤니티와 같은 자리 */
 .pg-ws .ws .section-header .section-sub { margin-left: auto; margin-right: auto; }
+
+/* 달력 그림의 '새 일정' 딱지: 마지막 열에서 오른쪽이 잘리지 않게 칸 오른쪽에 맞추고, 아래 날짜가 비치지 않게 */
+.hc-day em { left: auto; right: 0; transform: none; background: #3A3B40; }
