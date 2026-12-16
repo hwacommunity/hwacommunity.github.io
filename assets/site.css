@@ -4008,7 +4008,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 /* 상단 메뉴: 준비 중인 메뉴 옆 표시 */
 .mega-tag { display: inline-block; margin-left: .5rem; padding: .16rem .55rem; border-radius: 999px; background: var(--place); color: var(--accent, #2A6BF2); font-size: .72rem; font-weight: 700; line-height: 1.5; vertical-align: .12em; text-decoration: none; }
 .mega-col a:hover .mega-tag { text-decoration: none; }
-.mega-tag.is-new { background: #FFEEEE; color: #F04452; }
+.mega-tag.is-new { background: rgba(240, 68, 82, .16); color: #F04452; }
 #counselors { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
 @media (prefers-reduced-motion: reduce) { .sv-go svg { transition: none; } }
 
