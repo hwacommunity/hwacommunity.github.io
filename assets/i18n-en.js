@@ -21,6 +21,7 @@ window.HWA_EN = {
 "커뮤니티": "Community",
 "배움터": "Learning",
 "상담실": "Counseling Room",
+"필요할 때, 맞는 곳으로.": "The right place, when you need it.",
 "비즈니스": "Business",
 "협업 안내": "Partnerships",
 "문의": "Contact",
