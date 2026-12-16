@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=8a16d831">
+<link rel="stylesheet" href="assets/site.css?v=44f0aa5a">
 <script>
   // 화면 밝기: 저장한 선택이 없으면 기기 설정(밝게/어둡게)을 따라요. 깜빡임이 없도록 그리기 전에 정해요.
   (function () { var t = null; try { t = localStorage.getItem('hwa-theme'); } catch (e) {}
@@ -137,8 +137,7 @@
         </div></figure>
     </div>
     <div class="sf fade-in">
-      <div class="sf-art">
-        <span class="sf-label">상담사 찾기</span>
+      <div class="sf-art" aria-hidden="true">
         <div class="sf-panel" aria-hidden="true"><div class="su">
           <div class="su-top"><b>상담사 찾기</b><span>상담사 3명</span></div>
           <div class="su-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>고민 주제로 찾아보기</span></div>
@@ -152,6 +151,7 @@
         </div></div>
       </div>
       <div class="sf-txt">
+        <span class="sf-no">01</span>
         <h3 class="sf-t" data-en="Choose the counselor&lt;br&gt;who fits you">나에게 맞는 상담사를<br>직접 골라요</h3>
         <p class="sf-d">상담사마다 어떤 이야기를 잘 듣는지 소개를 먼저 읽어 보고, 마음이 가는 분에게 상담을 신청해요.</p>
         <ul class="sf-list">

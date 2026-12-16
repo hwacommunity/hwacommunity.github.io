@@ -4026,16 +4026,6 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sf-ico { display: block; width: 2rem; height: 2rem; color: var(--ink); }
 .sf-list h4 { margin: 1.3rem 0 .8rem; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
 .sf-list p { margin: 0; max-width: 24rem; font-size: .98rem; line-height: 1.85; color: var(--mute); word-break: keep-all; }
-/* 01: 소개 페이지 Vision과 같은 구조 — 위에 가는 선, 왼쪽에 점 라벨(그 아래 그림), 오른쪽에 제목·설명 */
-.sf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding-top: 2.6rem; border-top: 1px solid var(--hair); }
-.sf-art { display: block; }
-.sf-label { display: inline-flex; align-items: center; gap: .6rem; font-size: 1rem; font-weight: 500; color: var(--body); }
-.sf-label::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--accent, #2A6BF2); }
-.sf .sf-panel { place-items: start; padding: 2.2rem 0 1.5rem; }
-.sf .sf-t { margin: 0 0 1.2rem; font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 700; line-height: 1.5; }
-.sf .sf-d { max-width: none; font-size: 1rem; color: var(--mute); }
-.sf .sf-list p { max-width: none; }
-@media (max-width: 860px) { .sf { gap: 1.4rem; } .sf .sf-panel { place-items: center; padding: 1.4rem 0 1rem; } .sf-art { padding: 0; } }
 /* 왼쪽 그림: 화면 카드 한 장만(바깥 판 없이) */
 .sf-panel { width: 100%; display: grid; place-items: center; padding: 1.5rem 0; }
 .su { width: 100%; max-width: 340px; padding: 26px 22px 22px; border-radius: 28px; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--hair), 0 30px 60px -28px rgba(30,50,100,.32); display: flex; flex-direction: column; }
