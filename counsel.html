@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=c425265e">
+<link rel="stylesheet" href="assets/site.css?v=68d345e6">
 <script>
   // 화면 밝기: 어두운 화면 하나만 써요.
   document.documentElement.dataset.theme = 'dark';
@@ -102,17 +102,25 @@
     </div>
     <div class="sf fade-in">
       <div class="sf-art" aria-hidden="true">
-        <div class="sf-panel" aria-hidden="true"><div class="su">
-          <div class="su-top"><b>상담사 찾기</b><span>상담사 3명</span></div>
-          <div class="su-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>고민 주제로 찾아보기</span></div>
-          <div class="su-tabs"><span class="on">전체</span><span>불안</span><span>대인관계</span><span>진로</span></div>
-          <ul class="su-list">
-            <li class="su-row"><span class="su-av">김</span><span class="su-info"><b>김○○ 상담사</b><em>불안 · 스트레스</em></span><span class="su-time">내일 오후 2시</span></li>
-            <li class="su-row is-key"><span class="su-av">이</span><span class="su-info"><b>이○○ 상담사</b><em>대인관계 · 자존감</em></span><span class="su-time">오늘 저녁 7시</span></li>
-            <li class="su-row"><span class="su-av">박</span><span class="su-info"><b>박○○ 상담사</b><em>진로 · 무기력</em></span><span class="su-time">금요일 오전 11시</span></li>
-          </ul>
-          <span class="su-btn">상담 신청</span>
-        </div></div>
+        <div class="fl">
+          <div class="fl-card">
+            <p class="fl-hd"><i>1</i><b>마음 상태 살펴보기</b><span>3 / 5</span></p>
+            <p class="fl-q">요즘 얼마나 자주 지친다고 느끼나요?</p>
+            <div class="fl-opts"><span>거의 없어요</span><span>가끔</span><span class="on">자주</span><span>거의 매일</span></div>
+            <span class="fl-bar"><i></i></span>
+          </div>
+          <div class="fl-link"><i></i><i></i></div>
+          <div class="fl-card is-r">
+            <p class="fl-hd"><i>2</i><b>맞는 상담사 찾기</b><span>추천 2명</span></p>
+            <ul class="su-list"><li class="su-row is-key"><span class="su-av">이</span><span class="su-info"><b>이○○ 상담사</b><em>무기력 · 스트레스</em></span><span class="su-time">잘 맞아요</span></li><li class="su-row"><span class="su-av">김</span><span class="su-info"><b>김○○ 상담사</b><em>불안 · 수면</em></span><span class="su-time"></span></li></ul>
+          </div>
+          <div class="fl-link is-rev"><i></i><i></i></div>
+          <div class="fl-card">
+            <p class="fl-hd"><i>3</i><b>상담하기</b><span>예약 완료</span></p>
+            <div class="fl-book"><span class="su-av">이</span><span class="su-info"><b>이○○ 상담사</b><em>오늘 저녁 7시 · 온라인</em></span></div>
+            <span class="su-btn">상담 시작</span>
+          </div>
+        </div>
       </div>
       <div class="sf-txt">
         <span class="sf-no">01</span>
@@ -208,7 +216,7 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=82f8240c"></script>
+<script src="assets/i18n-en.js?v=f19b10b0"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=23ae5724"></script>

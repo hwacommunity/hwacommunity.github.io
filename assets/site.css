@@ -4095,6 +4095,38 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
   .sg-art { aspect-ratio: 4 / 3; border-radius: 28px; padding: 9% 14%; }
 }
 
+/* 상담실 01 왼쪽 그림: 화면 카드 세 장을 선으로 이은 순서도(마음 살펴보기 → 상담사 찾기 → 상담하기). 스크롤을 따라오지 않아요 */
+.sf-art { position: static; display: block; }
+.fl { width: 100%; max-width: 480px; margin: 0 auto; padding: .5rem 0; }
+.fl-card { width: 68%; padding: 18px 16px 16px; border-radius: 22px; background: #2E2E30; display: flex; flex-direction: column; gap: 12px; }
+.fl-card.is-r { margin-left: auto; }
+.fl-hd { margin: 0; display: flex; align-items: center; gap: 8px; }
+.fl-hd i { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: #2A6BF2; color: #fff; font-style: normal; font-size: .72rem; font-weight: 700; }
+.fl-hd b { flex: 1; font-size: .92rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.fl-hd span { font-size: .72rem; font-weight: 600; color: var(--mute); white-space: nowrap; }
+.fl-q { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--body); word-break: keep-all; }
+.fl-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fl-opts span { padding: 8px 4px; border-radius: 9px; background: #3A3A3D; color: var(--body); font-size: .76rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.fl-opts span.on { background: #2A6BF2; color: #fff; }
+.fl-bar { display: block; height: 5px; border-radius: 3px; background: #46464A; overflow: hidden; } .fl-bar i { display: block; width: 60%; height: 100%; border-radius: 3px; background: #2A6BF2; }
+.fl-card .su-list { margin: 0; } .fl-card .su-row { padding: 8px; } .fl-card .su-av { width: 34px; height: 34px; font-size: .8rem; }
+.fl-card .su-info b { font-size: .82rem; } .fl-card .su-info em { font-size: .72rem; } .fl-card .su-btn { height: 40px; border-radius: 12px; font-size: .86rem; }
+.fl-book { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: #3A3A3D; }
+:root .fl .fl-book .su-av { background: #2A6BF2; color: #fff; }
+/* 카드 사이를 잇는 꺾인 선: 위 카드 가운데에서 내려와 옆으로 간 뒤 아래 카드 가운데로 내려가요 */
+.fl-link { position: relative; height: 52px; }
+.fl-link i { position: absolute; left: 34%; width: 32%; height: 50%; border: 0 solid #55575E; }
+.fl-link i:first-child { top: 0; width: calc(32% - 14px); border-left-width: 1.5px; border-bottom-width: 1.5px; border-bottom-left-radius: 14px; }
+.fl-link i:last-child { top: calc(50% - 1.5px); left: calc(66% - 14px); width: 14px; border-right-width: 1.5px; border-top-width: 1.5px; border-top-right-radius: 14px; }
+.fl-link.is-rev { transform: scaleX(-1); }
+.fl-link::before, .fl-link::after { content: ""; position: absolute; left: 34%; top: -4px; width: 8px; height: 8px; margin-left: -3.25px; border-radius: 50%; background: #2A6BF2; }
+.fl-link::after { left: 66%; top: auto; bottom: -4px; margin-left: -4.75px; }
+@media (max-width: 860px) {
+  .fl-card { width: 100%; }
+  .fl-link { height: 36px; } .fl-link i:first-child { left: 50%; width: 0; height: 100%; border-bottom-width: 0; border-radius: 0; } .fl-link i:last-child { display: none; }
+  .fl-link::before, .fl-link::after { left: 50%; margin-left: -3.25px; }
+}
+
 /* 상담실 03: 자주 묻는 질문 — 왼쪽에 제목과 문답, 오른쪽에 세로로 긴 그림 판 */
 .sq { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: stretch; margin: clamp(4rem, 9vw, 8rem) 0 clamp(3rem, 6vw, 5rem); }
 .sq-list { margin: clamp(2rem, 4vw, 3.2rem) 0 0; border-bottom: 1px solid var(--hair); }
