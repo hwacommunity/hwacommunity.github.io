@@ -4009,8 +4009,16 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sf-list p { margin: 0; max-width: 24rem; font-size: .98rem; line-height: 1.85; color: var(--mute); word-break: keep-all; }
 /* 휴대폰: 살짝 돌려 세워 두고 천천히 떠 있어요 */
 .sp { width: 250px; height: 506px; padding: 9px; border-radius: 44px; background: linear-gradient(150deg, #3A3D45, #15171C 40%, #0B0C0F); box-shadow: 0 50px 70px -34px rgba(20,40,90,.45), 0 0 0 1px rgba(255,255,255,.08) inset;
-  transform: perspective(1300px) rotateY(20deg) rotateX(7deg) rotateZ(-5deg); animation: spFloat 6s ease-in-out infinite alternate; will-change: transform; }
-@keyframes spFloat { from { transform: perspective(1300px) rotateY(20deg) rotateX(7deg) rotateZ(-5deg) translate3d(0, -8px, 0); } to { transform: perspective(1300px) rotateY(15deg) rotateX(5deg) rotateZ(-4deg) translate3d(0, 8px, 0); } }
+ }
+/* 두 대가 뒷면을 맞대고 어긋나게 서 있어요: 뒤쪽은 뒷면이, 앞쪽은 화면이 보여요 */
+.sp-pair { position: relative; width: 380px; height: 560px; transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg); transform-style: preserve-3d; }
+.sp-pair .sp { position: absolute; will-change: transform; animation: spFloat 6s ease-in-out infinite alternate; }
+.sp-pair .sp-back { left: 0; top: 0; background: linear-gradient(150deg, #34373F, #17191E 45%, #0C0D10); animation-delay: -3s; }
+.sp-pair .sp-front { right: 0; bottom: 0; }
+@keyframes spFloat { from { transform: translate3d(0, -7px, 0); } to { transform: translate3d(0, 7px, 0); } }
+.sp-cam { position: absolute; left: 22px; top: 22px; width: 92px; height: 92px; border-radius: 26px; background: linear-gradient(150deg, #2A2C33, #121317); box-shadow: 0 0 0 1px rgba(255,255,255,.07) inset; }
+.sp-cam i { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #4A5876 0, #1A2030 34%, #05060A 70%); box-shadow: 0 0 0 3px #23252B, 0 0 0 4px rgba(255,255,255,.08); }
+.sp-cam i:nth-child(1) { left: 10px; top: 10px; } .sp-cam i:nth-child(2) { left: 10px; bottom: 10px; } .sp-cam i:nth-child(3) { right: 8px; top: 29px; }
 .sp-scr { position: relative; height: 100%; padding: 46px 16px 18px; border-radius: 36px; overflow: hidden; background: linear-gradient(180deg, #F2F6FF, #FFFFFF 46%); display: flex; flex-direction: column; }
 .sp-notch { position: absolute; top: 11px; left: 50%; width: 74px; height: 21px; margin-left: -37px; border-radius: 12px; background: #0B0C0F; }
 .sp-h { margin: 0 0 14px 2px; font-size: 1.08rem; font-weight: 800; color: #222222; }
@@ -4025,7 +4033,8 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (max-width: 860px) {
   .sf { grid-template-columns: 1fr; gap: 1.5rem; }
   .sf-art { position: static; min-height: 0; padding: 1rem 0 1.5rem; }
-  .sp { width: 200px; height: 405px; padding: 7px; border-radius: 36px; } .sp-scr { border-radius: 30px; padding: 40px 13px 14px; } .sp-row { padding: 9px; } .sp-av { width: 30px; height: 30px; } .sp-btn { height: 38px; }
-  .sp-notch { width: 60px; height: 17px; margin-left: -30px; top: 10px; }
+  .sp-pair { margin: -66px 0 -50px; transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg) scale(.74); }
 }
-@media (prefers-reduced-motion: reduce) { .sp { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-pair .sp { animation: none; } }
+:root[data-theme="dark"] .sp-pair .sp-back { background: linear-gradient(150deg, #50545F, #2A2D35 45%, #1C1E24); }
+:root[data-theme="dark"] .sp-cam { background: linear-gradient(150deg, #3A3D46, #1E2026); }
