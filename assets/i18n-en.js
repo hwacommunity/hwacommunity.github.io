@@ -24,6 +24,8 @@ window.HWA_EN = {
 "문의": "Contact",
 "자주 묻는 질문": "FAQ",
 "도움이 필요할 때": "When You Need Help",
+"제목·내용 검색": "Search title or content",
+"웨비나·스터디 검색": "Search webinars and study groups",
 "글로도, 목소리로도 이야기할 수 있어요. 오프라인 소식과 온라인 챌린지, 편안한 소통까지 한곳에서 만나요.": "Talk by text or by voice. Offline news, online challenges and easygoing chat, all in one place.",
 "디스코드 소통방 가기": "Go to the Discord room",
 "안내 넘기기": "Switch notice",

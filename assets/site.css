@@ -3915,3 +3915,13 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .pg-ws .ws .section-header { text-align: center; }
 .pg-ws .ws .section-header .section-title { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; }
 .pg-ws .ws .section-header .section-title .label-3d { width: 1.7em; height: 1.7em; margin: -0.25em 0 0; vertical-align: 0; flex: none; }
+
+/* 웨비나 & 스터디: 탭 오른쪽에 검색, 그 옆에 주제 필터 */
+.ws-tools { display: flex; align-items: flex-end; gap: 1.4rem; }
+.ws-search { width: 14rem; padding-bottom: .55rem; margin-bottom: -1px; }
+@media (max-width: 760px) {
+  .ws-bar { flex-wrap: wrap; }
+  .ws-tools { display: contents; }
+  .ws-search { order: -1; width: 100%; margin: 0 0 .9rem; padding: 0 .75rem; border: 1px solid var(--hair); border-radius: 10px; }
+  .ws-search:focus-within { border-color: var(--ink); }
+}

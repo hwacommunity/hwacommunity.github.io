@@ -14,12 +14,15 @@
   function draw(grid, items) {
     const all = items.filter(x => x && x.title).sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const T = window.hwaTopics || [];
-    const list = T.length ? all.filter(x => T.includes(x.area)) : all;
+    const Q = (window.hwaQuery || '').toLowerCase();
+    const hit = x => !Q || [x.title, x.sub, x.speaker, x.area, x.place].some(v => String(v || '').toLowerCase().includes(Q));
+    const list = (T.length ? all.filter(x => T.includes(x.area)) : all).filter(hit);
     if (!list.length) {
       // 스터디와 같은 '준비 중' 자리(같은 카드 모양): 첫 칸에만 안내, 나머지는 흐린 빈 칸
       const EN = window.hwaLang === 'en';
       const tag = T.length === 1 ? esc(T[0]) : (EN ? 'Webinar' : '웨비나');
-      const head = all.length
+      const head = Q && all.length ? (EN ? 'No webinars match your search' : '검색한 내용에 맞는 웨비나가 없어요')
+        : all.length
         ? (EN ? 'No webinars on the selected topics yet' : '선택한 주제의 웨비나를 준비하고 있어요')
         : (EN ? 'Our next webinar is in the works' : '다음 웨비나를 준비하고 있어요');
       grid.classList.add('is-empty');
@@ -84,6 +87,18 @@
       requestAnimationFrame(() => { const bar = document.querySelector('.ws-bar'); if (bar) window.scrollTo(0, bar.getBoundingClientRect().top + scrollY - 96); });
     }
     window.addEventListener('hashchange', () => show(fromHash()));
+
+    /* 검색: 입력하는 대로 두 목록을 걸러요 (주제 필터와 함께 적용돼요) */
+    const form = $('ws-search'), q = $('ws-q');
+    window.hwaQuery = '';
+    if (form && q) {
+      let st = 0;
+      form.addEventListener('submit', e => e.preventDefault());
+      q.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => {
+        window.hwaQuery = q.value.trim();
+        document.dispatchEvent(new CustomEvent('hwa:topics', { detail: (window.hwaTopics || []).slice() }));
+      }, 150); });
+    }
 
     /* 주제 필터 */
     const btn = $('ws-filter-btn'), menu = $('ws-filter-menu'), chips = $('ws-filter-chips'), active = $('ws-active');

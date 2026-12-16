@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=5f31c56c">
+<link rel="stylesheet" href="assets/site.css?v=ae754f26">
 <script>
   // 화면 밝기: 저장한 선택이 없으면 기기 설정(밝게/어둡게)을 따라요. 깜빡임이 없도록 그리기 전에 정해요.
   (function () { var t = null; try { t = localStorage.getItem('hwa-theme'); } catch (e) {}
@@ -91,6 +91,8 @@
         <a href="#webinar" role="tab" id="tab-webinar" aria-controls="webinar" data-panel="webinar">웨비나</a>
         <a href="#study" role="tab" id="tab-study" aria-controls="study" data-panel="study">스터디</a>
       </div>
+      <div class="ws-tools">
+      <form class="pr-search ws-search" id="ws-search" role="search" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="ws-q" maxlength="40" placeholder="제목·내용 검색" aria-label="웨비나·스터디 검색"></form>
       <div class="ws-filter" id="ws-filter">
         <button type="button" class="ws-filter-btn" id="ws-filter-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ws-filter-menu" aria-label="주제로 거르기">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="ws-filter-l">주제</span><span class="ws-filter-n" id="ws-filter-n"></span>
@@ -101,6 +103,7 @@
           <div class="ws-filter-foot"><button type="button" class="ws-filter-reset" id="ws-filter-reset">선택 해제</button><button type="button" class="ws-filter-done" id="ws-filter-done">적용</button></div>
         </div>
       </div>
+    </div>
     </div>
     <div class="ws-active" id="ws-active" hidden></div>
 
@@ -176,12 +179,12 @@
   </div>
 </div>
 
-<script src="assets/i18n-en.js?v=66192117"></script>
+<script src="assets/i18n-en.js?v=7d1e1049"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=23ae5724"></script>
-<script src="assets/education.js?v=3c51225b"></script>
-<script src="assets/webinar.js?v=d74916ca"></script>
+<script src="assets/education.js?v=4561cccb"></script>
+<script src="assets/webinar.js?v=ad190b88"></script>
 <script src="assets/motion.js?v=885e7744"></script>
 <script src="assets/site.js?v=ee540e4b"></script>
 <script src="assets/gl-kit.js?v=6c01f328"></script>
