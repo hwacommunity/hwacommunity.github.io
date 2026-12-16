@@ -4211,3 +4211,6 @@ a.cn-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px;
 }
 .sq-art .ai-mark { right: 0; bottom: .2rem; color: var(--mute); text-shadow: none; }
 @media (max-width: 860px) { .sq-art .ai-mark { right: 0; bottom: auto; top: .6rem; } }
+/* 03 배경 사진(어두운 원본): 밝기는 그대로 두고 손과 휴대폰이 보이는 쪽으로 맞춰요 */
+.sq-art img { object-position: 60% 78%; filter: none; }
+@media (max-width: 860px) { .sq-art img { object-position: 50% 72%; filter: none; } }
