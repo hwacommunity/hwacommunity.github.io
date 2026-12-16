@@ -68,10 +68,10 @@ vec4 shade(vec2 uv){
   else {
     float on=0.5+0.5*sin(uTime*2.6+(p.x>0.0?3.14159:0.0));
     vec3 lamp=mix(uBlue,uWhite,0.12+0.5*on)*(0.8+0.3*on)*(0.8+0.2*max(dot(n,L),0.0));
-    return vec4(mix(lamp,uWhite,pow(max(dot(n,-rd),0.0),6.0)*0.5*(0.4+on)),1.0);
+    return vec4(mix(lamp,uWhite,pow(max(dot(n,-rd),0.0),3.0)*0.12*(0.4+on)),1.0);
   }
-  vec3 c=mix(base,env(reflect(rd,n)),clamp(refl+0.5*fr,0.0,1.0));
-  c+=uWhite*pow(max(dot(reflect(-L,n),-rd),0.0),40.0)*0.55;
+  vec3 c=mix(base,env(reflect(rd,n)),clamp(refl*0.16+0.07*fr,0.0,1.0));   // 매트: 반사와 하이라이트를 거의 없애요
+  c+=uWhite*pow(max(dot(reflect(-L,n),-rd),0.0),7.0)*0.07;
   c*=0.72+0.28*smoothstep(-0.95,-0.4,p.y);                                    // 바닥 가까이는 살짝 어둡게
   return vec4(c,1.0);
 }
