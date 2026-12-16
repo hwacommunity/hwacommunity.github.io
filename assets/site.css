@@ -3990,6 +3990,8 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 /* 안내 카드: 왼쪽에 큰 문구(위)와 아이콘·작은 제목·설명(아래), 오른쪽에 준비 중임을 알리는 그림 */
 .sv-art { aspect-ratio: 2.7 / 1; background: linear-gradient(135deg, #F4F6FB 0%, #E9EEF9 100%); color: #222222; }
 .sv-site { position: absolute; right: 3%; bottom: 0; height: 92%; width: auto; max-width: 52%; }
+.sv-gl { position: absolute; right: 0; top: 0; height: 100%; aspect-ratio: 1.5 / 1; max-width: 58%; display: block; }
+.sv-art.is-gl .sv-site { display: none; }
 .sv-lamp { animation: svLamp 2.4s ease-in-out infinite; } .sv-lamp + .sv-lamp { animation-delay: -1.2s; }
 @keyframes svLamp { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .sv-lamp { animation: none; } }
@@ -4004,6 +4006,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (max-width: 760px) {
   .sv-art { aspect-ratio: 4 / 5; }
   .sv-site { right: 50%; transform: translateX(50%); height: 44%; max-width: 92%; }
+  .sv-gl { top: auto; bottom: 0; right: 0; width: 100%; max-width: none; height: 50%; aspect-ratio: auto; }
   .sv-over { justify-content: flex-start; gap: 1.4rem; }
   .sv-ob svg.sv-oi { width: 1.7rem; height: 1.7rem; margin-bottom: .8rem; }
   .sv-od { font-size: .93rem; white-space: normal; }
