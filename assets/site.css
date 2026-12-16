@@ -4046,3 +4046,8 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (prefers-reduced-motion: reduce) { .sp-pair .sp { animation: none; } }
 :root[data-theme="dark"] .sp-pair .sp-back { background: linear-gradient(150deg, #50545F, #2A2D35 45%, #1C1E24); }
 :root[data-theme="dark"] .sp-cam { background: linear-gradient(160deg, #3C3F49, #1E2026 70%); }
+/* 3D로 그려지면 CSS 휴대폰은 감춰요 */
+.sf-gl { display: block; width: min(100%, 500px); aspect-ratio: 5 / 6; }
+.sf-art.is-gl .sp-pair { display: none; }
+.sf-art:not(.is-gl) .sf-gl { position: absolute; opacity: 0; pointer-events: none; }
+@media (max-width: 860px) { .sf-gl { width: min(100%, 340px); margin: 0 auto; } .sf-art.is-gl { justify-items: center; } }
