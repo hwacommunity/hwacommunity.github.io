@@ -4057,6 +4057,8 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sg { margin: clamp(4rem, 9vw, 8rem) 0 clamp(3rem, 6vw, 5rem); text-align: center; }
 .sg-t { margin-bottom: clamp(2.4rem, 5vw, 4.2rem); }
 .sg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); text-align: left; }
+/* 세 칸의 그림·제목·설명 줄을 맞춰요: 그림 판 높이는 가장 큰 카드에 맞춰 같아져요 */
+@supports (grid-template-rows: subgrid) { @media (min-width: 861px) { .sg-list > li { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; min-width: 0; } .sg-list .sg-art { aspect-ratio: auto; } } }
 .sg-art { aspect-ratio: 1 / 1; border-radius: 40px; background: var(--soft); display: grid; place-items: center; padding: 12%; }
 .sg-list h4 { margin: 1.7rem 0 .9rem; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
 .sg-list p { margin: 0; font-size: 1rem; line-height: 1.85; color: var(--mute); word-break: keep-all; }
