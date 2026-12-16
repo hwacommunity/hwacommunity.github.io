@@ -3972,3 +3972,17 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hc-agenda .ha-c.is-key b { color: #FFFFFF; font-size: .9rem; } .hc-agenda .ha-c.is-key i { color: rgba(255,255,255,.82); }
 @media (max-width: 860px) { .hw-call-art > .hc-agenda { left: 52%; top: 58%; transform: translate(-50%, -50%) scale(.72); } }
 @media (prefers-reduced-motion: reduce) { .hc-agenda .ha-run, .hc-agenda .ha-c.is-key { animation: none; } }
+
+/* ── 서비스 소개 첫 문단: 작은 분류 → 왼쪽 큰 제목 + 오른쪽 설명 → 아래 큰 사진 ── */
+.sv-intro { margin: clamp(1rem, 3vw, 2.2rem) 0 clamp(2.4rem, 5vw, 4rem); }
+.sv-kick { margin: 0 0 1.5rem; font-size: 1.05rem; font-weight: 700; color: var(--mute); }
+.sv-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(1.8rem, 3.5vw, 2.8rem); }
+.sv-t { margin: 0; font-size: clamp(1.7rem, 3.6vw, 2.9rem); font-weight: 800; line-height: 1.32; letter-spacing: -.02em; color: var(--ink); word-break: keep-all; }
+.sv-d { margin: 0 0 .35rem; font-size: 1.02rem; line-height: 1.85; color: var(--body); word-break: keep-all; }
+.sv-art { position: relative; margin: 0; aspect-ratio: 2 / 1; border-radius: 40px; overflow: hidden; background: var(--place); }
+.sv-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+@media (max-width: 760px) {
+  .sv-head { grid-template-columns: 1fr; gap: 1rem; align-items: start; }
+  .sv-kick { margin-bottom: 1rem; font-size: .95rem; }
+  .sv-art { aspect-ratio: 4 / 3; border-radius: 24px; }
+}
