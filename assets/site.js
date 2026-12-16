@@ -1153,7 +1153,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ['온라인에서, 함께 배우며', [['커뮤니티', 'community.html', 'NEW'], ['배움터', 'webinar.html', '준비중'], ['상담실', 'counsel.html', '준비중']]],
     ],
     'store.html': [
-      ['청년 작가의 작품을 만나고', [['스토어 소개', 'store-about.html'], ['작품', 'store.html'], ['작가', 'store.html?view=artists'], ['이용 안내', 'store-policy.html']]],
+      ['청년 작가의 작품을 만나고', [['스토어 소개', 'store-about.html'], ['작가', 'store.html?view=artists'], ['작품', 'store.html', 'NEW']]],
     ],
     'partner.html': [
       ['기관과 함께 일해요', [['협업 안내', 'partner.html']]],

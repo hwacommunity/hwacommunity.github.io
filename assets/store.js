@@ -168,7 +168,7 @@
           ${!S.open ? '<p class="st-note">스토어는 사업자 등록을 마친 뒤 문을 열어요. 지금은 작품과 이야기만 먼저 보여 드려요.</p>' : ''}
           ${p.story ? `<h3 class="st-sub">작품 이야기</h3><div class="st-story">${para(p.story)}</div>` : ''}
           ${a && a.story ? `<h3 class="st-sub">작가 이야기</h3><div class="st-story">${para(a.story)}</div>` : ''}
-          <p class="st-policy"><a href="store-policy.html">배송 · 교환 · 환불 안내</a></p>
+          <p class="st-policy"><a href="store-about.html#guide">배송 · 교환 · 환불 안내</a></p>
         </div>
       </article>`;
     const add = $('st-add');
@@ -209,7 +209,7 @@
           <label class="wide"><span>주소</span><input name="address" autocomplete="street-address" required maxlength="120"></label>
           <label class="wide"><span>상세 주소</span><input name="address2" maxlength="80"></label>
           <label class="wide"><span>배송 메모 (선택)</span><input name="memo" maxlength="100"></label>
-          <label class="st-agree wide"><input type="checkbox" name="agree" required><span>주문 정보(이름 · 연락처 · 주소)를 배송과 주문 안내에만 쓰는 데 동의해요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="store-policy.html" target="_blank" rel="noopener">배송 · 교환 · 환불 안내</a></span></label>
+          <label class="st-agree wide"><input type="checkbox" name="agree" required><span>주문 정보(이름 · 연락처 · 주소)를 배송과 주문 안내에만 쓰는 데 동의해요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="store-about.html#guide" target="_blank" rel="noopener">배송 · 교환 · 환불 안내</a></span></label>
           <div id="st-pay-methods" class="wide"></div><div id="st-pay-agree" class="wide"></div>
           <p class="st-err wide" id="st-err" role="alert" hidden></p>
           <button class="st-btn wide" type="submit" id="st-pay"${S.open && allOk ? '' : ' disabled'}>${!S.open ? '스토어 오픈 준비 중이에요' : allOk ? `${won(sub + ship)} 결제하기` : '살 수 없는 작품이 있어요'}</button>
@@ -293,7 +293,7 @@
     }
   }
 
-  /* ── 판매자 정보 · 배송 숫자 채우기 (store-policy.html, 스토어 아래쪽) ── */
+  /* ── 판매자 정보 · 배송 숫자 채우기 (store-about.html 이용 안내, 스토어 아래쪽) ── */
   function fillSeller() {
     const s = S.seller || {}, L = { name: '상호', ceo: '대표', regNo: '사업자등록번호', mailOrderNo: '통신판매업 신고', address: '주소', phone: '고객센터', email: '이메일' };
     document.querySelectorAll('[data-seller]').forEach(el => {

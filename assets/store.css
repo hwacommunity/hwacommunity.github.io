@@ -131,3 +131,6 @@
 @media (prefers-reduced-motion: reduce) { .st-leaves, .page-art.st-art img.st-plant { animation: none; } }
 /* 스토어 소개: 약속 목록의 앞말 */
 .st-doc li b { color: var(--ink); margin-right: .45rem; }
+/* 스토어 소개 안의 이용 안내: 상단메뉴에 가리지 않게 띄워 멈춰요 */
+.st-doc [id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
+.st-doc h3 { font-size: 1rem; font-weight: 700; margin: 1.6rem 0 .5rem; color: var(--ink); }
