@@ -1381,8 +1381,12 @@ document.addEventListener('click', e => {
       <p class="hk-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>${T('오픈하면 주문할 수 있어요', 'Orders open soon')}</p>
       <span class="hk-btn">${T('주문하기', 'Order')}</span></div>`,
     // 팻말: 문에 걸린 '곧 열어요' 팻말이 천천히 흔들려요
-    sign: () => `<div class="hc-sign"><svg class="hgs-str" viewBox="0 0 200 70" aria-hidden="true"><path d="M30 68 L100 8 L170 68" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="8" r="6" fill="currentColor"/></svg>
-      <div class="hgs-board"><b>${T('곧 열어요', 'Opening soon')}</b><span>${T('작품 구경은 지금도 돼요', 'Browse the works anytime')}</span></div></div>`,
+    sign: () => `<div class="hc-sign"><div class="hgs-swing">
+      <div class="hgs-board"><i class="hgs-eye"></i><i class="hgs-eye"></i>
+        <svg class="hgs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <b>${T('곧 열어요', 'Opening soon')}</b><span>${T('작품 구경은 지금도 돼요', 'Browse the works anytime')}</span><em class="hgs-sheen"></em></div>
+      <svg class="hgs-cord" viewBox="0 0 260 104" aria-hidden="true"><path d="M50 97 Q84 52 130 16 Q176 52 210 97" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </div><i class="hgs-nail"></i></div>`,
     store: () => list([T('엽서', 'Postcards'), T('포스터', 'Posters'), T('스티커', 'Stickers'), T('굿즈', 'Goods'), T('세트', 'Sets')], 2),
     books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2),
     // 달력: 흐린 날짜들 사이에 새 일정 하루만 파랑

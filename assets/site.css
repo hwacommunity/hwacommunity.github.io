@@ -4311,7 +4311,7 @@ a.cn-card:focus-visible { outline-offset: -3px; }
 }
 .hw-call[hidden] { display: none; }   /* 스토어가 열리면 오픈 준비 콜아웃을 감춰요 */
 /* 스토어 콜아웃 그림 시안 ① 장바구니(주문 잠김) */
-.hw-call-art > .hc-shop, .hw-call-art > .hc-sign { position: absolute; left: 56%; top: 54%; transform: translate(-50%, -50%); }
+.hw-call-art > .hc-shop { position: absolute; left: 56%; top: 54%; transform: translate(-50%, -50%); }
 .hc-shop { width: 270px; padding: 20px; border-radius: 22px; background: #2E2E30; box-shadow: 0 24px 60px -30px rgba(0,0,0,.7); display: flex; flex-direction: column; gap: 14px; color: #fff; font-size: .82rem; }
 .hk-hd { margin: 0; display: flex; align-items: center; justify-content: space-between; } .hk-hd b { font-size: .95rem; } .hk-hd span { min-width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center; background: #2A6BF2; font-weight: 700; font-size: .75rem; }
 .hk-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; background: #3A3A3D; }
@@ -4320,31 +4320,44 @@ a.cn-card:focus-visible { outline-offset: -3px; }
 .hk-lock { margin: 0; display: flex; align-items: center; gap: 6px; color: #A9C4FF; font-weight: 600; } .hk-lock svg { width: 16px; height: 16px; animation: hk-nudge 3.2s ease-in-out infinite; transform-origin: 50% 80%; }
 .hk-btn { display: block; padding: 12px; border-radius: 12px; background: #444448; color: #8E8E93; text-align: center; font-weight: 700; font-size: .9rem; }
 @keyframes hk-nudge { 0%, 82%, 100% { transform: none; } 86% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 94% { transform: rotate(-6deg); } }
-/* 시안 ② 문에 걸린 팻말 */
-.hc-sign { width: 260px; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
-.hw-call-art > .hc-sign { transform: translate(-50%, -50%); }
-.hc-sign .hgs-str { display: block; width: 200px; height: 70px; color: #6E6E73; margin-bottom: -4px; }
-.hgs-board { width: 240px; padding: 26px 18px 22px; border-radius: 20px; background: #2A6BF2; color: #fff; text-align: center; box-shadow: 0 30px 50px -28px rgba(42,107,242,.65), inset 0 -4px 0 rgba(0,0,0,.14); display: flex; flex-direction: column; gap: 8px; }
-.hgs-board b { font-size: 1.7rem; letter-spacing: -.03em; } .hgs-board span { font-size: .85rem; color: rgba(255,255,255,.78); }
-.hc-sign > * { transform-origin: 50% 0; } .hc-sign .hgs-board { animation: hgs-swing 5s ease-in-out infinite; transform-origin: 50% -60px; }
-@keyframes hgs-swing { 0%, 100% { transform: rotate(2.6deg); } 50% { transform: rotate(-2.6deg); } }
-.hw-call-art.is-paused .hk-lock svg, .hw-call-art.is-paused .hgs-board { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .hk-lock svg, .hgs-board { animation: none; } }
-@media (max-width: 860px) { .hw-call-art > .hc-shop, .hw-call-art > .hc-sign { left: 50%; top: 56%; transform: translate(-50%, -50%) scale(.8); } }
-/* 시안 다듬기: 장바구니 카드는 콜아웃 안에 다 들어오게, 팻말은 줄과 판이 한 몸으로 못에 매달려 흔들리게 */
+.hw-call-art.is-paused .hk-lock svg { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .hk-lock svg { animation: none; } }
+@media (max-width: 860px) { .hw-call-art > .hc-shop { left: 50%; top: 56%; transform: translate(-50%, -50%) scale(.8); } }
+/* 시안 다듬기: 장바구니 카드는 콜아웃 안에 다 들어오게, 팻말은 아래 '곧 열어요 팻말' 묶음에서 */
 .hc-shop { width: 250px; padding: 16px; gap: 11px; border-radius: 20px; }
 .hk-thumb { width: 46px; height: 46px; } .hk-btn { padding: 10px; }
 .hw-call-art > .hc-shop { top: 52%; }
-.hc-sign .hgs-board { animation: none; }
-.hw-call-art > .hc-sign { left: calc(56% - 130px); top: calc(52% - 118px); transform: none; animation: hgs-swing 5s ease-in-out infinite; transform-origin: 130px 8px; }
-.hw-call-art.is-paused > .hc-sign { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .hw-call-art > .hc-sign { animation: none; } }
 @media (max-width: 860px) {
   .hw-call-art > .hc-shop { transform: translate(-50%, -50%) scale(.82); }
-  .hw-call-art > .hc-sign { left: calc(50% - 130px); top: calc(56% - 118px); scale: .82; }
 }
 @media (max-width: 860px) {
-  .hw-call-art:has(> .hc-shop), .hw-call-art:has(> .hc-sign) { min-height: 290px; }
+  .hw-call-art:has(> .hc-shop), .hw-call-art:has(> .hc-sign) { min-height: 300px; }
   .hw-call-art > .hc-shop { top: 58%; transform: translate(-50%, -50%) scale(.74); }
-  .hw-call-art > .hc-sign { top: calc(60% - 118px); scale: .74; }
+}
+
+/* 곧 열어요 팻말: 벽의 못, 고리 구멍에 꿴 끈, 두께 있는 판. 못은 고정, 끈과 판이 한 몸으로 못을 축 삼아 흔들려요 */
+.hw-call-art > .hc-sign { position: absolute; left: 56%; top: 50%; width: 260px; height: 236px; transform: translate(-50%, -50%); }
+.hgs-swing { position: absolute; inset: 0; transform-origin: 130px 16px; animation: hgs-swing 5.4s ease-in-out infinite; }
+.hgs-cord { position: absolute; left: 0; top: 0; width: 260px; height: 104px; color: #B4B4BA; filter: drop-shadow(3px 5px 2px rgba(0,0,0,.45)); }
+.hgs-nail { position: absolute; left: 123px; top: 9px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #C7C7CC 30%, #7A7A80 70%, #4A4A4E 100%); box-shadow: 3px 4px 5px rgba(0,0,0,.55); }
+.hgs-board { position: absolute; left: 10px; top: 76px; width: 240px; height: 148px; box-sizing: border-box; padding: 34px 16px 0; border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; text-align: center;
+  background: linear-gradient(180deg, #3D7CFF 0%, #2A6BF2 48%, #2460E3 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -6px 0 #1D4FC4, 16px 26px 34px -14px rgba(0,0,0,.6); }
+.hgs-board::before { content: ""; position: absolute; inset: 8px 8px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.26); pointer-events: none; }
+.hgs-eye { position: absolute; top: 16px; left: 35px; width: 10px; height: 10px; border-radius: 50%; background: #16367F;
+  box-shadow: inset 0 2px 2px rgba(0,0,0,.55), 0 0 0 2.5px #D8D8DE, 0 1px 0 3px rgba(0,0,0,.18); }
+.hgs-eye + .hgs-eye { left: auto; right: 35px; }
+.hgs-icon { width: 22px; height: 22px; color: #CFDDFF; }
+.hgs-board b { font-size: 1.6rem; line-height: 1.2; letter-spacing: -.03em; }
+.hgs-board span { font-size: .8rem; color: rgba(255,255,255,.78); }
+.hgs-sheen { position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); animation: hgs-sheen 7s ease-in-out infinite; pointer-events: none; }
+@keyframes hgs-swing { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-3deg); } }
+@keyframes hgs-sheen { 0%, 70% { left: -60%; } 90%, 100% { left: 130%; } }
+.hw-call-art.is-paused .hgs-swing, .hw-call-art.is-paused .hgs-sheen { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .hgs-swing, .hgs-sheen { animation: none; } .hgs-sheen { display: none; } }
+@media (max-width: 860px) {
+  .hw-call-art > .hc-sign { left: 50%; top: 54%; transform: translate(-50%, -50%) scale(.86); }
 }
