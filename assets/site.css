@@ -4232,6 +4232,4 @@ a.cn-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px;
 /* 줄바꿈 가독성: 한글은 단어 단위로만 끊고, 마지막 줄에 한 단어만 남지 않게 해요 */
 body { word-break: keep-all; overflow-wrap: break-word; }
 p, dd, li, figcaption { text-wrap: pretty; }
-/* 넓은 화면: 문장 하나가 한 줄에 들어가면 줄 중간에서 끊지 않고 문장 끝에서 줄을 바꿔요 */
-@media (min-width: 761px) { .sn { display: inline-block; max-width: 100%; vertical-align: top; } }
 .nb { white-space: nowrap; }   /* 이 구절은 줄 중간에서 끊지 않아요 */
