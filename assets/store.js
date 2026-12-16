@@ -75,12 +75,27 @@
     const item = qs('item'), artist = qs('artist');
     if (item) return itemView(box, D, D.product(item));
     if (artist) return artistView(box, D, D.artist(artist));
+    if (qs('view') === 'artists') return artistsView(box, D);
     listView(box, D);
   }
 
+  /* 작가 목록 (상단메뉴 스토어 > 작가 = store.html?view=artists) */
+  const artistsHTML = D => D.artists.length ? `<ul class="st-artists">${D.artists.map(a => `<li><a href="store.html?artist=${encodeURIComponent(a.id)}">
+          <span class="st-art-img">${safeImg(a.image) ? `<img src="${esc(safeImg(a.image))}" alt="" loading="lazy">` : ''}</span>
+          <b>${esc(a.title)}</b>${a.line ? `<small>${esc(a.line)}</small>` : ''}</a></li>`).join('')}</ul>`
+    : '<p class="st-empty">작가 소개를 준비하고 있어요.</p>';
+  /* 상단메뉴(모바일)에서 지금 보는 하위메뉴를 '작가'로 표시해요 */
+  const navCur = href => document.querySelectorAll('#hwa-nav .nav-sub a[href^="store.html"]').forEach(x => {
+    if (x.getAttribute('href') === href) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+  });
+  function artistsView(box, D) {
+    navCur('store.html?view=artists');
+    box.innerHTML = `<section class="st-sec"><h2 class="st-h">작가</h2>${artistsHTML(D)}</section>`;
+  }
+
   /* 목록: 매거진처럼 위쪽 탭바로 종류를 골라 봐요. 주소 끝 #postcard 같은 표시로 고른 탭을 기억해요.
-     종류 이름은 관리자 페이지 '작품 · 상품'의 종류 목록과 같아요. */
-  const KINDS = [['all', '전체'], ['postcard', '엽서'], ['poster', '포스터'], ['sticker', '스티커'], ['goods', '굿즈'], ['set', '세트'], ['etc', '기타'], ['artists', '작가']];
+     종류 이름은 관리자 페이지 '작품 · 상품'의 종류 목록과 같아요. 작가는 따로(?view=artists) 봐요. */
+  const KINDS = [['all', '전체'], ['postcard', '엽서'], ['poster', '포스터'], ['sticker', '스티커'], ['goods', '굿즈'], ['set', '세트'], ['etc', '기타']];
   function listView(box, D) {
     const known = new Set(KINDS.map(k => k[1]));
     const of = key => {
@@ -90,19 +105,15 @@
     };
     /* '기타'는 해당 작품이 있을 때만 보여요 */
     const tabs = KINDS.filter(([k]) => k !== 'etc' || of('etc').length);
-    const count = k => k === 'artists' ? D.artists.length : of(k).length;
-    let cur = location.hash.slice(1); if (!tabs.some(t => t[0] === cur)) cur = 'all';
-    const artistsHTML = () => D.artists.length ? `<ul class="st-artists">${D.artists.map(a => `<li><a href="store.html?artist=${encodeURIComponent(a.id)}">
-          <span class="st-art-img">${safeImg(a.image) ? `<img src="${esc(safeImg(a.image))}" alt="" loading="lazy">` : ''}</span>
-          <b>${esc(a.title)}</b>${a.line ? `<small>${esc(a.line)}</small>` : ''}</a></li>`).join('')}</ul>`
-      : '<p class="st-empty">작가 소개를 준비하고 있어요.</p>';
+    const count = k => of(k).length;
+    let cur = location.hash.slice(1);
+    if (cur === 'artists') { location.replace('store.html?view=artists'); return; }   // 예전 주소(#artists)
+    if (!tabs.some(t => t[0] === cur)) cur = 'all';
     const gridHTML = list => list.length ? `<ul class="st-grid">${list.map(p => card(p, D)).join('')}</ul>`
       : `<p class="st-empty">${D.products.length ? '이 종류의 작품은 아직 없어요. 다른 탭도 둘러보세요.' : '첫 작품을 준비하고 있어요. 나오면 공지사항으로 알려 드릴게요.'}</p>`;
     const body = () => {
-      if (cur === 'artists') return `<section class="st-sec"><h2 class="st-h">작가</h2>${artistsHTML()}</section>`;
       if (cur !== 'all') return `<section class="st-sec"><h2 class="st-h">${esc(tabs.find(t => t[0] === cur)[1])}</h2>${gridHTML(of(cur))}</section>`;
-      return `${D.artists.length ? `<section class="st-sec"><h2 class="st-h">작가</h2>${artistsHTML()}</section>` : ''}
-        <section class="st-sec"><h2 class="st-h">작품</h2>${gridHTML(D.products)}</section>`;
+      return `<section class="st-sec"><h2 class="st-h">작품</h2>${gridHTML(D.products)}</section>`;
     };
     box.innerHTML = `<div class="mz-tabs st-tabs" id="st-tabs" role="tablist" aria-label="스토어 분류">${tabs.map(([k, t]) =>
       `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" data-k="${k}" aria-selected="${k === cur}">${esc(t)}<span>${count(k) || ''}</span></button>`).join('')}</div>
@@ -125,8 +136,9 @@
   function artistView(box, D, a) {
     if (!a) { box.innerHTML = '<p class="st-empty">작가를 찾지 못했어요. <a href="store.html">스토어로 돌아가기</a></p>'; return; }
     document.title = `${a.title} — 화커뮤니티 스토어`;
+    navCur('store.html?view=artists');
     const list = D.products.filter(p => p.artist === a.id);
-    box.innerHTML = `<p class="st-back"><a href="store.html">← 스토어</a></p>
+    box.innerHTML = `<p class="st-back"><a href="store.html?view=artists">← 작가</a></p>
       <article class="st-artist">
         ${safeImg(a.image) ? `<figure class="st-artist-fig"><img src="${esc(safeImg(a.image))}" alt="${esc(a.title)} 작가의 그림"></figure>` : ''}
         <div><p class="st-kind">작가</p><h2 class="st-title">${esc(a.title)}</h2>${a.line ? `<p class="st-lead">${esc(a.line)}</p>` : ''}
@@ -140,7 +152,7 @@
     if (!p) { box.innerHTML = '<p class="st-empty">작품을 찾지 못했어요. <a href="store.html">스토어로 돌아가기</a></p>'; return; }
     document.title = `${p.title} — 화커뮤니티 스토어`;
     const a = D.artist(p.artist), imgs = [p.image, p.image2].map(safeImg).filter(Boolean), ok = buyable(p), st = stateLabel(p);
-    box.innerHTML = `<p class="st-back"><a href="store.html">← 스토어</a></p>
+    box.innerHTML = `<p class="st-back"><a href="store.html">← 작품</a></p>
       <article class="st-item">
         <div class="st-gallery">${imgs.length ? imgs.map((u, i) => `<img src="${esc(u)}" alt="${i ? '' : esc(p.title)}">`).join('') : '<span class="st-noimg">그림 준비 중</span>'}</div>
         <div class="st-info">

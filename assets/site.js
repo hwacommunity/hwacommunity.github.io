@@ -1153,7 +1153,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ['온라인에서, 함께 배우며', [['커뮤니티', 'community.html', 'NEW'], ['배움터', 'webinar.html', '준비중'], ['상담실', 'counsel.html', '준비중']]],
     ],
     'store.html': [
-      ['청년 작가의 작품을 만나고', [['작품 둘러보기', 'store.html'], ['배송·교환·환불 안내', 'store-policy.html']]],
+      ['청년 작가의 작품을 만나고', [['스토어 소개', 'store-about.html'], ['작품', 'store.html'], ['작가', 'store.html?view=artists'], ['이용 안내', 'store-policy.html']]],
     ],
     'partner.html': [
       ['기관과 함께 일해요', [['협업 안내', 'partner.html']]],
@@ -1630,4 +1630,33 @@ document.addEventListener('DOMContentLoaded', function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('resize', again);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+})();
+
+/* ── 장바구니 아이콘: 상단 오른쪽, 언어 선택 앞에 둬요.
+   스토어 쪽 페이지에서는 늘 보이고, 다른 페이지에서는 담은 작품이 있을 때만 보여요.
+   개수는 이 브라우저에 저장된 장바구니(hwa-cart)에서 세요. ── */
+(function () {
+  var right = document.querySelector('#hwa-nav .nav-right');
+  if (!right || document.getElementById('nav-cart')) return;
+  var storeSide = /(store|store-about|store-policy|cart|order)\.html$/.test(location.pathname);
+  var label = window.hwaL ? window.hwaL('장바구니', 'Cart') : '장바구니';
+  var a = document.createElement('a');
+  a.className = 'nav-cart'; a.id = 'nav-cart'; a.href = 'cart.html';
+  a.setAttribute('aria-label', label); a.title = label;
+  if (/cart\.html$/.test(location.pathname)) a.setAttribute('aria-current', 'page');
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg><b class="nav-cart-n" data-cart-n hidden></b>';
+  var lang = right.querySelector('.lang-sel');
+  right.insertBefore(a, lang || right.firstChild);
+  var n = a.querySelector('.nav-cart-n');
+  function count() {
+    var c = 0;
+    try { var o = JSON.parse(localStorage.getItem('hwa-cart') || '{}') || {}; Object.keys(o).forEach(function (k) { c += Number(o[k]) || 0; }); } catch (e) {}
+    n.textContent = c || ''; n.hidden = !c;
+    a.hidden = !storeSide && !c;
+    a.setAttribute('aria-label', c ? label + ' ' + c : label);
+  }
+  count();
+  addEventListener('storage', function (e) { if (e.key === 'hwa-cart') count(); });
+  addEventListener('pageshow', count);
+  window.hwaCartIcon = count;
 })();

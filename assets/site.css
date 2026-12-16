@@ -63,6 +63,13 @@
   .lang-sel { position: relative; }
   .lang-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border: none; background: none; color: var(--ink); font-family: inherit; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; border-radius: 10px; }
   .lang-btn:hover { background: var(--soft); }
+  /* 장바구니 아이콘: 바탕 없이 선 그림만, 담은 개수는 오른쪽 위 작은 숫자로 */
+  .nav-cart { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+  .nav-cart:hover { background: var(--soft); }
+  .nav-cart[hidden] { display: none; }
+  .nav-cart svg { width: 21px; height: 21px; }
+  .nav-cart-n { position: absolute; top: 3px; right: 2px; min-width: 12px; font-size: 0.68rem; font-weight: 700; line-height: 1; color: var(--accent); text-align: left; }
+  .nav-cart-n[hidden] { display: none; }
   .lang-btn svg { width: 9px; height: 6px; transition: transform .2s; }
   .lang-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
   .lang-menu { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); min-width: 96px; margin: 0; padding: 8px; list-style: none; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(20, 24, 40, .12), 0 0 0 1px rgba(20, 24, 40, .04); z-index: 1200; }
@@ -743,6 +750,7 @@
     .hero-btns .btn-lg { width: 100%; }
     .nav-right { gap: 6px; }
     .lang-btn { height: 36px; padding: 0 6px; font-size: 0.82rem; }
+    .nav-cart { width: 34px; height: 36px; }
     .nav-cta { height: 36px; padding: 0 0.9rem; font-size: 0.82rem; white-space: nowrap; }
     .nav-cta.signed-in { line-height: 36px; }
     .nav-admin { display: none; }

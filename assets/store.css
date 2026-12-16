@@ -129,3 +129,5 @@
 }
 .st-leaves { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .st-leaves, .page-art.st-art img.st-plant { animation: none; } }
+/* 스토어 소개: 약속 목록의 앞말 */
+.st-doc li b { color: var(--ink); margin-right: .45rem; }
