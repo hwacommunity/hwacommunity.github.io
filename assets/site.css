@@ -4011,14 +4011,21 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sp { width: 250px; height: 506px; padding: 9px; border-radius: 44px; background: linear-gradient(150deg, #3A3D45, #15171C 40%, #0B0C0F); box-shadow: 0 50px 70px -34px rgba(20,40,90,.45), 0 0 0 1px rgba(255,255,255,.08) inset;
  }
 /* 두 대가 뒷면을 맞대고 어긋나게 서 있어요: 뒤쪽은 뒷면이, 앞쪽은 화면이 보여요 */
-.sp-pair { position: relative; width: 380px; height: 560px; transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg); transform-style: preserve-3d; }
+.sp-pair { position: relative; width: 428px; height: 560px; transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg); transform-style: preserve-3d; }
 .sp-pair .sp { position: absolute; will-change: transform; animation: spFloat 6s ease-in-out infinite alternate; }
 .sp-pair .sp-back { left: 0; top: 0; background: linear-gradient(150deg, #34373F, #17191E 45%, #0C0D10); animation-delay: -3s; }
 .sp-pair .sp-front { right: 0; bottom: 0; }
 @keyframes spFloat { from { transform: translate3d(0, -7px, 0); } to { transform: translate3d(0, 7px, 0); } }
-.sp-cam { position: absolute; left: 22px; top: 22px; width: 92px; height: 92px; border-radius: 26px; background: linear-gradient(150deg, #2A2C33, #121317); box-shadow: 0 0 0 1px rgba(255,255,255,.07) inset; }
-.sp-cam i { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #4A5876 0, #1A2030 34%, #05060A 70%); box-shadow: 0 0 0 3px #23252B, 0 0 0 4px rgba(255,255,255,.08); }
-.sp-cam i:nth-child(1) { left: 10px; top: 10px; } .sp-cam i:nth-child(2) { left: 10px; bottom: 10px; } .sp-cam i:nth-child(3) { right: 8px; top: 29px; }
+/* 뒷면: 위쪽을 가로지르는 넓은 카메라 단 — 왼쪽에 렌즈 셋, 오른쪽에 플래시와 센서 */
+.sp-cam { position: absolute; left: 11px; right: 11px; top: 11px; height: 118px; border-radius: 34px; background: linear-gradient(160deg, #2B2D34, #131418 70%); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 6px 14px -6px rgba(0,0,0,.7); }
+.sp-cam i { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #5A6A8C 0, #222A3C 26%, #080A10 60%, #000 100%); box-shadow: 0 0 0 4px #1C1D22, 0 0 0 5px rgba(255,255,255,.10), inset 0 0 0 5px #0E0F13; }
+.sp-cam i:nth-child(1) { left: 12px; top: 9px; } .sp-cam i:nth-child(2) { left: 12px; bottom: 9px; } .sp-cam i:nth-child(3) { left: 68px; top: 36px; }
+.sp-cam b { position: absolute; border-radius: 50%; }
+.sp-fl { left: 128px; top: 20px; width: 20px; height: 20px; background: radial-gradient(circle at 40% 40%, #FFFFFF, #D9DDE6); box-shadow: 0 0 0 2px #1C1D22; }
+.sp-mic { left: 136px; top: 55px; width: 5px; height: 5px; background: #050608; }
+.sp-sn { left: 127px; top: 72px; width: 23px; height: 23px; background: radial-gradient(circle at 40% 40%, #15171C, #000); box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+/* 옆 버튼 */
+.sp-key { position: absolute; left: -3px; top: 150px; width: 3px; height: 54px; border-radius: 2px 0 0 2px; background: #2A2C33; box-shadow: 0 74px 0 #2A2C33; }
 .sp-scr { position: relative; height: 100%; padding: 46px 16px 18px; border-radius: 36px; overflow: hidden; background: linear-gradient(180deg, #F2F6FF, #FFFFFF 46%); display: flex; flex-direction: column; }
 .sp-notch { position: absolute; top: 11px; left: 50%; width: 74px; height: 21px; margin-left: -37px; border-radius: 12px; background: #0B0C0F; }
 .sp-h { margin: 0 0 14px 2px; font-size: 1.08rem; font-weight: 800; color: #222222; }
@@ -4031,10 +4038,11 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sp-row.is-key .sp-av { background: linear-gradient(160deg, #2A6BF2, #7FA8FF); } .sp-row.is-key .sp-ln i:first-child { background: #2A6BF2; }
 .sp-btn { margin-top: auto; display: grid; place-items: center; height: 44px; border-radius: 14px; background: #2A6BF2; color: #FFFFFF; font-size: .92rem; font-weight: 700; }
 @media (max-width: 860px) {
-  .sf { grid-template-columns: 1fr; gap: 1.5rem; }
+  .sf { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .sf-art { grid-template-columns: minmax(0, 1fr); justify-items: start; }
   .sf-art { position: static; min-height: 0; padding: 1rem 0 1.5rem; }
-  .sp-pair { margin: -66px 0 -50px; transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg) scale(.74); }
+  .sp-pair { margin: -84px 0 -70px calc(50% - 214px); transform: perspective(1400px) rotateY(22deg) rotateX(8deg) rotateZ(-6deg) scale(.64); }
 }
 @media (prefers-reduced-motion: reduce) { .sp-pair .sp { animation: none; } }
 :root[data-theme="dark"] .sp-pair .sp-back { background: linear-gradient(150deg, #50545F, #2A2D35 45%, #1C1E24); }
-:root[data-theme="dark"] .sp-cam { background: linear-gradient(150deg, #3A3D46, #1E2026); }
+:root[data-theme="dark"] .sp-cam { background: linear-gradient(160deg, #3C3F49, #1E2026 70%); }
