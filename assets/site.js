@@ -1372,7 +1372,7 @@ document.addEventListener('click', e => {
     calendar: () => {
       const wd = T('일 월 화 수 목 금 토', 'S M T W T F S').split(' ');
       let cells = wd.map(w => `<span class="hc-wd">${w}</span>`).join('');
-      for (let i = 0; i < 35; i++) { const d = i - 2; cells += d < 1 || d > 31 ? '<span></span>' : `<span class="hc-day${d === 18 ? ' is-key' : ''}">${d}${d === 18 ? `<em>${T('새 일정', 'New')}</em>` : ''}</span>`; }
+      for (let i = 0; i < 35; i++) { const d = i - 2; cells += d < 1 || d > 31 ? '<span></span>' : `<span class="hc-day${d === 18 ? ' is-key' : ''}">${d}</span>`; }
       return `<div class="hc-cal">${cells}</div>`;
     },
     // 말풍선: 흐린 질문들 사이에 내 질문 하나가 또렷해요
