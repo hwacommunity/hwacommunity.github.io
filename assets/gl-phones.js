@@ -101,7 +101,7 @@ vec4 shade(vec2 uv){
   return vec4(c,1.0);
 }
 void main(){
-  gA=-0.36+0.24*sin(uTime*0.5)+uPointer.x*0.12;
+  gA=-0.36+0.24*sin(uTime*0.5);
   gF=0.035*sin(uTime*0.9);
   vec4 acc=vec4(0.0);
   for(int i=0;i<2;i++){                                             // 가는 테두리와 글자가 지글거리지 않게 두 번 찍어 섞어요

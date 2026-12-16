@@ -4051,3 +4051,5 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sf-art.is-gl .sp-pair { display: none; }
 .sf-art:not(.is-gl) .sf-gl { position: absolute; opacity: 0; pointer-events: none; }
 @media (max-width: 860px) { .sf-gl { width: min(100%, 340px); margin: 0 auto; } .sf-art.is-gl { justify-items: center; } }
+/* 왼쪽 그림이 스크롤을 따라 내려오려면, 바깥 구역이 스크롤 상자가 되면 안 돼요(hidden 대신 clip) */
+@supports (overflow: clip) { .pg-ws .hwa-section.ws { overflow: clip; } }
