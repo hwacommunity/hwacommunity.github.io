@@ -18,18 +18,13 @@
     const hit = x => !Q || [x.title, x.sub, x.speaker, x.area, x.place].some(v => String(v || '').toLowerCase().includes(Q));
     const list = (T.length ? all.filter(x => T.includes(x.area)) : all).filter(hit);
     if (!list.length) {
-      // 스터디와 같은 '준비 중' 자리(같은 카드 모양): 첫 칸에만 안내, 나머지는 흐린 빈 칸
-      const EN = window.hwaLang === 'en';
-      const tag = T.length === 1 ? esc(T[0]) : (EN ? 'Webinar' : '웨비나');
-      const head = Q && all.length ? (EN ? 'No webinars match your search' : '검색한 내용에 맞는 웨비나가 없어요')
-        : all.length
-        ? (EN ? 'No webinars on the selected topics yet' : '선택한 주제의 웨비나를 준비하고 있어요')
-        : (EN ? 'Our next webinar is in the works' : '다음 웨비나를 준비하고 있어요');
+      // 비어 있을 땐 커뮤니티처럼 '아직 ~없어요' 한 줄 안내만 보여요 (16:9 빈 카드는 2026-12-16에 뺐어요)
+      const EN = window.hwaLang === 'en', one = T.length === 1 ? T[0] : '';
+      const head = Q ? (EN ? `No webinars match '${esc(window.hwaQuery)}'.` : `'${esc(window.hwaQuery)}'에 맞는 웨비나가 없어요.`)
+        : EN ? 'No webinars yet.' : `아직 ${one ? `'${esc(one)}' ` : ''}웨비나가 없어요.`;
+      const sub = Q ? (EN ? 'Try another word.' : '다른 낱말로 찾아보세요.') : (EN ? "We'll post it here and in the notices once it's scheduled." : '일정이 정해지면 이곳과 공지사항으로 알려 드릴게요.');
       grid.classList.add('is-empty');
-      grid.innerHTML = '<ul class="ed-list">' + [0, 1, 2].map(i => `<li class="ed-card ed-slot${i ? ' ed-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
-          <span class="ed-thumb ed-thumb-slot"></span>
-          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${tag}<i>${EN ? 'Coming soon' : '준비 중'}</i></span><h3>${head}</h3><p>일정이 정해지면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
-        </li>`).join('') + '</ul>';
+      grid.innerHTML = `<p class="cm-empty ws-empty"><strong>${head}</strong><span>${sub}</span></p>`;
       return;
     }
     grid.classList.remove('is-empty');

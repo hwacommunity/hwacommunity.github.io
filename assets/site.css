@@ -4293,3 +4293,6 @@ a.cn-card:focus-visible { outline-offset: -3px; }
 /* 상담사 카드 묶음: 바깥 모서리도 각지게 */
 .cn-grid, .cn-grid .cn-card { border-radius: 0; }
 @media (max-width: 860px) { .cn-grid, .cn-grid .cn-card { border-radius: 0; } }
+
+/* 배움터 빈 상태: 커뮤니티의 '아직 글이 없어요'와 같은 모양 */
+.ws-panel .ws-empty { grid-column: 1 / -1; margin: 1.4rem 0 0; background: transparent; }

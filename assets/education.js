@@ -21,12 +21,13 @@ window.HWA_AREAS = ['마음건강', '관계·소통', '일상 회복', '동료 �
       const T = window.hwaTopics || [];
       const Q = (window.hwaQuery || '').toLowerCase();
       const shown = (T.length ? items.filter(x => T.includes(x.area)) : items).filter(x => !Q || [x.title, x.summary, x.area, x.who, x.when, x.where].some(v => String(v || '').toLowerCase().includes(Q)));
-      const cur = T.length === 1 ? T[0] : '전체';
       if (!shown.length) {
-        list.innerHTML = [0, 1, 2].map(i => `<li class="ed-card ed-slot${i ? ' ed-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
-          <span class="ed-thumb ed-thumb-slot"></span>
-          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '스터디' : esc(cur)}<i>준비 중</i></span><h3>${Q && items.length ? (window.hwaLang === 'en' ? 'No study groups match your search' : '검색한 내용에 맞는 스터디가 없어요') : T.length > 1 || (T.length && items.length) ? (window.hwaLang === 'en' ? 'No study groups on the selected topics yet' : '선택한 주제의 스터디를 준비하고 있어요') : window.hwaLang === 'en' ? 'Our first study group is in the works' : `${cur === '전체' ? '첫 스터디를' : `'${esc(cur)}' 스터디를`} 준비하고 있어요`}</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
-        </li>`).join('');
+        // 비어 있을 땐 커뮤니티처럼 '아직 ~없어요' 한 줄 안내만 보여요 (16:9 빈 카드는 2026-12-16에 뺐어요)
+        const EN = window.hwaLang === 'en', one = T.length === 1 ? T[0] : '';
+        const head = Q ? (EN ? `No study groups match '${esc(window.hwaQuery)}'.` : `'${esc(window.hwaQuery)}'에 맞는 스터디가 없어요.`)
+          : EN ? 'No study groups yet.' : `아직 ${one ? `'${esc(one)}' ` : ''}스터디가 없어요.`;
+        const sub = Q ? (EN ? 'Try another word.' : '다른 낱말로 찾아보세요.') : (EN ? "We'll post it here and in the notices once one opens." : '과정이 열리면 이곳과 공지사항으로 알려 드릴게요.');
+        list.innerHTML = `<li class="cm-empty ws-empty"><strong>${head}</strong><span>${sub}</span></li>`;
         return;
       }
       list.innerHTML = shown.map((x, i) => {
