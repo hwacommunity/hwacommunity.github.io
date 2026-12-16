@@ -22,6 +22,7 @@ window.HWA_EN = {
 "배움터": "Learning",
 "상담실": "Counseling Room",
 "온라인 상담": "Online counseling",
+"위급할 때는 112·119나 '도움이 필요할 때'의 연락처로 먼저 연락해 주세요. 24시간 상담전화와 정신건강복지센터 연락처를 한곳에 모아 두었어요.": "In an emergency, first call 112 or 119, or the numbers on When You Need Help. We've gathered 24-hour helplines and mental health center contacts in one place.",
 "함께하는 상담사": "Our counselors",
 "곧 만나요": "Coming soon",
 "상담사를 모시고 있어요.": "We're bringing counselors on board.",
