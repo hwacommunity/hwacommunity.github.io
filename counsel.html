@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=1a253444">
+<link rel="stylesheet" href="assets/site.css?v=34a38927">
 <script>
   // 화면 밝기: 저장한 선택이 없으면 기기 설정(밝게/어둡게)을 따라요. 깜빡임이 없도록 그리기 전에 정해요.
   (function () { var t = null; try { t = localStorage.getItem('hwa-theme'); } catch (e) {}
@@ -87,20 +87,22 @@
       <h2 class="section-title">상담실</h2>
       <p class="section-sub">필요할 때, 맞는 곳으로.</p>
     </div>
-    <p class="mz-lead cs-lead fade-in">전문 상담이 필요할 때 이용할 수 있는 곳을 안내해요. 어디에 연락해야 할지 모르겠다면 화커뮤니티에 먼저 물어봐 주세요.</p>
-    <h3 class="cs-h3 fade-in">외부 상담 기관</h3>
-    <ul class="hp-list">
-      <li class="hp-card fade-in"><span class="hp-num">정신건강복지센터</span><b>지역 정신건강복지센터</b><p>시·군·구마다 있는 공공 센터예요. 무료 상담과 지역 기관 연계를 도와요. 1577-0199로 전화하면 가까운 센터로 연결돼요.</p><div><a class="hp-call" href="tel:15770199">1577-0199</a><a class="hp-call" href="https://www.ncmh.go.kr" target="_blank" rel="noopener">국립정신건강센터</a></div></li>
-      <li class="hp-card fade-in"><span class="hp-num">심리상담 바우처</span><b>정신건강 심리상담 바우처</b><p>전문 심리상담을 1:1 대면으로 여러 회 받을 수 있는 정부 지원이에요(옛 전국민 마음투자 지원사업). 자격과 신청 방법은 해마다 바뀌니 거주지 정신건강복지센터에 확인해 주세요.</p></li>
-      <li class="hp-card fade-in"><span class="hp-num">109</span><b>자살예방 상담전화</b><p>24시간, 누구나. 지금 마음이 많이 힘들다면 바로 이야기할 수 있어요.</p><div><a class="hp-call" href="tel:109">전화하기</a></div></li>
-      <li class="hp-card fade-in"><span class="hp-num">1388</span><b>청소년 상담</b><p>24시간. 만 24세 이하라면 이곳도 함께 찾아 주세요.</p><div><a class="hp-call" href="tel:1388">전화하기</a></div></li>
-    </ul>
     <div class="hp-note cs-soon fade-in">
       <h3>상담자 연결 <span class="cs-badge">준비 중</span></h3>
       <p>화커뮤니티와 함께하는 상담자 풀을 꾸리고 있어요. 준비가 되면 이 페이지에서 상담자와 직접 연락할 수 있게 할게요.</p>
       <p data-en="If you need to be connected now, let us know via &lt;a href=&quot;contact.html&quot;&gt;Contact&lt;/a&gt;. We&#x27;ll help you find the right service.">지금 연결이 필요하다면 <a href="contact.html">문의</a>로 알려 주세요. 맞는 기관을 함께 찾아 드릴게요.</p>
     </div>
     <p class="hp-small fade-in" data-en="Hwa Community is not a professional counseling service. In an emergency, first call 112 or 119, or the numbers on &lt;a href=&quot;help.html&quot;&gt;When You Need Help&lt;/a&gt;.">화커뮤니티는 전문 상담 기관이 아니에요. 위급할 때는 112·119나 <a href="help.html">도움이 필요할 때</a>의 연락처로 먼저 연락해 주세요.</p>
+    <aside class="hw-call fade-in" aria-label="도움이 필요할 때">
+      <div class="hw-call-art" aria-hidden="true" data-icon="heart"></div>
+      <div class="hw-call-txt">
+        <h3 class="hw-call-t" data-en="Looking for an outside&lt;br&gt;counseling service?">외부 상담 기관을<br>찾고 있다면</h3>
+        <div class="hw-call-foot">
+          <p>24시간 상담전화와 정신건강복지센터 연락처를 한곳에 모아 두었어요.</p>
+          <div class="hw-call-go"><a class="tb-go" href="help.html">도움이 필요할 때<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </div>
+      </div>
+    </aside>
   </div>
 </section>
 </main>
@@ -135,7 +137,7 @@
 </footer>
 
 
-<script src="assets/i18n-en.js?v=0d32efed"></script>
+<script src="assets/i18n-en.js?v=87b74e7b"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=23ae5724"></script>

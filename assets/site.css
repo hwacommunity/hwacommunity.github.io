@@ -3972,6 +3972,3 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .hc-agenda .ha-c.is-key b { color: #FFFFFF; font-size: .9rem; } .hc-agenda .ha-c.is-key i { color: rgba(255,255,255,.82); }
 @media (max-width: 860px) { .hw-call-art > .hc-agenda { left: 52%; top: 58%; transform: translate(-50%, -50%) scale(.72); } }
 @media (prefers-reduced-motion: reduce) { .hc-agenda .ha-run, .hc-agenda .ha-c.is-key { animation: none; } }
-
-/* 상담실: 제목 아래 긴 안내는 목록 위에 따로 */
-.pg-ws .cs-lead { margin: 0 0 2rem; }
