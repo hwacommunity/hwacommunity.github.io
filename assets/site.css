@@ -4063,7 +4063,9 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); text-align: left; }
 /* 세 칸의 그림·제목·설명 줄을 맞춰요: 그림 판 높이는 가장 큰 카드에 맞춰 같아져요 */
 @supports (grid-template-rows: subgrid) { @media (min-width: 861px) { .sg-list > li { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; min-width: 0; } .sg-list .sg-art { aspect-ratio: auto; } } }
-.sg-art { aspect-ratio: 1 / 1; border-radius: 40px; background: var(--soft); display: grid; place-items: center; padding: 12%; }
+.sg-art { aspect-ratio: 1 / 1; border-radius: 40px; background: var(--soft); display: grid; place-items: center; padding: clamp(14px, 9%, 44px); }
+.sg-card { min-width: 0; }
+@media (min-width: 861px) and (max-width: 1100px) { .sg-card { padding: 16px 14px; font-size: .74rem; } .sg-feel span { font-size: .68rem; } .sg-todo span { font-size: .74rem; } .sg-hd b { font-size: .8rem; } }
 .sg-list h4 { margin: 1.7rem 0 .9rem; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
 .sg-list p { margin: 0; font-size: 1rem; line-height: 1.85; color: var(--mute); word-break: keep-all; }
 .sg-card { width: 100%; max-width: 260px; padding: 20px; border-radius: 22px; background: var(--surface, #fff); box-shadow: 0 18px 40px -22px rgba(30,50,100,.28); display: flex; flex-direction: column; gap: 12px; }
@@ -4073,7 +4075,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sg-hd b { font-size: .86rem; font-weight: 700; color: var(--ink); white-space: nowrap; } .sg-hd em { font-style: normal; font-size: .72rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
 /* 대화 */
 .sg-who { display: flex; align-items: center; gap: 8px; } .sg-who i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #2A6BF2; color: #fff; font-style: normal; font-size: .7rem; font-weight: 700; }
-.sg-b { align-self: flex-start; max-width: 86%; padding: 9px 12px; border-radius: 14px 14px 14px 4px; background: var(--soft); color: var(--ink); word-break: keep-all; }
+.sg-b { align-self: flex-start; max-width: 94%; padding: 9px 12px; border-radius: 14px 14px 14px 4px; background: var(--soft); color: var(--ink); word-break: keep-all; }
 .sg-b.is-me { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #2A6BF2; color: #FFFFFF; }
 .sg-in { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 5px 0 12px; border-radius: 10px; background: var(--soft); color: var(--mute); }
 .sg-in svg { width: 26px; height: 26px; padding: 6px; border-radius: 8px; background: #2A6BF2; color: #fff; }
@@ -4084,7 +4086,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sg-todo svg { flex: none; width: 20px; height: 20px; padding: 4px; border-radius: 7px; box-shadow: 0 0 0 1.5px var(--line-strong, #B5B5B5) inset; color: transparent; }
 .sg-todo .on svg { background: #2A6BF2; box-shadow: none; color: #fff; } .sg-todo .on { color: var(--mute); }
 /* 마음 기록 */
-.sg-feel { display: flex; gap: 5px; } .sg-feel span { padding: 6px 8px; border-radius: 8px; background: var(--soft); font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.sg-feel { display: flex; gap: 5px; } .sg-feel span { flex: 1 1 0; min-width: 0; text-align: center; padding: 6px 2px; border-radius: 8px; background: var(--soft); font-size: .74rem; font-weight: 600; white-space: nowrap; }
 .sg-feel span.on { background: #2A6BF2; color: #fff; }
 .sg-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding-top: 12px; border-top: 1px solid var(--hair); text-align: center; font-size: .68rem; color: var(--mute); }
 .sg-week span { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -4094,4 +4096,14 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (max-width: 860px) {
   .sg-list { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; }
   .sg-art { aspect-ratio: 4 / 3; border-radius: 28px; padding: 9% 14%; }
+}
+
+/* 상담실 02: 세 카드 높이를 가장 긴 카드에 맞추고, 짧은 카드는 요소를 조금 키워 빈 곳이 남지 않게 해요 */
+@media (min-width: 861px) {
+  .sg-art { place-items: stretch center; }
+  .sg-card { justify-content: space-between; }
+  .sg-todo { gap: 13px; } .sg-todo svg { width: 22px; height: 22px; }
+  .sg-bar { height: 8px; border-radius: 4px; }
+  .sg-feel span { padding-top: 9px; padding-bottom: 9px; }
+  .sg-week { padding-top: 16px; gap: 4px; } .sg-week span { gap: 8px; } .sg-week i { width: 18px; height: 18px; }
 }

@@ -38,7 +38,6 @@ window.HWA_EN = {
 "오늘 저녁 7시": "Today 7 PM",
 "금요일 오전 11시": "Fri 11 AM",
 "상담 중": "In session",
-"요즘 마음이 어떠세요?": "How have you been feeling?",
 "이유 없이 자꾸 지쳐요.": "I keep feeling drained for no reason.",
 "지쳐 있다는 걸 알아차리셨네요.": "You've noticed that you're worn out.",
 "메시지 입력": "Type a message",
