@@ -4022,9 +4022,9 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 .sf-ico { display: block; width: 2rem; height: 2rem; color: var(--ink); }
 .sf-list h4 { margin: 1.3rem 0 .8rem; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
 .sf-list p { margin: 0; max-width: 24rem; font-size: .98rem; line-height: 1.85; color: var(--mute); word-break: keep-all; }
-/* 왼쪽 그림: 옅은 판 위에 화면 카드 한 장(휴대폰 틀 없이 UI만) */
-.sf-panel { width: 100%; max-width: 460px; aspect-ratio: 1 / 1; border-radius: 40px; background: var(--soft); display: grid; place-items: center; padding: 11%; }
-.su { width: 100%; max-width: 300px; padding: 22px 20px 20px; border-radius: 24px; background: var(--surface, #fff); box-shadow: 0 22px 46px -24px rgba(30,50,100,.3); display: flex; flex-direction: column; }
+/* 왼쪽 그림: 화면 카드 한 장만(바깥 판 없이) */
+.sf-panel { width: 100%; display: grid; place-items: center; padding: 1.5rem 0; }
+.su { width: 100%; max-width: 340px; padding: 26px 22px 22px; border-radius: 28px; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--hair), 0 30px 60px -28px rgba(30,50,100,.32); display: flex; flex-direction: column; }
 :root[data-theme="dark"] .su { background: #2E2E30; box-shadow: none; }
 .su-h { margin: 0 0 14px 2px; font-size: .9rem; font-weight: 600; color: var(--mute); }
 .su-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -4040,7 +4040,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s,
 @media (max-width: 860px) {
   .sf { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .sf-art { position: static; min-height: 0; padding: 1rem 0 1.5rem; }
-  .sf-panel { max-width: none; aspect-ratio: 4 / 3; border-radius: 28px; padding: 8% 14%; }
+  .sf-panel { padding: .5rem 0 1rem; }
 }
 /* 왼쪽 그림이 스크롤을 따라 내려오려면, 바깥 구역이 스크롤 상자가 되면 안 돼요(hidden 대신 clip) */
 @supports (overflow: clip) { .pg-ws .hwa-section.ws { overflow: clip; } }
