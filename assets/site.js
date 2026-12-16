@@ -1380,12 +1380,16 @@ document.addEventListener('click', e => {
       <div class="hk-item"><span class="hk-thumb"></span><span class="hk-info"><i></i><i></i></span></div>
       <p class="hk-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>${T('오픈하면 주문할 수 있어요', 'Orders open soon')}</p>
       <span class="hk-btn">${T('주문하기', 'Order')}</span></div>`,
-    // 팻말: 문에 걸린 '곧 열어요' 팻말이 천천히 흔들려요
-    // 팻말: 가게 문에 걸린 CLOSED 팻말이 천천히 흔들려요
-    sign: () => `<div class="hc-sign"><span class="hgs-door"><i></i></span><div class="hgs-swing"><span class="hgs-shadow"></span>
-      <svg class="hgs-cord" viewBox="0 0 260 110" aria-hidden="true"><path d="M59 80 L130 16 L201 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      <p class="hgs-board"><b>CLOSED</b><span>${T('준비 중이에요', 'Getting ready')}</span></p>
-    </div><i class="hgs-nail"></i></div>`,
+    // 영수증: 프린터 입구에서 나온 스토어 영수증. 주문 줄만 '준비 중', 맨 아래 OPEN 줄이 파랑
+    receipt: () => {
+      const row = (k, v, cls = '') => `<p class="hr-row${cls}"><span>${k}</span><i></i><em>${v}</em></p>`;
+      const bars = [2,1,3,1,1,2,1,3,2,1,1,2,3,1,2,1,1,3,1,2,2,1,3,1,1,2,1,2,3,1,1,2].map(w => `<i style="width:${w}px"></i>`).join('');
+      return `<div class="hc-rcpt"><span class="hr-slot"></span><div class="hr-paper">
+        <p class="hr-hd"><b>HWA STORE</b><span>${T('화커뮤니티 스토어', 'Hwa Community Store')}</span></p>
+        ${row(T('작품 구경', 'Browse works'), T('지금 가능', 'Open now'))}${row(T('작가 이야기', 'Artist stories'), T('지금 가능', 'Open now'))}${row(T('주문', 'Orders'), T('준비 중', 'Coming soon'), ' is-wait')}
+        <p class="hr-total"><span>OPEN</span><b>${T('준비 중', 'Coming soon')}</b></p>
+        <span class="hr-bar">${bars}</span></div></div>`;
+    },
     store: () => list([T('엽서', 'Postcards'), T('포스터', 'Posters'), T('스티커', 'Stickers'), T('굿즈', 'Goods'), T('세트', 'Sets')], 2),
     books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2),
     // 달력: 흐린 날짜들 사이에 새 일정 하루만 파랑
