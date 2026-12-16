@@ -4186,3 +4186,8 @@ a.cn-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px;
   .cn-card .cn-ph { width: 56px; height: 56px; margin: 0; font-size: 1.3rem; } .cn-card .cn-name { flex: 1; } .cn-card .cn-line, .cn-card .cn-tags { flex-basis: 100%; } .cn-card .cn-tags { padding-top: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cn-card, .cn-more svg { transition: none; } a.cn-card:hover { transform: none; } }
+/* 상담실 01: 아이콘 오른쪽에 제목을 나란히 */
+.sf-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .7rem; row-gap: .6rem; }
+.sf-list li .sf-ico { width: 1.75rem; height: 1.75rem; }
+.sf-list li h4 { margin: 0; }
+.sf-list li p { grid-column: 1 / -1; }
