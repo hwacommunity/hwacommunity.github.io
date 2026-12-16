@@ -588,7 +588,6 @@ window.HWA_EN = {
 "웨비나 & 스터디 — 화커뮤니티": "Webinars & Study — Hwa Community",
 "온라인으로 편하게 참여하는 화커뮤니티 웨비나 일정입니다.": "Hwa Community webinars you can join comfortably online.",
 "바로가기": "Jump to",
-"온라인으로 편안하게 참여하는 전문가 강의 및 나눔 시간입니다. 모든 강의는 Zoom으로 진행되며 무료입니다.": "Expert talks and sharing time you can join comfortably online. All sessions are held on Zoom and are free.",
 "고립과 마음건강을 함께 공부하고, 서로에게 힘이 되는 법을 나누는 스터디를 열어요.": "We run study groups that learn about isolation and mental health together and share ways to support one another.",
 "스터디 영역": "Study areas",
 "기관과 함께 스터디를 열고 싶으신가요?": "Want to run a study group with us as an organization?",
